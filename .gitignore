@@ -50,3 +50,19 @@ app.*.map.json
 # Test fixtures - large binary files
 test/fixtures/epubs/*.epub
 !test/fixtures/epubs/.gitkeep
+
+# Android signing configuration - NEVER commit these!
+android/key.properties
+*.jks
+*.keystore
+
+# Android build artifacts
+/android/app/debug/
+/android/app/profile/
+/android/app/release/
+/android/.gradle/
+/android/app/build/
+/android/build/
+
+# Local.properties (contains SDK paths)
+android/local.properties

@@ -1,0 +1,41 @@
+# Android Release Signing Configuration Template
+# 
+# INSTRUCTIONS:
+# 1. Copy this file to android/key.properties
+# 2. Fill in your actual keystore information
+# 3. NEVER commit key.properties to version control!
+#
+# To generate a signing key (if you don't have one):
+#   keytool -genkey -v -keystore ~/upload-keystore.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+#
+# Store your keystore file securely (e.g., in ~/.android/ or a secure location)
+# Never commit the .jks or .keystore file to git!
+
+# Path to your keystore file (use absolute path or path relative to android/)
+storeFile=/absolute/path/to/upload-keystore.jks
+
+# Password for the keystore
+storePassword=YOUR_KEYSTORE_PASSWORD_HERE
+
+# Alias for the signing key (usually "upload" for Play Store)
+keyAlias=upload
+
+# Password for the signing key
+keyPassword=YOUR_KEY_PASSWORD_HERE
+
+# ============================================================
+# SECURITY NOTES:
+# ============================================================
+# 
+# 1. NEVER commit key.properties to git or any version control system
+# 2. NEVER share your keystore passwords
+# 3. Store keystores in a secure location (encrypted backup recommended)
+# 4. Use strong, unique passwords for both storePassword and keyPassword
+# 5. Keep a secure backup of your keystore - losing it means you can't update your app!
+# 6. For Play Store, use alias "upload" and enable Play App Signing
+#
+# To add to .gitignore:
+#   android/key.properties
+#   *.jks
+#   *.keystore
+#
