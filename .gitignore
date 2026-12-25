@@ -66,3 +66,9 @@ android/key.properties
 
 # Local.properties (contains SDK paths)
 android/local.properties
+
+# Database files
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+
