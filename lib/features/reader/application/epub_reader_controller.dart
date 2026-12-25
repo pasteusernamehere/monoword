@@ -45,11 +45,10 @@ class EpubReaderState {
 /// Manages the flow: EPUB → HTML → text → tokenize → timing engine → display
 class EpubReaderController extends StateNotifier<EpubReaderState> {
   EpubReaderController({
-    required EpubParserService parserService,
+    required this.parserService,
     required TimingEngine timingEngine,
     required ProgressRepository progressRepository,
-  })  : _parserService = parserService,
-        _timingEngine = timingEngine,
+  })  : _timingEngine = timingEngine,
         _progressRepository = progressRepository,
         super(const EpubReaderState(
           book: null,
@@ -58,7 +57,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
           isReading: false,
         ));
 
-  final EpubParserService _parserService;
+  final EpubParserService parserService;
   final TimingEngine _timingEngine;
   final ProgressRepository _progressRepository;
 
@@ -88,16 +87,14 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
     final chapter = book.chapters[chapterIndex];
     
-    // Load HTML content if not already loaded
-    String? htmlContent = chapter.htmlContent;
-    if (htmlContent == null && chapter.contentFileName.isNotEmpty) {
-      // Note: In a real implementation, we'd load from storage
-      // For now, use placeholder or skip
-      htmlContent = '';
-    }
-
+    // Load HTML content from the chapter
+    String htmlContent = chapter.htmlContent ?? '';
+    
+    // If content is not already loaded, we would need to load it from storage
+    // For now, use what's available in the chapter object
+    
     // Convert HTML to plain text
-    final text = _htmlToText(htmlContent ?? '');
+    final text = _htmlToText(htmlContent);
     
     state = state.copyWith(
       currentChapterIndex: chapterIndex,
