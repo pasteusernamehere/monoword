@@ -32,6 +32,7 @@ dependencies:
   equatable: ^2.0.5
   freezed_annotation: ^2.4.1
 
+  material_ui: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
