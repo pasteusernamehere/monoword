@@ -7,23 +7,7 @@ import 'application_lifecycle.dart';
 import 'document_picker.dart';
 import 'document_storage.dart';
 import 'screen_awake_service.dart';
-
-/// Default no-op implementation of DocumentPicker for development.
-/// 
-/// TODO: Replace with platform-specific implementations in Phase 3.
-class _NoOpDocumentPicker implements DocumentPicker {
-  @override
-  Future<PickedFile?> pickEpub() async {
-    // No-op for now - will be implemented with file_picker in Phase 3
-    return null;
-  }
-
-  @override
-  Future<List<PickedFile>> pickMultipleEpubs() async {
-    // No-op for now - will be implemented with file_picker in Phase 3
-    return [];
-  }
-}
+import 'implementations/native_document_picker.dart';
 
 /// Default no-op implementation of DocumentStorage for development.
 /// 
@@ -77,9 +61,9 @@ class _NoOpScreenAwakeService implements ScreenAwakeService {
 
 /// Riverpod provider for DocumentPicker.
 /// 
-/// Override this provider with platform-specific implementations.
+/// Uses native implementation that works on Android, iOS, and desktop.
 final documentPickerProvider = Provider<DocumentPicker>((ref) {
-  return _NoOpDocumentPicker();
+  return NativeDocumentPicker();
 });
 
 /// Riverpod provider for DocumentStorage.
