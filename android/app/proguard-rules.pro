@@ -73,9 +73,6 @@
 # Remove unused code
 -dontwarn **
 
-# Optimize bytecode
--optimize passes=4
-
 # Remove line numbers and source file information (reduces size)
 -renamesourcefileattribute SourceFile
 -keepattributes SourceFile,LineNumberTable
