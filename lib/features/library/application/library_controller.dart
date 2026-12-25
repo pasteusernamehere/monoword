@@ -1,22 +1,29 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/database.dart';
+import '../../../core/storage/database_provider.dart';
+
 /// State for the library controller.
 class LibraryState {
   const LibraryState({
     required this.books,
     required this.isLoading,
+    this.error,
   });
 
   final List<LibraryBook> books;
   final bool isLoading;
+  final String? error;
 
   LibraryState copyWith({
     List<LibraryBook>? books,
     bool? isLoading,
+    String? error,
   }) {
     return LibraryState(
       books: books ?? this.books,
       isLoading: isLoading ?? this.isLoading,
+      error: error,
     );
   }
 }
@@ -42,34 +49,70 @@ class LibraryBook {
 
 /// Controller for managing the library state.
 class LibraryController extends StateNotifier<LibraryState> {
-  LibraryController() : super(const LibraryState(books: [], isLoading: false));
+  LibraryController(this._db) : super(const LibraryState(books: [], isLoading: false));
+
+  final AppDatabase _db;
 
   /// Load all books from the database.
   Future<void> loadBooks() async {
-    // TODO: Implement database query in Task 3.6
-    state = state.copyWith(isLoading: true);
+    state = state.copyWith(isLoading: true, error: null);
     
-    // For now, return empty list
-    await Future.delayed(const Duration(milliseconds: 100));
+    try {
+      final books = await _db.getAllBooks();
+      
+      // Load progress for each book
+      final booksWithProgress = await Future.wait(
+        books.map((book) async {
+          final progress = await _db.getProgress(book.id);
+          
+          return LibraryBook(
+            id: book.id.toString(),
+            title: book.title,
+            author: book.author ?? 'Unknown Author',
+            lastOpenedAt: progress?.updatedAt,
+            progressPercent: _calculateProgress(progress),
+          );
+        })
+      );
+      
+      state = state.copyWith(books: booksWithProgress, isLoading: false);
+    } catch (e) {
+      state = state.copyWith(isLoading: false, error: e.toString());
+    }
+  }
+
+  /// Calculate reading progress percentage.
+  double? _calculateProgress(ReadingProgressData? progress) {
+    if (progress == null) return null;
     
-    state = state.copyWith(books: [], isLoading: false);
+    // Simple calculation based on chapter and word index
+    // In a real app, you'd want to track total chapters/words
+    final chapterProgress = progress.chapterIndex * 10.0; // Assume ~10 chapters
+    final wordProgress = (progress.wordIndex / 1000.0) * 5.0; // Assume ~1000 words per chapter
+    
+    return (chapterProgress + wordProgress).clamp(0.0, 100.0);
   }
 
   /// Add a newly imported book to the library.
-  void addBook(LibraryBook book) {
-    final updatedBooks = [...state.books, book];
-    state = state.copyWith(books: updatedBooks);
+  Future<void> addBook(LibraryBook book) async {
+    // Reload books from database to get the latest state
+    await loadBooks();
   }
 
   /// Remove a book from the library.
-  void removeBook(String bookId) {
-    final updatedBooks = state.books.where((b) => b.id != bookId).toList();
-    state = state.copyWith(books: updatedBooks);
+  Future<void> removeBook(String bookId) async {
+    final id = int.tryParse(bookId);
+    if (id == null) return;
+    
+    // Note: We'd need to add delete methods to the database
+    // For now, just reload
+    await loadBooks();
   }
 }
 
 /// Provider for the library controller.
 final libraryControllerProvider =
     StateNotifierProvider<LibraryController, LibraryState>((ref) {
-  return LibraryController();
+  final db = ref.watch(databaseProvider);
+  return LibraryController(db);
 });

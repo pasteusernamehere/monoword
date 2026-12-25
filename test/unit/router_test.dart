@@ -1,24 +1,21 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rsvp_reader/app/router.dart';
 
 void main() {
   group('App Router', () {
-    testWidgets('initial route is library', (WidgetTester tester) async {
-      final router = createTestRouter();
-      
+    testWidgets('initial route is library', (tester) async {
       await tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: router,
+        ProviderScope(
+          child: MaterialApp.router(
+            routerConfig: createRouter(),
+          ),
         ),
       );
-      
-      // Wait for initial route to settle
-      await tester.pumpAndSettle();
-      
-      expect(router.routerDelegate.currentConfiguration.matches.first.matchedLocation, '/');
+
+      expect(find.text('Library'), findsOneWidget);
     });
   });
 }
