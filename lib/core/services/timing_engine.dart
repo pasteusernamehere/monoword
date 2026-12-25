@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import '../models/pause_config.dart';
+import 'word_tokenizer.dart';
+
 /// Represents a timing event when a word is presented.
 class TimingEvent {
   const TimingEvent({
@@ -30,15 +33,19 @@ class TimingEvent {
 /// Uses absolute time calculations instead of chained delays to prevent
 /// cumulative timing errors during extended reading sessions.
 class TimingEngine {
-  TimingEngine({required this.wpm});
+  TimingEngine({
+    required this.wpm,
+    PauseConfig? pauseConfig,
+  }) : _pauseConfig = pauseConfig ?? PauseConfig.defaultConfig();
 
   /// Words per minute (reading speed)
   int wpm;
 
+  final PauseConfig _pauseConfig;
   final _eventController = StreamController<TimingEvent>.broadcast();
   Timer? _timer;
   
-  List<String> _words = [];
+  List<TokenizedWord> _words = [];
   int _currentIndex = 0;
   bool _isRunning = false;
   bool _isPaused = false;
@@ -56,6 +63,19 @@ class TimingEngine {
 
   /// Start presenting words from the beginning
   void start({required List<String> words}) {
+    // Tokenize the words if they're strings
+    _words = words.map((text) => WordTokenizer.tokenize(text).first).toList();
+    _currentIndex = 0;
+    _isRunning = true;
+    _isPaused = false;
+    _startTime = DateTime.now();
+    _pausedDuration = Duration.zero;
+    
+    _scheduleNextWord();
+  }
+
+  /// Start presenting pre-tokenized words from the beginning
+  void startWithTokenizedWords({required List<TokenizedWord> words}) {
     _words = words;
     _currentIndex = 0;
     _isRunning = true;
@@ -123,8 +143,9 @@ class TimingEngine {
   void _presentCurrentWord() {
     if (_currentIndex >= _words.length) return;
 
+    final word = _words[_currentIndex];
     final event = TimingEvent(
-      word: _words[_currentIndex],
+      word: word.text,
       wordIndex: _currentIndex,
       expectedDurationMs: _calculateDuration(),
       timestamp: DateTime.now(),
@@ -136,24 +157,14 @@ class TimingEngine {
   /// Calculate duration for the current word based on WPM and punctuation
   int _calculateDuration() {
     // Base duration: (60 * 1000) / wpm milliseconds per word
-    final baseDuration = (60 * 1000) / wpm;
+    final baseDuration = ((60 * 1000) / wpm).round();
     
-    if (_currentIndex >= _words.length) return baseDuration.round();
+    if (_currentIndex >= _words.length) return baseDuration;
     
     final word = _words[_currentIndex];
     
-    // Apply punctuation multipliers
-    double multiplier = 1.0;
-    
-    if (word.contains('.')) {
-      multiplier = 2.0; // Period: pause twice as long
-    } else if (word.contains(',')) {
-      multiplier = 1.5; // Comma: pause 1.5x longer
-    } else if (word.contains('!') || word.contains('?')) {
-      multiplier = 1.8; // Exclamation/question: pause 1.8x longer
-    }
-    
-    return (baseDuration * multiplier).round();
+    // Apply pause config multipliers
+    return _pauseConfig.applyMultiplier(baseDuration, word);
   }
 
   /// Clean up resources
