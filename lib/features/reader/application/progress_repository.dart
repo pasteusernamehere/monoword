@@ -1,3 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:rsvp_reader/core/storage/database_provider.dart';
+
 /// Represents reading progress for a book.
 class ReadingProgress {
   const ReadingProgress({
@@ -8,14 +12,14 @@ class ReadingProgress {
     required this.updatedAt,
   });
 
-  final String bookId;
+  final int bookId;
   final int chapterIndex;
   final int wordIndex;
   final String? cfi;
   final DateTime updatedAt;
 
   ReadingProgress copyWith({
-    String? bookId,
+    int? bookId,
     int? chapterIndex,
     int? wordIndex,
     String? cfi,
@@ -32,13 +36,10 @@ class ReadingProgress {
 }
 
 /// Repository for saving and loading reading progress.
-/// 
-/// Provides an in-memory implementation for testing and a future
-/// database-backed implementation for production use.
 abstract class ProgressRepository {
   /// Save or update reading progress for a book.
   Future<void> saveProgress({
-    required String bookId,
+    required int bookId,
     required int chapterIndex,
     required int wordIndex,
     String? cfi,
@@ -47,7 +48,7 @@ abstract class ProgressRepository {
   /// Load reading progress for a book.
   /// 
   /// Returns null if no progress exists for the book.
-  Future<ReadingProgress?> loadProgress(String bookId);
+  Future<ReadingProgress?> loadProgress(int bookId);
 
   /// Create an in-memory repository for testing.
   factory ProgressRepository.inMemory() {
@@ -55,13 +56,51 @@ abstract class ProgressRepository {
   }
 }
 
-/// In-memory implementation of ProgressRepository for testing.
-class _InMemoryProgressRepository implements ProgressRepository {
-  final Map<String, ReadingProgress> _progress = {};
+/// Database-backed implementation of ProgressRepository.
+class DatabaseProgressRepository implements ProgressRepository {
+  final AppDatabase _db;
+
+  DatabaseProgressRepository(this._db);
 
   @override
   Future<void> saveProgress({
-    required String bookId,
+    required int bookId,
+    required int chapterIndex,
+    required int wordIndex,
+    String? cfi,
+  }) async {
+    await _db.saveProgress(
+      ReadingProgressCompanion(
+        bookId: Value(bookId),
+        chapterIndex: Value(chapterIndex),
+        wordIndex: Value(wordIndex),
+        updatedAt: Value(DateTime.now()),
+      ),
+    );
+  }
+
+  @override
+  Future<ReadingProgress?> loadProgress(int bookId) async {
+    final data = await _db.getProgress(bookId);
+    if (data == null) return null;
+    
+    return ReadingProgress(
+      bookId: data.bookId,
+      chapterIndex: data.chapterIndex,
+      wordIndex: data.wordIndex,
+      cfi: null, // Drift schema doesn't have CFI yet, keeping it null
+      updatedAt: data.updatedAt,
+    );
+  }
+}
+
+/// In-memory implementation of ProgressRepository for testing.
+class _InMemoryProgressRepository implements ProgressRepository {
+  final Map<int, ReadingProgress> _progress = {};
+
+  @override
+  Future<void> saveProgress({
+    required int bookId,
     required int chapterIndex,
     required int wordIndex,
     String? cfi,
@@ -76,7 +115,8 @@ class _InMemoryProgressRepository implements ProgressRepository {
   }
 
   @override
-  Future<ReadingProgress?> loadProgress(String bookId) async {
+  Future<ReadingProgress?> loadProgress(int bookId) async {
     return _progress[bookId];
   }
 }
+

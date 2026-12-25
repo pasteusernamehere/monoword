@@ -1,30 +1,96 @@
+import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
+import 'dart:io';
+
+part 'database.g.dart';
+
+/// Books table: Stores metadata and storage keys for imported EPUBs
+class Books extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get title => text().withLength(min: 1)();
+  TextColumn get author => text().nullable()();
+  TextColumn get storageKey => text().withLength(min: 1)();
+  DateTimeColumn get importedAt => dateTime().withDefault(currentDate)();
+}
+
+/// ReadingProgress table: Tracks position in each book
+class ReadingProgress extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get bookId => integer().references(Books, #id)();
+  IntColumn get chapterIndex => integer().withDefault(constantInt(0))();
+  IntColumn get wordIndex => integer().withDefault(constantInt(0))();
+  DateTimeColumn get updatedAt => dateTime().withDefault(currentDate)();
+}
+
+/// Bookmarks table: Stores saved positions
+class Bookmarks extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get bookId => integer().references(Books, #id)();
+  IntColumn get chapterIndex => integer()();
+  IntColumn get wordIndex => integer()();
+  TextColumn get description => text().nullable()();
+  DateTimeColumn get createdAt => dateTime().withDefault(currentDate)();
+}
+
+/// ReadingSessions table: Tracks reading sessions for statistics
+class ReadingSessions extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  IntColumn get bookId => integer().references(Books, #id)();
+  DateTimeColumn get startTime => dateTime()();
+  DateTimeColumn get endTime => dateTime()();
+  IntColumn get wordsPresented => integer()();
+  RealColumn get averageWpm => real()();
+}
+
+/// Settings table: Key-value store for user preferences
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+  @override
+  Set<Column> get primaryKey => {key};
+}
 
 /// Main application database using Drift (SQLite).
-/// 
-/// Stores books, reading progress, bookmarks, settings, and statistics.
-/// All data is stored locally on the device - no cloud dependencies.
-/// 
-/// NOTE: This is a simplified placeholder implementation due to build_runner 
-/// incompatibility with Dart SDK 3.14+. The full Drift code generation will be 
-/// restored once dependencies are updated to compatible versions.
-class AppDatabase {
-  /// Production database instance using file-based storage.
-  factory AppDatabase() {
-    // TODO: Implement proper file-based database when build_runner is fixed
-    return AppDatabase._(NativeDatabase.memory());
-  }
-  
-  /// Testing database instance using in-memory storage.
-  AppDatabase.forTesting() : this._(NativeDatabase.memory());
-  
-  AppDatabase._(this._database);
-  
-  final NativeDatabase _database;
+@DriftDatabase(tables: [Books, ReadingProgress, Bookmarks, ReadingSessions, Settings])
+class AppDatabase extends Db {
+  AppDatabase() : super(_openConnection());
 
+  // --- DAOs / Accessors ---
+
+  // Books
+  Future<List<Book>> getAllBooks() => select(books).get();
+  Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
+  
+  // Progress
+  Future<ReadingProgressData?> getProgress(int bookId) => 
+      (select(readingProgress)..where((t) => t.bookId.equals(bookId))).getSingleOrNull();
+  Future<int> saveProgress(ReadingProgressCompanion progress) => 
+      into(readingProgress).insert(progress, mode: InsertMode.insertOrReplace);
+
+  // Bookmarks
+  Future<List<Bookmark>> getBookmarks(int bookId) => 
+      (select(bookmarks)..where((t) => t.bookId.equals(bookId))).get();
+  Future<int> addBookmark(BookmarksCompanion bookmark) => into(bookmarks).insert(bookmark);
+  Future<void> deleteBookmark(int id) => (delete(bookmarks)..where((t) => t.id.equals(id))).go();
+
+  // Sessions
+  Future<int> recordSession(ReadingSessionsCompanion session) => into(readingSessions).insert(session);
+  Future<List<ReadingSession>> getSessions() => select(readingSessions).get();
+
+  // Settings
+  Future<String?> getSetting(String key) => 
+      (select(settings)..where((t) => t.key.equals(key))).getSingleOrNull()?.value;
+  Future<void> setSetting(String key, String value) => 
+      into(settings).insert(SettingsCompanion(key: key, value: value), mode: InsertMode.insertOrReplace);
+
+  @override
   int get schemaVersion => 1;
+}
 
-  Future<void> close() async {
-    await _database.close();
-  }
+Future<QueryExecutor> _openConnection() async {
+  final dbFolder = await getApplicationDocumentsDirectory();
+  final file = File(p.join(dbFolder.path, 'db.sqlite'));
+  return NativeDatabase(file);
 }

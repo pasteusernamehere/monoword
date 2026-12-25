@@ -6,6 +6,7 @@ import '../../../core/services/timing_engine.dart';
 import '../../../core/services/word_tokenizer.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import 'progress_repository.dart';
+import '../../../core/storage/database_provider.dart';
 
 /// State for the EPUB reader controller.
 class EpubReaderState {
@@ -68,7 +69,9 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     state = state.copyWith(book: book, currentChapterIndex: 0);
     
     // Try to restore progress
-    final savedProgress = await _progressRepository.loadProgress(book.title);
+    // NOTE: Assuming book.id is provided or we use a hash of the title for now.
+    // In a full implementation, we'd use the book's database ID.
+    final savedProgress = await _progressRepository.loadProgress(book.id.hashCode);
     if (savedProgress != null) {
       state = state.copyWith(
         currentChapterIndex: savedProgress.chapterIndex,
@@ -181,7 +184,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     if (book == null) return;
 
     await _progressRepository.saveProgress(
-      bookId: book.title,
+      bookId: book.id.hashCode,
       chapterIndex: state.currentChapterIndex,
       wordIndex: state.currentWordIndex,
     );
@@ -224,9 +227,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 /// Provider for the EPUB reader controller.
 final epubReaderControllerProvider =
     StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
+  final db = ref.watch(databaseProvider);
   return EpubReaderController(
     parserService: EpubParserService(),
     timingEngine: TimingEngine(wpm: 300),
-    progressRepository: ProgressRepository.inMemory(),
+    progressRepository: DatabaseProgressRepository(db),
   );
 });
