@@ -61,6 +61,9 @@ class AppDatabase extends _$AppDatabase {
     return NativeDatabase(file);
   }));
 
+  /// Create an in-memory database for testing.
+  AppDatabase.forTesting() : super(NativeDatabase.memory());
+
   // --- DAOs / Accessors ---
 
   // Books

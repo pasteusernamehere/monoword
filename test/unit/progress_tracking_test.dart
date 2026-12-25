@@ -9,13 +9,13 @@ void main() {
       final repo = ProgressRepository.inMemory();
       
       await repo.saveProgress(
-        bookId: 'book123',
+        bookId: 123,
         chapterIndex: 2,
         wordIndex: 450,
         cfi: 'epubcfi(/6/4!/4/2)',
       );
       
-      final loaded = await repo.loadProgress('book123');
+      final loaded = await repo.loadProgress(123);
       expect(loaded!.chapterIndex, 2);
       expect(loaded.wordIndex, 450);
       expect(loaded.cfi, 'epubcfi(/6/4!/4/2)');
@@ -24,10 +24,10 @@ void main() {
     test('updates existing progress on subsequent saves', () async {
       final repo = ProgressRepository.inMemory();
       
-      await repo.saveProgress(bookId: 'book1', chapterIndex: 0, wordIndex: 10);
-      await repo.saveProgress(bookId: 'book1', chapterIndex: 1, wordIndex: 5);
+      await repo.saveProgress(bookId: 1, chapterIndex: 0, wordIndex: 10);
+      await repo.saveProgress(bookId: 1, chapterIndex: 1, wordIndex: 5);
       
-      final loaded = await repo.loadProgress('book1');
+      final loaded = await repo.loadProgress(1);
       expect(loaded!.chapterIndex, 1);
       expect(loaded.wordIndex, 5);
     });
@@ -35,7 +35,7 @@ void main() {
     test('returns null for non-existent book', () async {
       final repo = ProgressRepository.inMemory();
       
-      final loaded = await repo.loadProgress('nonexistent');
+      final loaded = await repo.loadProgress(999);
       expect(loaded, isNull);
     });
   });

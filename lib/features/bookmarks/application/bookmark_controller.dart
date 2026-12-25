@@ -121,6 +121,17 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
       return null;
     }
   }
+
+  /// Get a bookmark by ID (async version for database lookup).
+  Future<Bookmark?> getBookmarkById(int bookmarkId) async {
+    // First check in state
+    final fromState = getBookmark(bookmarkId);
+    if (fromState != null) return fromState;
+    
+    // If not in state, we could query the database here
+    // For now, return null as bookmarks are loaded per-book
+    return null;
+  }
 }
 
 /// Provider for the bookmark controller.

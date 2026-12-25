@@ -118,13 +118,13 @@ void main() {
       
       // Save progress
       await repo.saveProgress(
-        bookId: 'test_book',
+        bookId: 1,
         chapterIndex: 2,
         wordIndex: 150,
       );
       
       // Load it back
-      final progress = await repo.loadProgress('test_book');
+      final progress = await repo.loadProgress(1);
       
       expect(progress, isNotNull);
       expect(progress!.chapterIndex, equals(2));

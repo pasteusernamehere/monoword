@@ -68,10 +68,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   Future<void> loadBook(EpubBook book) async {
     state = state.copyWith(book: book, currentChapterIndex: 0);
     
-    // Try to restore progress
-    // NOTE: Assuming book.id is provided or we use a hash of the title for now.
-    // In a full implementation, we'd use the book's database ID.
-    final savedProgress = await _progressRepository.loadProgress(book.id.hashCode);
+    // Try to restore progress using title hash as a temporary ID
+    // TODO: Use actual database book ID when available
+    final bookId = book.title.hashCode;
+    final savedProgress = await _progressRepository.loadProgress(bookId);
     if (savedProgress != null) {
       state = state.copyWith(
         currentChapterIndex: savedProgress.chapterIndex,
@@ -183,8 +183,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     final book = state.book;
     if (book == null) return;
 
+    // TODO: Use actual database book ID when available
+    final bookId = book.title.hashCode;
     await _progressRepository.saveProgress(
-      bookId: book.id.hashCode,
+      bookId: bookId,
       chapterIndex: state.currentChapterIndex,
       wordIndex: state.currentWordIndex,
     );

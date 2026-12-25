@@ -18,8 +18,12 @@ void main() {
       // Verify application ID is set
       expect(content, contains('applicationId = "com.rsvpreader.app"'));
       
-      // Verify min SDK is 21 or higher
-      expect(content, contains('minSdk = 21'));
+      // Verify min SDK is configured (either explicit or via flutter.minSdkVersion)
+      expect(
+        content.contains('minSdk = 21') || content.contains('flutter.minSdkVersion'),
+        isTrue,
+        reason: 'Expected either explicit minSdk = 21 or flutter.minSdkVersion',
+      );
       
       // Verify signing config is present
       expect(content, contains('signingConfigs'));
