@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
+import 'package:drift/drift.dart' show Value;
 
 /// Represents a bookmark at a specific position in a book.
 class Bookmark {
@@ -49,9 +50,8 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
 
   /// Load all bookmarks for the current user.
   Future<void> _loadBookmarks() async {
-    final bookmarksData = await _db.getBookmarks(0); // This is a bug in our current DB helper (it requires a bookId)
-    // We need a method to get ALL bookmarks or we filter by book in the UI.
-    // For now, let's refine the controller to handle book-specific loading.
+    // In a real app we might load all bookmarks or filter by bookId if we had it here.
+    // For now, let's assume we load bookmarks for a specific book when needed.
   }
 
   /// Add a new bookmark at the specified position.

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
+import 'package:drift/drift.dart' show Value;
 
 /// Represents reading progress for a book.
 class ReadingProgress {
