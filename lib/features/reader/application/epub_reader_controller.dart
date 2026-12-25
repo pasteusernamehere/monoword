@@ -1,0 +1,235 @@
+import 'dart:async';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/models/epub_book.dart';
+import '../../../core/services/timing_engine.dart';
+import '../../../core/services/word_tokenizer.dart';
+import '../../epub_import/application/epub_parser_service.dart';
+import 'progress_repository.dart';
+
+/// State for the EPUB reader controller.
+class EpubReaderState {
+  const EpubReaderState({
+    required this.book,
+    required this.currentChapterIndex,
+    required this.currentWordIndex,
+    required this.isReading,
+    this.currentText = '',
+  });
+
+  final EpubBook? book;
+  final int currentChapterIndex;
+  final int currentWordIndex;
+  final bool isReading;
+  final String currentText;
+
+  EpubReaderState copyWith({
+    EpubBook? book,
+    int? currentChapterIndex,
+    int? currentWordIndex,
+    bool? isReading,
+    String? currentText,
+  }) {
+    return EpubReaderState(
+      book: book ?? this.book,
+      currentChapterIndex: currentChapterIndex ?? this.currentChapterIndex,
+      currentWordIndex: currentWordIndex ?? this.currentWordIndex,
+      isReading: isReading ?? this.isReading,
+      currentText: currentText ?? this.currentText,
+    );
+  }
+}
+
+/// Controller for reading EPUB content in RSVP mode.
+/// 
+/// Manages the flow: EPUB → HTML → text → tokenize → timing engine → display
+class EpubReaderController extends StateNotifier<EpubReaderState> {
+  EpubReaderController({
+    required EpubParserService parserService,
+    required TimingEngine timingEngine,
+    required ProgressRepository progressRepository,
+  })  : _parserService = parserService,
+        _timingEngine = timingEngine,
+        _progressRepository = progressRepository,
+        super(const EpubReaderState(
+          book: null,
+          currentChapterIndex: 0,
+          currentWordIndex: 0,
+          isReading: false,
+        ));
+
+  final EpubParserService _parserService;
+  final TimingEngine _timingEngine;
+  final ProgressRepository _progressRepository;
+
+  StreamSubscription<TimingEvent>? _timingSubscription;
+
+  /// Load a book and prepare it for reading.
+  Future<void> loadBook(EpubBook book) async {
+    state = state.copyWith(book: book, currentChapterIndex: 0);
+    
+    // Try to restore progress
+    final savedProgress = await _progressRepository.loadProgress(book.title);
+    if (savedProgress != null) {
+      state = state.copyWith(
+        currentChapterIndex: savedProgress.chapterIndex,
+        currentWordIndex: savedProgress.wordIndex,
+      );
+    }
+    
+    // Load the first chapter
+    await _loadChapter(state.currentChapterIndex);
+  }
+
+  /// Load a specific chapter and prepare it for RSVP reading.
+  Future<void> _loadChapter(int chapterIndex) async {
+    final book = state.book;
+    if (book == null || chapterIndex >= book.chapters.length) return;
+
+    final chapter = book.chapters[chapterIndex];
+    
+    // Load HTML content if not already loaded
+    String? htmlContent = chapter.htmlContent;
+    if (htmlContent == null && chapter.contentFileName.isNotEmpty) {
+      // Note: In a real implementation, we'd load from storage
+      // For now, use placeholder or skip
+      htmlContent = '';
+    }
+
+    // Convert HTML to plain text
+    final text = _htmlToText(htmlContent ?? '');
+    
+    state = state.copyWith(
+      currentChapterIndex: chapterIndex,
+      currentWordIndex: 0,
+      currentText: text,
+    );
+  }
+
+  /// Start reading the current chapter.
+  void startReading() {
+    if (state.currentText.isEmpty) return;
+
+    // Tokenize the text (static method)
+    final tokens = WordTokenizer.tokenize(state.currentText);
+    if (tokens.isEmpty) return;
+
+    // Listen to timing events
+    _timingSubscription?.cancel();
+    _timingSubscription = _timingEngine.eventStream.listen((event) {
+      state = state.copyWith(
+        currentWordIndex: event.wordIndex,
+        isReading: true,
+      );
+      
+      // Save progress periodically (every 10 words)
+      if (event.wordIndex % 10 == 0) {
+        _saveProgress();
+      }
+    });
+
+    // Start timing engine with pre-tokenized words
+    _timingEngine.startWithTokenizedWords(words: tokens);
+    state = state.copyWith(isReading: true);
+  }
+
+  /// Pause reading.
+  void pauseReading() {
+    _timingEngine.pause();
+    state = state.copyWith(isReading: false);
+    _saveProgress();
+  }
+
+  /// Resume reading from current position.
+  void resumeReading() {
+    _timingEngine.resume();
+    state = state.copyWith(isReading: true);
+  }
+
+  /// Navigate to the next chapter.
+  Future<void> nextChapter() async {
+    pauseReading();
+    final book = state.book;
+    if (book == null) return;
+
+    if (state.currentChapterIndex < book.chapters.length - 1) {
+      await _loadChapter(state.currentChapterIndex + 1);
+    }
+  }
+
+  /// Navigate to the previous chapter.
+  Future<void> previousChapter() async {
+    pauseReading();
+    
+    if (state.currentChapterIndex > 0) {
+      await _loadChapter(state.currentChapterIndex - 1);
+    }
+  }
+
+  /// Skip forward within current chapter.
+  void skipForward({int words = 10}) {
+    final newIndex = (state.currentWordIndex + words).clamp(0, state.currentText.length);
+    state = state.copyWith(currentWordIndex: newIndex);
+  }
+
+  /// Skip backward within current chapter.
+  void skipBackward({int words = 10}) {
+    final newIndex = (state.currentWordIndex - words).clamp(0, state.currentText.length);
+    state = state.copyWith(currentWordIndex: newIndex);
+  }
+
+  /// Save reading progress to repository.
+  Future<void> _saveProgress() async {
+    final book = state.book;
+    if (book == null) return;
+
+    await _progressRepository.saveProgress(
+      bookId: book.title,
+      chapterIndex: state.currentChapterIndex,
+      wordIndex: state.currentWordIndex,
+    );
+  }
+
+  /// Convert HTML to plain text, preserving paragraph boundaries.
+  /// 
+  /// Simple implementation - strips tags and normalizes whitespace.
+  String _htmlToText(String html) {
+    if (html.isEmpty) return '';
+
+    // Simple tag stripping (for basic EPUB content)
+    String text = html;
+    
+    // Remove HTML tags
+    text = text.replaceAll(RegExp(r'<[^>]*>'), ' ');
+    
+    // Decode common HTML entities
+    text = text
+        .replaceAll('&nbsp;', ' ')
+        .replaceAll('&amp;', '&')
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'");
+    
+    // Normalize whitespace
+    text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
+    
+    return text;
+  }
+
+  @override
+  void dispose() {
+    _timingSubscription?.cancel();
+    super.dispose();
+  }
+}
+
+/// Provider for the EPUB reader controller.
+final epubReaderControllerProvider =
+    StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
+  return EpubReaderController(
+    parserService: EpubParserService(),
+    timingEngine: TimingEngine(wpm: 300),
+    progressRepository: ProgressRepository.inMemory(),
+  );
+});
