@@ -31,7 +31,9 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
   late TimingEngine _timingEngine;
   StreamSubscription<TimingEvent>? _eventSubscription;
   
+  List<TokenizedWord> _tokenizedWords = [];
   String _currentWord = '';
+  int _currentIndex = 0;
   int _currentWpm = 300;
   bool _isPlaying = false;
 
@@ -41,11 +43,16 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
     _currentWpm = widget.initialWpm;
     _timingEngine = TimingEngine(wpm: _currentWpm);
     
+    // Tokenize the sample words
+    final text = widget.sampleWords.join(' ');
+    _tokenizedWords = WordTokenizer.tokenize(text);
+    
     // Listen to timing engine events
     _eventSubscription = _timingEngine.eventStream.listen((event) {
       if (mounted) {
         setState(() {
           _currentWord = event.word;
+          _currentIndex = event.wordIndex;
         });
       }
     });
@@ -67,7 +74,7 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
     } else {
       if (_currentWord.isEmpty) {
         // Start from beginning
-        _timingEngine.start(words: widget.sampleWords);
+        _timingEngine.startWithTokenizedWords(words: _tokenizedWords);
       } else {
         // Resume from current position
         _timingEngine.resume();
@@ -84,6 +91,52 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
       _currentWpm = newWpm;
     });
     _timingEngine.setWpm(newWpm);
+  }
+
+  void _nextWord() {
+    if (_currentIndex < _tokenizedWords.length - 1) {
+      final newIndex = _currentIndex + 1;
+      setState(() {
+        _currentIndex = newIndex;
+        _currentWord = _tokenizedWords[newIndex].text;
+      });
+      _timingEngine.stop();
+      _timingEngine.startWithTokenizedWords(
+        words: _tokenizedWords.skip(newIndex).toList(),
+      );
+      if (_isPlaying) {
+        _timingEngine.resume();
+      }
+    }
+  }
+
+  void _previousWord() {
+    if (_currentIndex > 0) {
+      final newIndex = _currentIndex - 1;
+      setState(() {
+        _currentIndex = newIndex;
+        _currentWord = _tokenizedWords[newIndex].text;
+      });
+      _timingEngine.stop();
+      _timingEngine.startWithTokenizedWords(
+        words: _tokenizedWords.skip(newIndex).toList(),
+      );
+      if (_isPlaying) {
+        _timingEngine.resume();
+      }
+    }
+  }
+
+  void _restart() {
+    setState(() {
+      _currentIndex = 0;
+      _currentWord = '';
+    });
+    _timingEngine.stop();
+    _timingEngine.startWithTokenizedWords(words: _tokenizedWords);
+    if (!_isPlaying) {
+      _timingEngine.pause();
+    }
   }
 
   @override
@@ -122,6 +175,9 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
             onPlayPause: _togglePlayPause,
             wpm: _currentWpm,
             onWpmChanged: _onWpmChanged,
+            onNextWord: _nextWord,
+            onPreviousWord: _previousWord,
+            onRestart: _restart,
           ),
         ],
       ),

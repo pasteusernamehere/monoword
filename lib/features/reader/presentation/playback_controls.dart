@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 /// Playback controls for the RSVP reader.
 /// 
-/// Provides play/pause button and WPM (words per minute) slider.
+/// Provides play/pause button, WPM (words per minute) slider, and navigation controls.
 class PlaybackControls extends StatelessWidget {
   const PlaybackControls({
     super.key,
@@ -10,6 +10,9 @@ class PlaybackControls extends StatelessWidget {
     required this.onPlayPause,
     required this.wpm,
     required this.onWpmChanged,
+    this.onNextWord,
+    this.onPreviousWord,
+    this.onRestart,
     this.minWpm = 100,
     this.maxWpm = 1000,
   });
@@ -25,6 +28,15 @@ class PlaybackControls extends StatelessWidget {
 
   /// Callback when WPM slider value changes
   final ValueChanged<double> onWpmChanged;
+
+  /// Callback for next word navigation (optional)
+  final VoidCallback? onNextWord;
+
+  /// Callback for previous word navigation (optional)
+  final VoidCallback? onPreviousWord;
+
+  /// Callback for restart (optional)
+  final VoidCallback? onRestart;
 
   /// Minimum WPM (default: 100)
   final int minWpm;
@@ -70,10 +82,33 @@ class PlaybackControls extends StatelessWidget {
           
           const SizedBox(height: 8),
           
-          // Play/pause button
+          // Navigation and play/pause controls
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              // Previous word button
+              if (onPreviousWord != null)
+                IconButton(
+                  iconSize: 32,
+                  onPressed: onPreviousWord,
+                  icon: const Icon(Icons.skip_previous),
+                  tooltip: 'Previous word',
+                ),
+              
+              const SizedBox(width: 16),
+              
+              // Restart button
+              if (onRestart != null)
+                IconButton(
+                  iconSize: 32,
+                  onPressed: onRestart,
+                  icon: const Icon(Icons.replay),
+                  tooltip: 'Restart',
+                ),
+              
+              const SizedBox(width: 16),
+              
+              // Play/pause button (centered and prominent)
               FloatingActionButton.large(
                 heroTag: 'playPauseButton',
                 onPressed: onPlayPause,
@@ -82,6 +117,17 @@ class PlaybackControls extends StatelessWidget {
                   size: 32,
                 ),
               ),
+              
+              const SizedBox(width: 16),
+              
+              // Next word button
+              if (onNextWord != null)
+                IconButton(
+                  iconSize: 32,
+                  onPressed: onNextWord,
+                  icon: const Icon(Icons.skip_next),
+                  tooltip: 'Next word',
+                ),
             ],
           ),
         ],
