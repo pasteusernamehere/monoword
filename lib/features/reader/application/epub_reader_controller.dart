@@ -7,6 +7,8 @@ import '../../../core/services/word_tokenizer.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import 'progress_repository.dart';
 import '../../../core/storage/database_provider.dart';
+import '../../../core/platform/document_storage.dart';
+import '../../../core/platform/providers.dart';
 
 /// State for the EPUB reader controller.
 class EpubReaderState {
@@ -49,8 +51,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     required this.parserService,
     required TimingEngine timingEngine,
     required ProgressRepository progressRepository,
+    required DocumentStorage documentStorage,
   })  : _timingEngine = timingEngine,
         _progressRepository = progressRepository,
+        _documentStorage = documentStorage,
         super(const EpubReaderState(
           book: null,
           currentChapterIndex: 0,
@@ -61,6 +65,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   final EpubParserService parserService;
   final TimingEngine _timingEngine;
   final ProgressRepository _progressRepository;
+  final DocumentStorage _documentStorage;
 
   StreamSubscription<TimingEvent>? _timingSubscription;
 
@@ -93,9 +98,22 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     // Load HTML content from the chapter
     String htmlContent = chapter.htmlContent ?? '';
     
-    // If content is not already loaded, we would need to load it from storage
-    // For now, use what's available in the chapter object
-    
+    // If content is not already loaded, load it from document storage
+    if (htmlContent.isEmpty && chapter.contentFileName.isNotEmpty) {
+      try {
+        final epubBytes = await _documentStorage.loadDocument(book.title);
+        if (epubBytes != null) {
+          htmlContent = await parserService.loadChapterContent(
+            epubBytes, 
+            chapter.contentFileName
+          ) ?? '';
+        }
+      } catch (e) {
+        // If loading fails, continue with empty content
+        print('Error loading chapter content: $e');
+      }
+    }
+
     // Convert HTML to plain text
     final text = _htmlToText(htmlContent);
     
@@ -230,9 +248,12 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 final epubReaderControllerProvider =
     StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
   final db = ref.watch(databaseProvider);
+  final documentStorage = ref.watch(documentStorageProvider);
+  
   return EpubReaderController(
     parserService: EpubParserService(),
     timingEngine: TimingEngine(wpm: 300),
     progressRepository: DatabaseProgressRepository(db),
+    documentStorage: documentStorage,
   );
 });
