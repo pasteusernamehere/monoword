@@ -38,17 +38,13 @@ class EpubParserService {
       ));
       
       // Handle sub-chapters
-      if (chapter.subChapters != null) {
-        for (final subChapter in chapter.subChapters!) {
-          extractChapters(subChapter);
-        }
+      for (final subChapter in chapter.subChapters) {
+        extractChapters(subChapter);
       }
     }
 
-    if (epubBook.chapters != null) {
-      for (final chapter in epubBook.chapters!) {
-        extractChapters(chapter);
-      }
+    for (final chapter in epubBook.chapters) {
+      extractChapters(chapter);
     }
 
     return models.EpubBook(
@@ -75,22 +71,18 @@ class EpubParserService {
           return chapter;
         }
         
-        if (chapter.subChapters != null) {
-          for (final subChapter in chapter.subChapters!) {
-            final found = findChapter(subChapter);
-            if (found != null) return found;
-          }
+        for (final subChapter in chapter.subChapters) {
+          final found = findChapter(subChapter);
+          if (found != null) return found;
         }
         
         return null;
       }
       
-      if (epubBook.chapters != null) {
-        for (final chapter in epubBook.chapters!) {
-          final found = findChapter(chapter);
-          if (found != null && found.htmlContent != null) {
-            return found.htmlContent;
-          }
+      for (final chapter in epubBook.chapters) {
+        final found = findChapter(chapter);
+        if (found != null && found.htmlContent != null) {
+          return found.htmlContent;
         }
       }
     } catch (e) {
