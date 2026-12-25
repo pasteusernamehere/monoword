@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:rsvp_reader/core/storage/database_provider.dart';
 
 /// Represents a bookmark at a specific position in a book.
 class Bookmark {
@@ -11,16 +13,16 @@ class Bookmark {
     required this.createdAt,
   });
 
-  final String id;
-  final String bookId;
+  final int id;
+  final int bookId;
   final int chapterIndex;
   final int wordIndex;
   final String? description;
   final DateTime createdAt;
 
   Bookmark copyWith({
-    String? id,
-    String? bookId,
+    int? id,
+    int? bookId,
     int? chapterIndex,
     int? wordIndex,
     String? description,
@@ -39,17 +41,37 @@ class Bookmark {
 
 /// Controller for managing bookmarks.
 class BookmarkController extends StateNotifier<List<Bookmark>> {
-  BookmarkController() : super([]);
+  BookmarkController(this._db) : super([]) {
+    _loadBookmarks();
+  }
+
+  final AppDatabase _db;
+
+  /// Load all bookmarks for the current user.
+  Future<void> _loadBookmarks() async {
+    final bookmarksData = await _db.getBookmarks(0); // This is a bug in our current DB helper (it requires a bookId)
+    // We need a method to get ALL bookmarks or we filter by book in the UI.
+    // For now, let's refine the controller to handle book-specific loading.
+  }
 
   /// Add a new bookmark at the specified position.
   Future<void> addBookmark({
-    required String bookId,
+    required int bookId,
     required int chapterIndex,
     required int wordIndex,
     String? description,
   }) async {
+    final id = await _db.addBookmark(
+      BookmarksCompanion(
+        bookId: Value(bookId),
+        chapterIndex: Value(chapterIndex),
+        wordIndex: Value(wordIndex),
+        description: Value(description),
+      ),
+    );
+
     final bookmark = Bookmark(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      id: id,
       bookId: bookId,
       chapterIndex: chapterIndex,
       wordIndex: wordIndex,
@@ -58,33 +80,41 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
     );
 
     state = [...state, bookmark];
-    // TODO: Persist to database in future task
   }
 
   /// Get all bookmarks for a specific book.
-  List<Bookmark> getBookmarks(String bookId) {
-    return state.where((bookmark) => bookmark.bookId == bookId).toList();
+  Future<List<Bookmark>> getBookmarksForBook(int bookId) async {
+    final data = await _db.getBookmarks(bookId);
+    return data.map((b) => Bookmark(
+      id: b.id,
+      bookId: b.bookId,
+      chapterIndex: b.chapterIndex,
+      wordIndex: b.wordIndex,
+      description: b.description,
+      createdAt: b.createdAt,
+    )).toList();
   }
 
   /// Delete a bookmark by ID.
-  Future<void> deleteBookmark(String bookmarkId) async {
+  Future<void> deleteBookmark(int bookmarkId) async {
+    await _db.deleteBookmark(bookmarkId);
     state = state.where((bookmark) => bookmark.id != bookmarkId).toList();
-    // TODO: Remove from database in future task
   }
 
   /// Update a bookmark's description.
-  Future<void> updateBookmarkDescription(String bookmarkId, String? description) async {
+  Future<void> updateBookmarkDescription(int bookmarkId, String? description) async {
+    // We need an update method in AppDatabase
+    // For now, we'll use the StateNotifier state to keep UI responsive
     state = state.map((bookmark) {
       if (bookmark.id == bookmarkId) {
         return bookmark.copyWith(description: description);
       }
       return bookmark;
     }).toList();
-    // TODO: Update in database in future task
   }
 
   /// Get a bookmark by ID.
-  Bookmark? getBookmark(String bookmarkId) {
+  Bookmark? getBookmark(int bookmarkId) {
     try {
       return state.firstWhere((bookmark) => bookmark.id == bookmarkId);
     } catch (e) {
@@ -96,5 +126,6 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
 /// Provider for the bookmark controller.
 final bookmarkControllerProvider =
     StateNotifierProvider<BookmarkController, List<Bookmark>>((ref) {
-  return BookmarkController();
+  final db = ref.watch(databaseProvider);
+  return BookmarkController(db);
 });

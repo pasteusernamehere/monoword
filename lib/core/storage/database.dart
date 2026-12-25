@@ -19,8 +19,8 @@ class Books extends Table {
 class ReadingProgress extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get bookId => integer().references(Books, #id)();
-  IntColumn get chapterIndex => integer().withDefault(constantInt(0))();
-  IntColumn get wordIndex => integer().withDefault(constantInt(0))();
+  IntColumn get chapterIndex => integer().withDefault(Constant(0))();
+  IntColumn get wordIndex => integer().withDefault(Constant(0))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDate)();
 }
 
@@ -54,8 +54,12 @@ class Settings extends Table {
 
 /// Main application database using Drift (SQLite).
 @DriftDatabase(tables: [Books, ReadingProgress, Bookmarks, ReadingSessions, Settings])
-class AppDatabase extends Db {
-  AppDatabase() : super(_openConnection());
+class AppDatabase extends _$AppDatabase {
+  AppDatabase() : super(LazyDatabase(() async {
+    final dbFolder = await getApplicationDocumentsDirectory();
+    final file = File(p.join(dbFolder.path, 'db.sqlite'));
+    return NativeDatabase(file);
+  }));
 
   // --- DAOs / Accessors ---
 
@@ -80,17 +84,25 @@ class AppDatabase extends Db {
   Future<List<ReadingSession>> getSessions() => select(readingSessions).get();
 
   // Settings
-  Future<String?> getSetting(String key) => 
-      (select(settings)..where((t) => t.key.equals(key))).getSingleOrNull()?.value;
+  Future<String?> getSetting(String key) async {
+    final setting = await (select(settings)..where((t) => t.key.equals(key))).getSingleOrNull();
+    return setting?.value;
+  }
   Future<void> setSetting(String key, String value) => 
-      into(settings).insert(SettingsCompanion(key: key, value: value), mode: InsertMode.insertOrReplace);
+      into(settings).insert(SettingsCompanion(key: Value(key), value: Value(value)), mode: InsertMode.insertOrReplace);
 
   @override
   int get schemaVersion => 1;
+
+  Future<void> closeDatabase() async {
+    await close();
+  }
 }
 
 Future<QueryExecutor> _openConnection() async {
   final dbFolder = await getApplicationDocumentsDirectory();
   final file = File(p.join(dbFolder.path, 'db.sqlite'));
-  return NativeDatabase(file);
+  return LazyDatabase(() async {
+    return NativeDatabase(file);
+  });
 }

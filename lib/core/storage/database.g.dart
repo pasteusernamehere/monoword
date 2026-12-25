@@ -396,7 +396,7 @@ class $ReadingProgressTable extends ReadingProgress
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: constantInt(0),
+    defaultValue: Constant(0),
   );
   static const VerificationMeta _wordIndexMeta = const VerificationMeta(
     'wordIndex',
@@ -408,7 +408,7 @@ class $ReadingProgressTable extends ReadingProgress
     false,
     type: DriftSqlType.int,
     requiredDuringInsert: false,
-    defaultValue: constantInt(0),
+    defaultValue: Constant(0),
   );
   static const VerificationMeta _updatedAtMeta = const VerificationMeta(
     'updatedAt',

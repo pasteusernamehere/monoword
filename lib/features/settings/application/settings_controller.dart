@@ -1,4 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:rsvp_reader/core/storage/database_provider.dart';
 
 /// Represents all user-configurable settings.
 class UserSettings {
@@ -95,38 +97,77 @@ class UserSettings {
 
 /// Controller for managing user settings.
 class SettingsController extends StateNotifier<UserSettings> {
-  SettingsController() : super(const UserSettings());
+  SettingsController(this._db) : super(const UserSettings()) {
+    _loadSettings();
+  }
+
+  final AppDatabase _db;
+
+  /// Load settings from the database.
+  Future<void> _loadSettings() async {
+    final settings = await _fetchSettings();
+    state = settings;
+  }
+
+  /// Helper to fetch and parse settings from the DB.
+  Future<UserSettings> _fetchSettings() async {
+    Future<String?> getS(String key) => _db.getSetting(key);
+    
+    return UserSettings(
+      defaultWpm: int.tryParse(await getS('defaultWpm') ?? '300') ?? 300,
+      minWpm: int.tryParse(await getS('minWpm') ?? '100') ?? 100,
+      maxWpm: int.tryParse(await getS('maxWpm') ?? '1000') ?? 1000,
+      fontSize: double.tryParse(await getS('fontSize') ?? '24.0') ?? 24.0,
+      fontFamily: await getS('fontFamily') ?? 'System',
+      orpHighlightingEnabled: (await getS('orpHighlightingEnabled') == 'true'),
+      commaMultiplier: double.tryParse(await getS('commaMultiplier') ?? '1.5') ?? 1.5,
+      periodMultiplier: double.tryParse(await getS('periodMultiplier') ?? '2.0') ?? 2.0,
+      questionMarkMultiplier: double.tryParse(await getS('questionMarkMultiplier') ?? '2.0') ?? 2.0,
+      exclamationMultiplier: double.tryParse(await getS('exclamationMultiplier') ?? '2.0') ?? 2.0,
+      semicolonMultiplier: double.tryParse(await getS('semicolonMultiplier') ?? '1.75') ?? 1.75,
+      colonMultiplier: double.tryParse(await getS('colonMultiplier') ?? '1.5') ?? 1.5,
+      paragraphMultiplier: double.tryParse(await getS('paragraphMultiplier') ?? '3.0') ?? 3.0,
+      autoResumeEnabled: (await getS('autoResumeEnabled') == 'true'),
+      screenOrientation: await getS('screenOrientation') ?? 'System',
+      keepScreenAwake: (await getS('keepScreenAwake') == 'true'),
+      showReaderControls: (await getS('showReaderControls') == 'true'),
+      backgroundColor: await getS('backgroundColor') ?? '#FFFFFF',
+      textColor: await getS('textColor') ?? '#000000',
+      themeMode: await getS('themeMode') ?? 'System',
+    );
+  }
 
   /// Update the default WPM.
   void setDefaultWpm(int wpm) {
     state = state.copyWith(defaultWpm: wpm);
-    _saveSettings();
+    _saveSetting('defaultWpm', wpm.toString());
   }
 
   /// Update min/max WPM bounds.
   void setWpmBounds({int? min, int? max}) {
     if (min != null && max != null && min <= max) {
       state = state.copyWith(minWpm: min, maxWpm: max);
-      _saveSettings();
+      _saveSetting('minWpm', min.toString());
+      _saveSetting('maxWpm', max.toString());
     }
   }
 
   /// Update font size.
   void setFontSize(double size) {
     state = state.copyWith(fontSize: size);
-    _saveSettings();
+    _saveSetting('fontSize', size.toString());
   }
 
   /// Update font family.
   void setFontFamily(String family) {
     state = state.copyWith(fontFamily: family);
-    _saveSettings();
+    _saveSetting('fontFamily', family);
   }
 
   /// Toggle ORP highlighting.
   void setOrpHighlighting(bool enabled) {
     state = state.copyWith(orpHighlightingEnabled: enabled);
-    _saveSettings();
+    _saveSetting('orpHighlightingEnabled', enabled.toString());
   }
 
   /// Update punctuation pause multipliers.
@@ -148,60 +189,66 @@ class SettingsController extends StateNotifier<UserSettings> {
       colonMultiplier: colon,
       paragraphMultiplier: paragraph,
     );
-    _saveSettings();
+    if (comma != null) _saveSetting('commaMultiplier', comma.toString());
+    if (period != null) _saveSetting('periodMultiplier', period.toString());
+    if (questionMark != null) _saveSetting('questionMarkMultiplier', questionMark.toString());
+    if (exclamation != null) _saveSetting('exclamationMultiplier', exclamation.toString());
+    if (semicolon != null) _saveSetting('semicolonMultiplier', semicolon.toString());
+    if (colon != null) _saveSetting('colonMultiplier', colon.toString());
+    if (paragraph != null) _saveSetting('paragraphMultiplier', paragraph.toString());
   }
 
   /// Toggle automatic resume.
   void setAutoResume(bool enabled) {
     state = state.copyWith(autoResumeEnabled: enabled);
-    _saveSettings();
+    _saveSetting('autoResumeEnabled', enabled.toString());
   }
 
   /// Update screen orientation preference.
   void setScreenOrientation(String orientation) {
     state = state.copyWith(screenOrientation: orientation);
-    _saveSettings();
+    _saveSetting('screenOrientation', orientation);
   }
 
   /// Toggle keep screen awake.
   void setKeepScreenAwake(bool enabled) {
     state = state.copyWith(keepScreenAwake: enabled);
-    _saveSettings();
+    _saveSetting('keepScreenAwake', enabled.toString());
   }
 
   /// Toggle reader controls visibility.
   void setShowReaderControls(bool show) {
     state = state.copyWith(showReaderControls: show);
-    _saveSettings();
+    _saveSetting('showReaderControls', show.toString());
   }
 
   /// Update background color.
   void setBackgroundColor(String color) {
     state = state.copyWith(backgroundColor: color);
-    _saveSettings();
+    _saveSetting('backgroundColor', color);
   }
 
   /// Update text color.
   void setTextColor(String color) {
     state = state.copyWith(textColor: color);
-    _saveSettings();
+    _saveSetting('textColor', color);
   }
 
   /// Update theme mode.
   void setThemeMode(String mode) {
     state = state.copyWith(themeMode: mode);
-    _saveSettings();
+    _saveSetting('themeMode', mode);
   }
 
-  /// Save settings to database (placeholder for now).
-  Future<void> _saveSettings() async {
-    // TODO: Implement database persistence in future task
-    // For now, settings are kept in memory only
+  /// Internal helper to save a single setting.
+  Future<void> _saveSetting(String key, String value) async {
+    await _db.setSetting(key, value);
   }
 }
 
 /// Provider for the settings controller.
 final settingsControllerProvider =
     StateNotifierProvider<SettingsController, UserSettings>((ref) {
-  return SettingsController();
+  final db = ref.watch(databaseProvider);
+  return SettingsController(db);
 });
