@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -9,7 +11,9 @@ plugins {
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
-    keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
+    keystorePropertiesFile.inputStream().use { stream -> 
+        keystoreProperties.load(stream)
+    }
 }
 
 android {
@@ -29,7 +33,7 @@ android {
         applicationId = "com.rsvpreader.app"
         
         // Minimum SDK version 21 (Android 5.0) for broad device support
-        minSdk = 21
+        minSdk = flutter.minSdkVersion
         
         // Target latest SDK version
         targetSdk = flutter.targetSdkVersion
@@ -37,9 +41,6 @@ android {
         // Version code and name from pubspec.yaml
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        
-        // Enable R8 full mode for better code shrinking and obfuscation
-        // (configured in proguard-rules.pro)
     }
 
     signingConfigs {
@@ -92,7 +93,7 @@ android {
     }
 
     // Packaging options
-    packagingOptions {
+    packaging {
         // Exclude metadata files that are not needed
         resources {
             excludes += setOf(

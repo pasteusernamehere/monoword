@@ -8,37 +8,40 @@ import '../document_picker.dart';
 class NativeDocumentPicker implements DocumentPicker {
   @override
   Future<PickedFile?> pickEpub() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['epub'],
-      withData: true, // Important for iOS compatibility
     );
     
-    if (result == null || result.files.isEmpty) return null;
+    if (result.isEmpty) return null;
     
-    final file = result.files.first;
+    final file = result.first;
+    final bytes = await file.readAsBytes();
+    
     return PickedFile(
       name: file.name,
-      bytes: file.bytes!, // Use bytes, not path (iOS doesn't expose paths)
+      bytes: bytes,
     );
   }
 
   @override
   Future<List<PickedFile>> pickMultipleEpubs() async {
-    final result = await FilePicker.platform.pickFiles(
+    final result = await FilePicker.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['epub'],
-      withData: true,
-      allowMultiple: true,
     );
     
-    if (result == null || result.files.isEmpty) return [];
+    if (result.isEmpty) return [];
     
-    return result.files.map((file) {
-      return PickedFile(
+    final files = <PickedFile>[];
+    for (final file in result) {
+      final bytes = await file.readAsBytes();
+      files.add(PickedFile(
         name: file.name,
-        bytes: file.bytes!,
-      );
-    }).toList();
+        bytes: bytes,
+      ));
+    }
+    
+    return files;
   }
 }
