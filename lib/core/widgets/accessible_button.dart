@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// An accessible button with semantic labels and proper touch target sizing.
 /// 

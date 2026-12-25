@@ -25,12 +25,10 @@ class ImportResult {
 /// Handles: file picking → storage → parsing → (future: database insertion)
 class ImportController {
   ImportController({
-    required DocumentPicker documentPicker,
-    required DocumentStorage documentStorage,
+    required this._documentPicker,
+    required this._documentStorage,
     EpubParserService? parserService,
-  })  : _documentPicker = documentPicker,
-        _documentStorage = documentStorage,
-        _parserService = parserService ?? EpubParserService();
+  })  : _parserService = parserService ?? EpubParserService();
 
   final DocumentPicker _documentPicker;
   final DocumentStorage _documentStorage;
