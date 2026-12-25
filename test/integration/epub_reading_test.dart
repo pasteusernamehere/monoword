@@ -37,7 +37,7 @@ void main() {
       final chapter = book.chapters.first;
       if (chapter.htmlContent != null && chapter.htmlContent!.isNotEmpty) {
         // Simple HTML to text conversion
-        String text = chapter.htmlContent!
+        final String text = chapter.htmlContent!
             .replaceAll(RegExp(r'<[^>]*>'), ' ')
             .replaceAll(RegExp(r'\s+'), ' ')
             .trim();
