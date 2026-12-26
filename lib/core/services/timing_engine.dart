@@ -49,9 +49,6 @@ class TimingEngine {
   bool _isRunning = false;
   bool _isPaused = false;
 
-  // For drift-free timing: track absolute start time and calculate expected times
-  DateTime? _startTime;
-  Duration _pausedDuration = Duration.zero;
   DateTime? _pauseStartTime;
 
   /// Stream of timing events as words are presented
@@ -67,8 +64,6 @@ class TimingEngine {
     _currentIndex = 0;
     _isRunning = true;
     _isPaused = false;
-    _startTime = DateTime.now();
-    _pausedDuration = Duration.zero;
 
     _scheduleNextWord();
   }
@@ -79,8 +74,6 @@ class TimingEngine {
     _currentIndex = 0;
     _isRunning = true;
     _isPaused = false;
-    _startTime = DateTime.now();
-    _pausedDuration = Duration.zero;
 
     _scheduleNextWord();
   }
@@ -100,7 +93,6 @@ class TimingEngine {
 
     _isPaused = false;
     if (_pauseStartTime != null) {
-      _pausedDuration += DateTime.now().difference(_pauseStartTime!);
       _pauseStartTime = null;
     }
 

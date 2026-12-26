@@ -8,8 +8,11 @@ void main() {
 
   group('AndroidLifecycle', () {
     test('can be created with callbacks', () {
+      // ignore: unused_local_variable
       bool pauseCalled = false;
+      // ignore: unused_local_variable
       bool resumeCalled = false;
+      // ignore: unused_local_variable
       bool detachCalled = false;
 
       final lifecycle = AndroidLifecycle(
@@ -115,7 +118,9 @@ void main() {
     });
 
     test('can initialize and dispose', () async {
+      // ignore: unused_local_variable
       bool backgroundCalled = false;
+      // ignore: unused_local_variable
       bool foregroundCalled = false;
 
       final manager = ReaderLifecycleManager(

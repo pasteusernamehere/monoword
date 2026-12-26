@@ -43,7 +43,7 @@ void main() {
       final stopwatch = Stopwatch()..start();
 
       // Load and parse
-      final _bytes = await file.readAsBytes();
+      await file.readAsBytes();
       // Note: Actual parsing would happen here
 
       stopwatch.stop();
@@ -66,7 +66,7 @@ void main() {
         return;
       }
 
-      final _bytes = await file.readAsBytes();
+      await file.readAsBytes();
 
       // Parse multiple times
       const iterations = 10;

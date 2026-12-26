@@ -1,42 +1,43 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/features/settings/presentation/settings_screen.dart';
 import 'package:rsvp_reader/features/settings/application/settings_controller.dart';
 
 void main() {
+  // Helper to wrap widget with material_ui MaterialApp and localizations
+  Widget wrapWithMaterialApp(Widget child) {
+    return ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(AppDatabase.forTesting()),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'US')],
+        home: child,
+      ),
+    );
+  }
+
   group('SettingsScreen', () {
     testWidgets('displays app bar with title', (tester) async {
-      final db = AppDatabase.forTesting();
-
-      await tester.pumpWidget(
-        ProviderScope(child: MaterialApp(home: SettingsScreen())),
-      );
+      await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
 
       expect(find.text('Settings'), findsOneWidget);
-      await db.close();
     });
 
     testWidgets('displays Reading Speed section', (tester) async {
-      final db = AppDatabase.forTesting();
-
-      await tester.pumpWidget(
-        ProviderScope(child: MaterialApp(home: SettingsScreen())),
-      );
+      await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
 
       expect(find.text('Reading Speed'), findsOneWidget);
       expect(find.text('Default WPM'), findsOneWidget);
-      await db.close();
     });
 
     testWidgets('WPM slider is present and interactive', (tester) async {
-      final db = AppDatabase.forTesting();
-
-      await tester.pumpWidget(
-        ProviderScope(child: MaterialApp(home: SettingsScreen())),
-      );
+      await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
 
       // Find the first slider (WPM)
       final sliders = find.byType(Slider);
@@ -48,7 +49,6 @@ void main() {
 
       // Verify it still exists (no crash)
       expect(find.byType(Slider), findsWidgets);
-      await db.close();
     });
   });
 

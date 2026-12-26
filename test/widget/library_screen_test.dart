@@ -1,26 +1,29 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:rsvp_reader/core/storage/database_provider.dart';
+import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/features/library/presentation/library_screen.dart';
 
 void main() {
+  // Helper to wrap widget with material_ui MaterialApp and localizations
+  Widget wrapWithMaterialApp(Widget child) {
+    return ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(AppDatabase.forTesting()),
+      ],
+      child: MaterialApp(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'US')],
+        home: child,
+      ),
+    );
+  }
+
   group('LibraryScreen', () {
     testWidgets('displays empty state when no books', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en', 'US')],
-            home: LibraryScreen(),
-          ),
-        ),
-      );
+      await tester.pumpWidget(wrapWithMaterialApp(const LibraryScreen()));
 
       // Pump a few frames to let the app initialize
       await tester.pump();
@@ -31,19 +34,7 @@ void main() {
     });
 
     testWidgets('displays import button', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en', 'US')],
-            home: LibraryScreen(),
-          ),
-        ),
-      );
+      await tester.pumpWidget(wrapWithMaterialApp(const LibraryScreen()));
 
       await tester.pump();
       await tester.pump(Duration(milliseconds: 100));
@@ -53,19 +44,7 @@ void main() {
     });
 
     testWidgets('has app bar with settings button', (tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            localizationsDelegates: const [
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en', 'US')],
-            home: LibraryScreen(),
-          ),
-        ),
-      );
+      await tester.pumpWidget(wrapWithMaterialApp(const LibraryScreen()));
 
       await tester.pump();
       await tester.pump(Duration(milliseconds: 100));

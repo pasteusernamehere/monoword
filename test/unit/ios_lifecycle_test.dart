@@ -8,7 +8,9 @@ void main() {
 
   group('IosLifecycle', () {
     test('can be created with callbacks', () {
+      // ignore: unused_local_variable
       bool saveCalled = false;
+      // ignore: unused_local_variable
       bool resumeCalled = false;
 
       final lifecycle = IosLifecycle(

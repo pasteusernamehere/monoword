@@ -74,6 +74,7 @@ void main() {
     });
 
     testWidgets('shows retry action when callback provided', (tester) async {
+      // ignore: unused_local_variable
       bool retryCalled = false;
 
       await tester.pumpWidget(

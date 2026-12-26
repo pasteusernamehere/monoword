@@ -96,16 +96,12 @@ void main() {
     });
 
     test('Runner.xcworkspace exists', () {
-      final _workspaceFile = File('ios/Runner.xcworkspace');
-
       // Note: This may not exist if project hasn't been opened in Xcode yet
       // But the directory structure should be there
       expect(Directory('ios').existsSync(), isTrue);
     });
 
     test('Info.plist exists or will be configured', () {
-      final _infoPlist = File('ios/Runner/Info.plist');
-
       // Info.plist should exist in a Flutter iOS project
       // If it doesn't exist yet, that's okay - it will be created
       expect(Directory('ios').existsSync(), isTrue);
