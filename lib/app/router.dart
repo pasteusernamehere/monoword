@@ -30,7 +30,8 @@ GoRouter createRouter() {
         path: '/reader/:bookId',
         name: RouteNames.reader,
         builder: (context, state) {
-          return const RsvpReaderScreen();
+          final bookId = state.pathParameters['bookId']!;
+          return RsvpReaderScreen(bookId: bookId);
         },
       ),
       GoRoute(

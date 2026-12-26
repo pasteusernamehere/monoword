@@ -74,6 +74,7 @@ class AppDatabase extends _$AppDatabase {
 
   // Books
   Future<List<Book>> getAllBooks() => select(books).get();
+  Future<Book?> getBook(int id) => (select(books)..where((t) => t.id.equals(id))).getSingleOrNull();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
 
   // Progress

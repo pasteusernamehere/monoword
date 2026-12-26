@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/storage/database_provider.dart';
 import '../../bookmarks/application/bookmark_controller.dart';
+import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
 import 'orp_word_display.dart';
@@ -11,13 +13,41 @@ import 'playback_controls.dart';
 ///
 /// This screen displays EPUB content in RSVP mode with ORP (Optimal Recognition Point) highlighting.
 class RsvpReaderScreen extends ConsumerStatefulWidget {
-  const RsvpReaderScreen({super.key});
+  const RsvpReaderScreen({super.key, required this.bookId});
+
+  final String bookId;
 
   @override
   ConsumerState<RsvpReaderScreen> createState() => _RsvpReaderScreenState();
 }
 
 class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Load the book when screen initializes
+    Future.microtask(() async {
+      final db = ref.read(databaseProvider);
+      final controller = ref.read(epubReaderControllerProvider.notifier);
+      
+      try {
+        // Get book from database
+        final bookIdInt = int.tryParse(widget.bookId);
+        if (bookIdInt == null) return;
+        
+        final bookData = await db.getBook(bookIdInt);
+        if (bookData == null) return;
+        
+        // Load the EPUB bytes from storage
+        // TODO: This requires DocumentStorage to actually work
+        // For now, we'll skip loading the actual content
+        
+      } catch (e) {
+        print('Error loading book: $e');
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
