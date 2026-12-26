@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/library/presentation/library_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/reader/presentation/production_reader_screen.dart';
 
 /// Route name constants for navigation throughout the app.
 class RouteNames {
@@ -31,11 +32,7 @@ GoRouter createRouter() {
         name: RouteNames.reader,
         builder: (context, state) {
           final bookId = state.pathParameters['bookId']!;
-          // Placeholder for reader screen - will be implemented in Phase 2
-          return Scaffold(
-            appBar: AppBar(title: Text('Reader - Book $bookId')),
-            body: const Center(child: Text('Reader screen coming soon')),
-          );
+          return const RsvpReaderScreen();
         },
       ),
       GoRoute(
