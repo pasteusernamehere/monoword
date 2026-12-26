@@ -94,7 +94,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== INITIAL STATE ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Initial word: "$initialWord"');
@@ -124,7 +126,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== AFTER PLAYING ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Word after 500ms: "$wordAfterPlay"');
@@ -138,7 +142,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== TEST PASSED ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Reader successfully displayed and advanced through words.');
@@ -165,10 +171,13 @@ void main() {
     final text = _htmlToText(htmlContent!);
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== CHAPTER 2 TEXT ANALYSIS ===');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Length: ${text.length} characters');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('First 500 chars:\n${text.substring(0, min(500, text.length))}');
@@ -184,12 +193,14 @@ void main() {
     final sentences = text.split(RegExp(r'[.!?]+\s+'));
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nNumber of sentences: ${sentences.length}');
     expect(sentences.length, greaterThan(10), 
       reason: 'Should have multiple sentences');
     
     // Verify first sentence starts with capital
     final firstSentence = sentences.first.trim();
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('First sentence: "$firstSentence"');
@@ -208,7 +219,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== CHAPTER LOADING TEST ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Total chapters: ${book.chapters.length}');
@@ -232,11 +245,13 @@ void main() {
         
         if (i < 5) {
     // ignore: avoid_print
+    // ignore: avoid_print
           print('Chapter $i: $wordCount words - "${text.substring(0, min(50, text.length))}..."');
         }
       }
     }
     
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('\nChapters with >100 words: $chaptersWithSubstantialContent');

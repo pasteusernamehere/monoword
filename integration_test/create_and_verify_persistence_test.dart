@@ -18,7 +18,9 @@ void main() {
     final docsDir = await getApplicationDocumentsDirectory();
     final epubsDir = Directory('${docsDir.path}/epubs');
 
+    // ignore: avoid_print
     print('\n=== CREATE BOOK AND VERIFY PERSISTENCE ===');
+    // ignore: avoid_print
     print('EPUBs dir: ${epubsDir.path}');
 
     // Create EPUBs directory if needed
@@ -36,6 +38,7 @@ void main() {
       
       // Save to storage (this is what ImportController does)
       final storageKey = await storage.saveDocument(testBytes, 'manual_test.epub');
+    // ignore: avoid_print
       print('Saved file with key: $storageKey');
       
       // Insert into database (this is what ImportController does)
@@ -46,10 +49,12 @@ void main() {
           storageKey: storageKey,
         ),
       );
+    // ignore: avoid_print
       print('Inserted book with ID: $bookId');
       
       // Verify in database
       final books = await db.getAllBooks();
+    // ignore: avoid_print
       print('Books in DB: ${books.length}');
       expect(books.length, greaterThan(0));
       
@@ -57,7 +62,9 @@ void main() {
       await db.closeDatabase();
     }
 
+    // ignore: avoid_print
     print('\n=== BOOK CREATED SUCCESSFULLY ===');
+    // ignore: avoid_print
     print('Now force-stop the app and relaunch to verify persistence.');
   });
 }

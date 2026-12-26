@@ -42,7 +42,9 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== LOADING "The Suspect" ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('File size: ${bytes.length} bytes');
@@ -52,7 +54,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Book title: ${book.title}');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Number of chapters: ${book.chapters.length}');
@@ -66,6 +70,7 @@ void main() {
       
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('\n--- Chapter $i: ${chapter.title} ---');
       
       // Load chapter content
@@ -76,6 +81,7 @@ void main() {
       
       if (htmlContent == null || htmlContent.isEmpty) {
         // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
         print('  No content, skipping...');
         continue;
@@ -88,6 +94,7 @@ void main() {
       if (words.length < 50) {
         // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
         print('  Only ${words.length} words, skipping (likely front matter)...');
         continue;
       }
@@ -97,12 +104,15 @@ void main() {
       
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('  Word count: ${words.length}');
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('  First 10 words:');
       for (int j = 0; j < min(10, words.length); j++) {
         // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
         print('    [$j]: "${words[j]}"');
       }
@@ -116,13 +126,17 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== SUMMARY ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Chapters read: $chaptersRead');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Total words: $totalWords');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Average words per chapter: ${totalWords / chaptersRead}');
@@ -140,7 +154,9 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== LOADING "Alice in Wonderland" ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('File size: ${bytes.length} bytes');
@@ -150,7 +166,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Book title: ${book.title}');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Number of chapters: ${book.chapters.length}');
@@ -164,6 +182,7 @@ void main() {
       
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('\n--- Chapter $i: ${chapter.title} ---');
       
       // Load chapter content
@@ -174,6 +193,7 @@ void main() {
       
       if (htmlContent == null || htmlContent.isEmpty) {
         // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
         print('  No content, skipping...');
         continue;
@@ -186,6 +206,7 @@ void main() {
       if (words.length < 50) {
         // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
         print('  Only ${words.length} words, skipping (likely front matter)...');
         continue;
       }
@@ -195,12 +216,15 @@ void main() {
       
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('  Word count: ${words.length}');
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('  First 10 words:');
       for (int j = 0; j < min(10, words.length); j++) {
         // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
         print('    [$j]: "${words[j]}"');
       }
@@ -214,13 +238,17 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== SUMMARY ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Chapters read: $chaptersRead');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Total words: $totalWords');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Average words per chapter: ${totalWords / chaptersRead}');
@@ -251,13 +279,17 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== HTML-TO-TEXT CONVERSION ANALYSIS ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Original HTML length: ${htmlContent.length}');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Converted text length: ${text.length}');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Compression ratio: ${(text.length / htmlContent.length * 100).toStringAsFixed(1)}%');
@@ -268,9 +300,11 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nFirst few lines:');
     for (final line in titleLines) {
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('  "$line"');
     }
@@ -281,10 +315,13 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nFormatting checks:');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('  Contains stray quotes: $hasStrayQuotes');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('  Contains stray markup: $hasStrayMarkup');
@@ -298,6 +335,7 @@ void main() {
 /// Validate that text has proper formatting.
 void _validateTextFormatting(List<String> words, String context) {
     // ignore: avoid_print
+    // ignore: avoid_print
   print('\n  Validating text formatting for $context...');
   
   // Check for proper casing (should have mix of upper and lower)
@@ -305,7 +343,9 @@ void _validateTextFormatting(List<String> words, String context) {
   final hasLowercase = words.any((w) => w.contains(RegExp(r'[a-z]')));
   
     // ignore: avoid_print
+    // ignore: avoid_print
   print('    Has uppercase: $hasUppercase');
+    // ignore: avoid_print
     // ignore: avoid_print
   print('    Has lowercase: $hasLowercase');
   
@@ -316,6 +356,7 @@ void _validateTextFormatting(List<String> words, String context) {
   final shortWords = words.where((w) => w.length == 1).length;
   final shortWordRatio = shortWords / words.length;
   
+    // ignore: avoid_print
     // ignore: avoid_print
   print('    Single-character words: $shortWords (${(shortWordRatio * 100).toStringAsFixed(1)}%)');
   
@@ -328,6 +369,7 @@ void _validateTextFormatting(List<String> words, String context) {
 /// Check for common formatting issues.
 void _checkForFormattingIssues(String text, List<String> words, String context) {
     // ignore: avoid_print
+    // ignore: avoid_print
   print('\n  Checking for formatting issues in $context...');
   
   // Check for duplicate consecutive words (might indicate parsing issue)
@@ -338,12 +380,14 @@ void _checkForFormattingIssues(String text, List<String> words, String context) 
       if (duplicates <= 3) {
         // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
         print('    Duplicate: "${words[i]}" at index $i');
       }
     }
   }
   
   if (duplicates > 0) {
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('    Total duplicate words: $duplicates');
@@ -354,9 +398,11 @@ void _checkForFormattingIssues(String text, List<String> words, String context) 
   if (longWords.isNotEmpty) {
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('    Very long words (>30 chars): ${longWords.length}');
     for (final word in longWords.take(3)) {
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('      "$word"');
     }
@@ -366,6 +412,7 @@ void _checkForFormattingIssues(String text, List<String> words, String context) 
   final punctuationCount = text.replaceAll(RegExp(r'[a-zA-Z0-9\s]'), '').length;
   final punctuationRatio = punctuationCount / text.length;
   
+    // ignore: avoid_print
     // ignore: avoid_print
   print('    Punctuation ratio: ${(punctuationRatio * 100).toStringAsFixed(1)}%');
   

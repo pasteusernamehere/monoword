@@ -49,7 +49,9 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Book title: ${book.title}');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Number of chapters: ${book.chapters.length}');
@@ -59,11 +61,14 @@ void main() {
       final chapter = book.chapters[i];
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('\n--- Chapter $i ---');
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('Title: ${chapter.title}');
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('Content file: ${chapter.contentFileName}');
       
@@ -78,8 +83,10 @@ void main() {
       
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('HTML length: ${htmlContent!.length}');
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('First 200 chars: ${htmlContent.substring(0, min(200, htmlContent.length))}');
       
@@ -87,8 +94,10 @@ void main() {
       final text = _htmlToText(htmlContent);
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('Text length: ${text.length}');
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('First 200 chars of text: ${text.substring(0, min(200, text.length))}');
       
@@ -123,9 +132,11 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nFirst 20 tokenized words:');
     for (int i = 0; i < min(20, words.length); i++) {
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('  [$i]: "${words[i]}"');
     }
@@ -152,6 +163,7 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nTesting ${book.chapters.length} chapters...');
     
     int chaptersWithContent = 0;
@@ -174,9 +186,12 @@ void main() {
         
         if (i < 5) { // Print details for first 5 chapters
     // ignore: avoid_print
+    // ignore: avoid_print
           print('Chapter $i (${chapter.title}): ${words.length} words');
     // ignore: avoid_print
+    // ignore: avoid_print
           print('  First word: "${words.first}"');
+    // ignore: avoid_print
     // ignore: avoid_print
           print('  Last word: "${words.last}"');
         }
@@ -185,13 +200,17 @@ void main() {
     
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nSummary:');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('  Chapters with content: $chaptersWithContent/${book.chapters.length}');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('  Total words: $totalWords');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('  Average words per chapter: ${totalWords / chaptersWithContent}');

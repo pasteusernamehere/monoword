@@ -91,7 +91,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== INITIAL STATE ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Initial word: "$initialWord"');
@@ -129,16 +131,20 @@ void main() {
       if (currentWord != null && currentWord!.isNotEmpty) {
         capturedWords.add(currentWord!);
     // ignore: avoid_print
+    // ignore: avoid_print
         print('Word $i: "$currentWord"');
       }
     }
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== WORD ADVANCEMENT ANALYSIS ===');
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('Captured ${capturedWords.length} words');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Words: ${capturedWords.join(", ")}');
@@ -149,6 +155,7 @@ void main() {
     
     // Check that we're not seeing the same word repeatedly
     final uniqueWords = capturedWords.toSet();
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Unique words: ${uniqueWords.length}');
@@ -166,7 +173,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== TEST PASSED ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Reader successfully advanced through words in chapter 1.');
@@ -183,7 +192,9 @@ void main() {
 
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== CHAPTER ANALYSIS ===');
+    // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
     print('Total chapters: ${book.chapters.length}');
@@ -201,8 +212,10 @@ void main() {
       
       // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
       print('Chapter $i: "${chapter.title}" - $wordCount words');
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('  First 100 chars: ${text.substring(0, min(100, text.length))}');
     }
@@ -236,7 +249,9 @@ void main() {
       if (words.length > 200 && !(chapter.title?.toLowerCase().contains('table') ?? false)) {
         testChapterContent = text;
     // ignore: avoid_print
+    // ignore: avoid_print
         print('\n=== TESTING ORP DISPLAY ===');
+    // ignore: avoid_print
     // ignore: avoid_print
         print('Using chapter: ${chapter.title}');
         break;
@@ -251,10 +266,12 @@ void main() {
     // Test a few words
     // ignore: avoid_print
     // ignore: avoid_print
+    // ignore: avoid_print
     print('\nSample words for ORP display:');
     for (int i = 0; i < min(5, words.length); i++) {
       final word = words[i];
       // ignore: avoid_print
+    // ignore: avoid_print
     // ignore: avoid_print
       print('  Word: "$word" (${word.length} chars)');
       
