@@ -74,9 +74,54 @@ class SettingsScreen extends ConsumerWidget {
               onChanged: controller.setShowReaderControls,
             ),
           ]),
+          _buildSection(context, 'Reset', [
+            ListTile(
+              leading: const Icon(Icons.restore),
+              title: const Text('Reset to Defaults'),
+              subtitle: const Text('Restore all settings to their default values'),
+              onTap: () => _showResetConfirmationDialog(context, controller),
+            ),
+          ]),
         ],
       ),
     );
+  }
+
+  Future<void> _showResetConfirmationDialog(
+    BuildContext context,
+    SettingsController controller,
+  ) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Reset All Settings'),
+          content: const Text(
+            'This will restore all settings to their default values. '
+            'This action cannot be undone.',
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Reset'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirmed == true && context.mounted) {
+      await controller.resetToDefaults();
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Settings reset to defaults')),
+        );
+      }
+    }
   }
 
   Widget _buildSection(

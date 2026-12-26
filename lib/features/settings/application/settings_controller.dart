@@ -258,6 +258,36 @@ class SettingsController extends StateNotifier<UserSettings> {
     _saveSetting('themeMode', mode);
   }
 
+  /// Reset all settings to their default values.
+  Future<void> resetToDefaults() async {
+    const defaults = UserSettings();
+    
+    // Update the state with defaults
+    state = defaults;
+    
+    // Persist all default values to database
+    await _saveSetting('defaultWpm', defaults.defaultWpm.toString());
+    await _saveSetting('minWpm', defaults.minWpm.toString());
+    await _saveSetting('maxWpm', defaults.maxWpm.toString());
+    await _saveSetting('fontSize', defaults.fontSize.toString());
+    await _saveSetting('fontFamily', defaults.fontFamily);
+    await _saveSetting('orpHighlightingEnabled', defaults.orpHighlightingEnabled.toString());
+    await _saveSetting('commaMultiplier', defaults.commaMultiplier.toString());
+    await _saveSetting('periodMultiplier', defaults.periodMultiplier.toString());
+    await _saveSetting('questionMarkMultiplier', defaults.questionMarkMultiplier.toString());
+    await _saveSetting('exclamationMultiplier', defaults.exclamationMultiplier.toString());
+    await _saveSetting('semicolonMultiplier', defaults.semicolonMultiplier.toString());
+    await _saveSetting('colonMultiplier', defaults.colonMultiplier.toString());
+    await _saveSetting('paragraphMultiplier', defaults.paragraphMultiplier.toString());
+    await _saveSetting('autoResumeEnabled', defaults.autoResumeEnabled.toString());
+    await _saveSetting('screenOrientation', defaults.screenOrientation);
+    await _saveSetting('keepScreenAwake', defaults.keepScreenAwake.toString());
+    await _saveSetting('showReaderControls', defaults.showReaderControls.toString());
+    await _saveSetting('backgroundColor', defaults.backgroundColor);
+    await _saveSetting('textColor', defaults.textColor);
+    await _saveSetting('themeMode', defaults.themeMode);
+  }
+
   /// Internal helper to save a single setting.
   Future<void> _saveSetting(String key, String value) async {
     await _db.setSetting(key, value);
