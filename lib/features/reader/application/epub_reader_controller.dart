@@ -19,6 +19,7 @@ class EpubReaderState {
     required this.currentWordIndex,
     required this.isReading,
     this.currentText = '',
+    this.storageKey,
   });
 
   final EpubBook? book;
@@ -26,6 +27,9 @@ class EpubReaderState {
   final int currentWordIndex;
   final bool isReading;
   final String currentText;
+  
+  /// Storage key for loading EPUB bytes (needed for lazy chapter loading)
+  final String? storageKey;
 
   EpubReaderState copyWith({
     EpubBook? book,
@@ -33,6 +37,7 @@ class EpubReaderState {
     int? currentWordIndex,
     bool? isReading,
     String? currentText,
+    String? storageKey,
   }) {
     return EpubReaderState(
       book: book ?? this.book,
@@ -40,6 +45,7 @@ class EpubReaderState {
       currentWordIndex: currentWordIndex ?? this.currentWordIndex,
       isReading: isReading ?? this.isReading,
       currentText: currentText ?? this.currentText,
+      storageKey: storageKey ?? this.storageKey,
     );
   }
 }
@@ -77,8 +83,15 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   int _wordsInSession = 0;
 
   /// Load a book and prepare it for reading.
-  Future<void> loadBook(EpubBook book) async {
-    state = state.copyWith(book: book, currentChapterIndex: 0);
+  ///
+  /// [storageKey] is the key under which the EPUB bytes are stored in
+  /// [DocumentStorage]; it is required for lazy chapter content loading.
+  Future<void> loadBook(EpubBook book, {String? storageKey}) async {
+    state = state.copyWith(
+      book: book,
+      currentChapterIndex: 0,
+      storageKey: storageKey,
+    );
 
     // Try to restore progress using title hash as a temporary ID
     // TODO: Use actual database book ID when available
@@ -108,7 +121,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     // If content is not already loaded, load it from document storage
     if (htmlContent.isEmpty && chapter.contentFileName.isNotEmpty) {
       try {
-        final epubBytes = await _documentStorage.loadDocument(book.title);
+        final key = state.storageKey ?? book.title;
+        final epubBytes = await _documentStorage.loadDocument(key);
         if (epubBytes != null) {
           htmlContent =
               await parserService.loadChapterContent(

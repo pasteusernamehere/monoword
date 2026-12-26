@@ -51,8 +51,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         final parser = EpubParserService();
         final epubBook = await parser.parse(epubBytes);
         
-        // Load the book into the controller
-        await controller.loadBook(epubBook);
+        // Load the book into the controller with its storage key so
+        // lazy chapter loading can find the EPUB bytes.
+        await controller.loadBook(epubBook, storageKey: bookData.storageKey);
         
       } catch (e) {
         print('Error loading book: $e');

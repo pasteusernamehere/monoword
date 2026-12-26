@@ -37,7 +37,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () {
-              Navigator.of(context).pushNamed('/settings');
+              context.go('/settings');
             },
             tooltip: 'Settings',
           ),
