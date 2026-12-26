@@ -20,6 +20,31 @@ class ImportResult {
   final String? error;
 }
 
+/// State for import progress tracking.
+class ImportProgress {
+  const ImportProgress({
+    required this.isImporting,
+    this.progress = 0.0,
+    this.error,
+  });
+
+  final bool isImporting;
+  final double progress; // 0.0 to 1.0
+  final String? error;
+
+  ImportProgress copyWith({
+    bool? isImporting,
+    double? progress,
+    String? error,
+  }) {
+    return ImportProgress(
+      isImporting: isImporting ?? this.isImporting,
+      progress: progress ?? this.progress,
+      error: error,
+    );
+  }
+}
+
 /// Controller for orchestrating the book import workflow.
 /// 
 /// Handles: file picking → storage → parsing → (future: database insertion)
@@ -41,9 +66,12 @@ class ImportController {
   /// 2. Save to app-managed storage
   /// 3. Parse EPUB metadata and chapters
   /// 4. Return result with book data (database insertion in future task)
-  Future<ImportResult> importBook() async {
+  Future<ImportResult> importBook({
+    void Function(double progress)? onProgress,
+  }) async {
     try {
       // Step 1: Pick file
+      onProgress?.call(0.1);
       final pickedFile = await _documentPicker.pickEpub();
       
       if (pickedFile == null) {
@@ -54,15 +82,18 @@ class ImportController {
       }
 
       // Step 2: Save to storage
+      onProgress?.call(0.3);
       final storageKey = await _documentStorage.saveDocument(
         pickedFile.bytes,
         pickedFile.name,
       );
 
       // Step 3: Parse EPUB
+      onProgress?.call(0.6);
       final book = await _parserService.parse(pickedFile.bytes);
 
       // Step 4: Return success result
+      onProgress?.call(1.0);
       // Note: Database insertion will be added in Task 3.5
       return ImportResult(
         isSuccess: true,
