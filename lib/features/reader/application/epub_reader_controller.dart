@@ -159,12 +159,12 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
       state = state.copyWith(currentChapterIndex: startIndex);
     }
 
-    // Load the first chapter
-    await _loadChapter(state.currentChapterIndex);
+    // Load the first chapter, preserving the restored word index
+    await _loadChapter(state.currentChapterIndex, initialWordIndex: state.currentWordIndex);
   }
 
   /// Load a specific chapter and prepare it for RSVP reading.
-  Future<void> _loadChapter(int chapterIndex) async {
+  Future<void> _loadChapter(int chapterIndex, {int? initialWordIndex}) async {
     final book = state.book;
     if (book == null || chapterIndex >= book.chapters.length) return;
 
@@ -201,7 +201,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
     state = state.copyWith(
       currentChapterIndex: chapterIndex,
-      currentWordIndex: 0,
+      currentWordIndex: initialWordIndex ?? 0,
       currentText: text,
       tokenizedWords: tokens,
     );

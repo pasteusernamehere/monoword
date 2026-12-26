@@ -154,7 +154,7 @@ void main() {
     print('\n--- STEP 3.5: Verify progress saved to database ---');
     final verifyDb = AppDatabase();
     try {
-      final progress = await verifyDb.getProgress(importedBookId!);
+      final progress = await verifyDb.getProgress(importedBookId);
       if (progress != null) {
         print('📊 Database progress: chapter=${progress.chapterIndex}, word=${progress.wordIndex}');
         expect(progress.wordIndex, equals(advancedWordIndex),
