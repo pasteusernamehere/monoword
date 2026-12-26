@@ -1,15 +1,12 @@
-import 'dart:io';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rsvp_reader/main.dart';
-import 'package:rsvp_reader/features/library/presentation/library_screen.dart';
 import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
 import 'package:rsvp_reader/core/platform/providers.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
 
 void main() {
   group('RSVP Reader - Complete User Flow', () {

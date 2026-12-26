@@ -96,7 +96,7 @@ void main() {
     });
 
     test('Runner.xcworkspace exists', () {
-      final workspaceFile = File('ios/Runner.xcworkspace');
+      final _workspaceFile = File('ios/Runner.xcworkspace');
 
       // Note: This may not exist if project hasn't been opened in Xcode yet
       // But the directory structure should be there
@@ -104,7 +104,7 @@ void main() {
     });
 
     test('Info.plist exists or will be configured', () {
-      final infoPlist = File('ios/Runner/Info.plist');
+      final _infoPlist = File('ios/Runner/Info.plist');
 
       // Info.plist should exist in a Flutter iOS project
       // If it doesn't exist yet, that's okay - it will be created

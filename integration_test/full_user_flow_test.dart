@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rsvp_reader/main.dart';
-import 'package:rsvp_reader/features/library/presentation/library_screen.dart';
 import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
 
 void main() {
@@ -23,7 +22,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          home: const RsvpReaderScreen(),
+          home: const RsvpReaderScreen(bookId: '1'),
         ),
       ),
     );
@@ -51,7 +50,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          home: const RsvpReaderScreen(),
+          home: const RsvpReaderScreen(bookId: '1'),
         ),
       ),
     );
@@ -69,7 +68,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          home: const RsvpReaderScreen(),
+          home: const RsvpReaderScreen(bookId: '1'),
         ),
       ),
     );
@@ -91,7 +90,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
-          home: const RsvpReaderScreen(),
+          home: const RsvpReaderScreen(bookId: '1'),
         ),
       ),
     );

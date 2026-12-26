@@ -2,7 +2,6 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/native.dart';
 
 import 'package:rsvp_reader/core/platform/document_picker.dart';
 import 'package:rsvp_reader/core/platform/document_storage.dart';

@@ -117,11 +117,3 @@ class AppDatabase extends _$AppDatabase {
     await close();
   }
 }
-
-Future<QueryExecutor> _openConnection() async {
-  final dbFolder = await getApplicationDocumentsDirectory();
-  final file = File(p.join(dbFolder.path, 'db.sqlite'));
-  return LazyDatabase(() async {
-    return NativeDatabase(file);
-  });
-}

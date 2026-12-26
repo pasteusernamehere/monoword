@@ -141,14 +141,4 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
 
     return words[state.currentWordIndex];
   }
-
-  Color _parseColor(String colorString) {
-    try {
-      // Remove '#' prefix and parse as hex
-      final hex = colorString.replaceFirst('#', '');
-      return Color(int.parse(hex, radix: 16) | 0xFF000000);
-    } catch (e) {
-      return Colors.black;
-    }
-  }
 }

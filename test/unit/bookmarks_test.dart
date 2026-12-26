@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:drift/native.dart';
 
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/features/bookmarks/application/bookmark_controller.dart';
