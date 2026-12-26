@@ -201,6 +201,12 @@ testWidgets('skipForward updates word index and saves to database', (WidgetTeste
 - Ensure proper localization support
 - Test with different screen sizes and orientations
 - Verify accessibility features work correctly
+- **CRITICAL: All UI features must have full UI automation tests** that verify the feature works end-to-end on the actual device/emulator. This includes:
+  - Navigation flows (back buttons, forward navigation)
+  - User interactions (taps, swipes, gestures)
+  - Visual elements rendering correctly
+  - State changes persisting across screens
+  - **Never claim a UI feature works without running full UI automation tests on the device**
 
 ### Database Migrations
 
