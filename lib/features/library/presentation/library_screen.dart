@@ -138,9 +138,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return BookGridView(
       books: state.books,
       onBookTap: (book) {
-        // TODO: Navigate to reader in Task 3.6
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('Opening ${book.title}')));
+        // Navigate to reader screen
+        context.go('/reader/${book.id}');
       },
     );
   }
