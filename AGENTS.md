@@ -37,13 +37,15 @@ Before claiming any task is complete:
 
 ### Test Requirements
 
+**CRITICAL: Tests must prove all functionality within reason. By default, every feature or bug fix must be accompanied by tests that actually verify the behavior works — not placeholder assertions like `expect(true, isTrue)`.**
+
 **All tests must pass before claiming completion:**
 
 1. **Unit and widget tests:**
    ```bash
    flutter test
    ```
-   Expected: All tests pass (currently 224+ tests)
+   Expected: All tests pass (currently 240+ tests)
 
 2. **Integration tests on emulator:**
    ```bash
@@ -52,6 +54,44 @@ Before claiming any task is complete:
    Expected: All tests pass (currently 6+ tests)
 
 3. **Do not claim success if any test fails.**
+
+### Testing Philosophy
+
+**Tests must prove functionality, not just exist:**
+
+- **Real assertions**: Tests must verify actual behavior (e.g., "word index is 50 after skipForward", not `expect(true, isTrue)`)
+- **Navigation tests**: When testing back buttons or navigation, assert that the destination page is shown (e.g., `expect(find.text('Settings'), findsNothing)` after tapping back)
+- **State verification**: When testing state changes, verify the actual state values (e.g., `expect(state.currentWordIndex, equals(50))`)
+- **Database verification**: When testing persistence, query the database and verify the saved values match expectations
+- **Device verification**: For critical features (resume, navigation), run integration tests on the actual device/emulator to prove it works in production
+
+**Example of good vs bad tests:**
+
+❌ **Bad (placeholder):**
+```dart
+test('skipForward saves progress', () {
+  expect(true, isTrue); // Proves nothing!
+});
+```
+
+✅ **Good (real assertion):**
+```dart
+testWidgets('skipForward updates word index and saves to database', (WidgetTester tester) async {
+  final db = AppDatabase.forTesting();
+  final bookId = await db.insertBook(...);
+  
+  controller.skipForward(words: 50);
+  
+  expect(controller.state.currentWordIndex, equals(50));
+  
+  await controller.pauseReading();
+  
+  final progress = await db.getProgress(bookId);
+  expect(progress!.wordIndex, equals(50));
+});
+```
+
+**If you cannot write a test that proves the functionality works, the feature is not complete.**
 
 ## Development Workflow
 
@@ -135,11 +175,16 @@ Before claiming any task is complete:
 - Test only with bundled fixtures
 - Skip integration tests
 - Assume unit tests cover everything
+- Write placeholder tests that don't prove functionality (e.g., `expect(true, isTrue)`)
+- Claim a feature works without a test that verifies the actual behavior
 
 **DO:**
 - Test with real user data when possible
-- Run integration tests on emulator
-- Create comprehensive test coverage
+- Run integration tests on emulator for critical features
+- Create comprehensive test coverage with real assertions
+- Write tests that would fail if the feature was broken
+- Verify navigation actually occurs (not just that buttons exist)
+- Query databases to verify persistence works correctly
 
 ## Project-Specific Guidelines
 
