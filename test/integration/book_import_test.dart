@@ -2,9 +2,11 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:drift/native.dart';
 
 import 'package:rsvp_reader/core/platform/document_picker.dart';
 import 'package:rsvp_reader/core/platform/document_storage.dart';
+import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/features/epub_import/application/import_controller.dart';
 
 /// Mock document picker that returns a test EPUB file
@@ -48,6 +50,16 @@ class MockDocumentStorage implements DocumentStorage {
 
 void main() {
   group('Book Import Workflow', () {
+    late AppDatabase db;
+
+    setUp(() {
+      db = AppDatabase.forTesting();
+    });
+
+    tearDown(() async {
+      await db.close();
+    });
+
     test(
       'complete import workflow parses EPUB and returns book metadata',
       () async {
@@ -63,6 +75,7 @@ void main() {
         final controller = ImportController(
           documentPicker: mockPicker,
           documentStorage: mockStorage,
+          database: db,
         );
 
         // Run import workflow
@@ -84,6 +97,7 @@ void main() {
       final controller = ImportController(
         documentPicker: mockPicker,
         documentStorage: mockStorage,
+        database: db,
       );
 
       final result = await controller.importBook();
