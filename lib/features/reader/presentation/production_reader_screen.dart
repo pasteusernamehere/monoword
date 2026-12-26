@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../bookmarks/application/bookmark_controller.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
 import 'orp_word_display.dart';
@@ -21,20 +22,44 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
     final readerState = ref.watch(epubReaderControllerProvider);
+    final bookmarks = ref.watch(bookmarkControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: Text(readerState.book?.title ?? 'Reader'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.bookmark_border),
-            onPressed: () {
-              // TODO: Add bookmark in Task 2.5
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Bookmark feature coming soon')),
+            icon: const Icon(Icons.bookmark_add),
+            onPressed: () async {
+              if (readerState.book == null) return;
+              
+              // TODO: Use actual book ID from database when available
+              final bookId = readerState.book!.title.hashCode;
+              
+              await ref.read(bookmarkControllerProvider.notifier).addBookmark(
+                bookId: bookId,
+                chapterIndex: readerState.currentChapterIndex,
+                wordIndex: readerState.currentWordIndex,
+                description: 'Bookmark at word ${readerState.currentWordIndex}',
               );
+
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Bookmark created')),
+                );
+              }
             },
             tooltip: 'Add Bookmark',
+          ),
+          IconButton(
+            icon: const Icon(Icons.bookmarks),
+            onPressed: () {
+              // TODO: Show bookmarks list in Task 2.5
+              ScaffoldMessenger.of(context).showSnackBar(
+                Text('You have ${bookmarks.length} bookmarks'),
+              );
+            },
+            tooltip: 'View Bookmarks',
           ),
         ],
       ),
