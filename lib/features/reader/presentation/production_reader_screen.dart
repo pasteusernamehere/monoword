@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +26,9 @@ class RsvpReaderScreen extends ConsumerStatefulWidget {
 }
 
 class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
+  bool _showCover = true;
+  Uint8List? _coverImageBytes;
+
   @override
   void initState() {
     super.initState();
@@ -40,6 +45,17 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         
         final bookData = await db.getBook(bookIdInt);
         if (bookData == null) return;
+        
+        // Load cover image if available
+        if (bookData.coverImagePath != null) {
+          try {
+            _coverImageBytes = await storage.loadDocument(bookData.coverImagePath!);
+          } catch (e) {
+            // Cover load failed, continue without cover
+            // ignore: avoid_print
+            print('Failed to load cover image: $e');
+          }
+        }
         
         // Load the EPUB bytes from storage
         final epubBytes = await storage.loadDocument(bookData.storageKey);
@@ -73,6 +89,91 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
     final readerState = ref.watch(epubReaderControllerProvider);
+
+    // Show cover art page if we have a cover and haven't started reading yet
+    if (_showCover && _coverImageBytes != null) {
+      return Scaffold(
+        body: Stack(
+          children: [
+            // Cover image background
+            Positioned.fill(
+              child: Image.memory(
+                _coverImageBytes!,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  return Container(
+                    color: Theme.of(context).colorScheme.primaryContainer,
+                  );
+                },
+              ),
+            ),
+            
+            // Gradient overlay for better text readability
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.3),
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.7),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            
+            // Book title and start button
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: Padding(
+                padding: const EdgeInsets.all(24.0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      readerState.book?.title ?? 'Loading...',
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        shadows: const [
+                          Shadow(
+                            color: Colors.black54,
+                            offset: Offset(0, 2),
+                            blurRadius: 4,
+                          ),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 24),
+                    FilledButton.icon(
+                      onPressed: () {
+                        setState(() {
+                          _showCover = false;
+                        });
+                      },
+                      icon: const Icon(Icons.play_arrow),
+                      label: const Text('Start Reading'),
+                      style: FilledButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 32,
+                          vertical: 16,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
