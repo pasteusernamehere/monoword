@@ -22,9 +22,9 @@ class BookCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Cover image or placeholder
+            // Cover image or placeholder - give it more space
             Expanded(
-              flex: 3,
+              flex: 4,
               child: Container(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 child: book.coverImagePath != null
@@ -40,6 +40,8 @@ class BookCard extends ConsumerWidget {
                             return Image.memory(
                               coverBytes,
                               fit: BoxFit.cover,
+                              width: double.infinity,
+                              height: double.infinity,
                               errorBuilder: (context, error, stackTrace) {
                                 return _buildPlaceholder(context);
                               },
@@ -53,14 +55,14 @@ class BookCard extends ConsumerWidget {
               ),
             ),
 
-            // Book info
+            // Book info - less space needed
             Expanded(
-              flex: 2,
+              flex: 1,
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
                       book.title,
@@ -68,6 +70,7 @@ class BookCard extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                    const SizedBox(height: 4),
                     Text(
                       book.author,
                       style: Theme.of(context).textTheme.bodySmall,

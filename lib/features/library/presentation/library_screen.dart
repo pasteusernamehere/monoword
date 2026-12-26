@@ -159,8 +159,8 @@ class BookGridView extends StatelessWidget {
     return GridView.builder(
       padding: const EdgeInsets.all(16.0),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width ~/ 150,
-        childAspectRatio: 0.6,
+        crossAxisCount: MediaQuery.of(context).size.width ~/ 180,
+        childAspectRatio: 0.5,
         crossAxisSpacing: 16.0,
         mainAxisSpacing: 16.0,
       ),

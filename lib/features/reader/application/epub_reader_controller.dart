@@ -121,73 +121,13 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         currentWordIndex: savedProgress.wordIndex,
       );
     } else {
-      // No saved progress - find the first chapter with substantial content
-      // (skip cover pages, title pages, etc.)
-      final startIndex = await _findFirstSubstantialChapter(book);
-      state = state.copyWith(currentChapterIndex: startIndex);
+      // No saved progress - start from the beginning (TOC/first chapter)
+      // User expects to start from the table of contents, not skip ahead
+      state = state.copyWith(currentChapterIndex: 0);
     }
 
     // Load the first chapter
     await _loadChapter(state.currentChapterIndex);
-  }
-
-  /// Find the first chapter with substantial narrative content.
-  ///
-  /// This skips cover pages, title pages, tables of contents, and other
-  /// front matter that typically don't contain actual story content.
-  Future<int> _findFirstSubstantialChapter(EpubBook book) async {
-    for (int i = 0; i < book.chapters.length; i++) {
-      final chapter = book.chapters[i];
-      
-      // Skip chapters with obvious front matter titles
-      final title = chapter.title?.toLowerCase() ?? '';
-      if (title.contains('table of contents') || 
-          title.contains('contents') ||
-          title.contains('cover') ||
-          title.contains('title page') ||
-          title.contains('copyright') ||
-          title.contains('dedication') ||
-          title.contains('acknowledgments') ||
-          title.contains('foreword') ||
-          title.contains('preface') ||
-          title.contains('introduction') && title.length < 30) {
-        continue;
-      }
-      
-      // Try to load the chapter content
-      String htmlContent = chapter.htmlContent ?? '';
-      
-      if (htmlContent.isEmpty && chapter.contentFileName.isNotEmpty) {
-        try {
-          final key = state.storageKey ?? book.title;
-          final epubBytes = await _documentStorage.loadDocument(key);
-          if (epubBytes != null) {
-            htmlContent =
-                await parserService.loadChapterContent(
-                  epubBytes,
-                  chapter.contentFileName,
-                ) ??
-                '';
-          }
-        } catch (e) {
-          // If loading fails, skip this chapter
-          continue;
-        }
-      }
-      
-      // Convert to text and count words
-      final text = _htmlToText(htmlContent);
-      final wordCount = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
-      
-      // Require more words for actual content (not just front matter)
-      // Actual chapters typically have 500+ words
-      if (wordCount > 200) {
-        return i;
-      }
-    }
-    
-    // If no substantial chapter found, default to chapter 0
-    return 0;
   }
 
   /// Load a specific chapter and prepare it for RSVP reading.

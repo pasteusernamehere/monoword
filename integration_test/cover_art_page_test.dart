@@ -11,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/app/router.dart';
-import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
 import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
 import 'package:rsvp_reader/core/platform/providers.dart';
 
