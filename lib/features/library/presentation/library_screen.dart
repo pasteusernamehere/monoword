@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../epub_import/application/import_controller.dart';
 import '../application/library_controller.dart';
 import 'book_card.dart';
 
@@ -43,11 +45,39 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       ),
       body: _buildBody(context, libraryState),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          // TODO: Navigate to import screen in Task 3.6
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Import feature coming soon')),
-          );
+        onPressed: () async {
+          // Import a book
+          final importController = ref.read(importControllerProvider);
+          
+          try {
+            // Show loading indicator
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Select an EPUB file to import...')),
+            );
+            
+            final result = await importController.importBook();
+            
+            if (!context.mounted) return;
+            
+            if (result.isSuccess && result.book != null) {
+              // Reload the library to show the new book
+              await ref.read(libraryControllerProvider.notifier).loadBooks();
+              
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Imported: ${result.book!.title}')),
+              );
+            } else if (result.error != null) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(result.error!)),
+              );
+            }
+          } catch (e) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text('Import failed: $e')),
+              );
+            }
+          }
         },
         icon: const Icon(Icons.add),
         label: const Text('Import Book'),

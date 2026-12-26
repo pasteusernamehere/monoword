@@ -1,8 +1,13 @@
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../../core/models/epub_book.dart';
 import '../../../core/platform/document_picker.dart';
 import '../../../core/platform/document_storage.dart';
+import '../../../core/platform/providers.dart';
+import '../../../core/storage/database.dart';
+import '../../../core/storage/database_provider.dart';
 import 'epub_parser_service.dart';
 
 /// Result of a book import operation.
@@ -20,43 +25,20 @@ class ImportResult {
   final String? error;
 }
 
-/// State for import progress tracking.
-class ImportProgress {
-  const ImportProgress({
-    required this.isImporting,
-    this.progress = 0.0,
-    this.error,
-  });
-
-  final bool isImporting;
-  final double progress; // 0.0 to 1.0
-  final String? error;
-
-  ImportProgress copyWith({
-    bool? isImporting,
-    double? progress,
-    String? error,
-  }) {
-    return ImportProgress(
-      isImporting: isImporting ?? this.isImporting,
-      progress: progress ?? this.progress,
-      error: error,
-    );
-  }
-}
-
 /// Controller for orchestrating the book import workflow.
 ///
-/// Handles: file picking → storage → parsing → (future: database insertion)
+/// Handles: file picking → storage → parsing → database insertion
 class ImportController {
   ImportController({
     required this._documentPicker,
     required this._documentStorage,
+    required this._database,
     EpubParserService? parserService,
   }) : _parserService = parserService ?? EpubParserService();
 
   final DocumentPicker _documentPicker;
   final DocumentStorage _documentStorage;
+  final AppDatabase _database;
   final EpubParserService _parserService;
 
   /// Import a book from the device's file system.
@@ -65,7 +47,7 @@ class ImportController {
   /// 1. Pick EPUB file via document picker
   /// 2. Save to app-managed storage
   /// 3. Parse EPUB metadata and chapters
-  /// 4. Return result with book data (database insertion in future task)
+  /// 4. Insert into database
   Future<ImportResult> importBook({
     void Function(double progress)? onProgress,
   }) async {
@@ -89,9 +71,18 @@ class ImportController {
       onProgress?.call(0.6);
       final book = await _parserService.parse(pickedFile.bytes);
 
-      // Step 4: Return success result
+      // Step 4: Insert into database
+      onProgress?.call(0.8);
+      await _database.insertBook(
+        BooksCompanion.insert(
+          title: book.title,
+          author: Value(book.author),
+          storageKey: storageKey,
+        ),
+      );
+
+      // Step 5: Return success result
       onProgress?.call(1.0);
-      // Note: Database insertion will be added in Task 3.5
       return ImportResult(isSuccess: true, book: book, storageKey: storageKey);
     } catch (e) {
       return ImportResult(isSuccess: false, error: 'Import failed: $e');
@@ -103,3 +94,12 @@ class ImportController {
     return await _documentStorage.loadDocument(storageKey);
   }
 }
+
+/// Provider for the import controller.
+final importControllerProvider = Provider<ImportController>((ref) {
+  return ImportController(
+    documentPicker: ref.watch(documentPickerProvider),
+    documentStorage: ref.watch(documentStorageProvider),
+    database: ref.watch(databaseProvider),
+  );
+});
