@@ -43,6 +43,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         // Load the EPUB bytes from storage
         final epubBytes = await storage.loadDocument(bookData.storageKey);
         if (epubBytes == null) {
+          // ignore: avoid_print
           print('Error: Could not load EPUB file for book ${bookData.title}');
           return;
         }
@@ -56,6 +57,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         await controller.loadBook(epubBook, storageKey: bookData.storageKey);
         
       } catch (e) {
+        // ignore: avoid_print
         print('Error loading book: $e');
       }
     });

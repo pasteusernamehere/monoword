@@ -20,7 +20,7 @@ class BookmarksListScreen extends ConsumerWidget {
     final controller = ref.read(bookmarkControllerProvider.notifier);
 
     // Filter bookmarks for this book
-    final bookBookmarks = bookmarks.where((b) => b.bookId == bookId).toList();
+    final bookBookmarks = bookmarks.where((b) => b.bookId.toString() == bookId).toList();
 
     // Sort by creation date (newest first)
     bookBookmarks.sort((a, b) => b.createdAt.compareTo(a.createdAt));

@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
+import '../../../core/storage/database.dart';
+import '../../../core/storage/database_provider.dart';
 
 /// Represents all user-configurable settings.
 class UserSettings {
@@ -201,15 +201,19 @@ class SettingsController extends StateNotifier<UserSettings> {
     );
     if (comma != null) _saveSetting('commaMultiplier', comma.toString());
     if (period != null) _saveSetting('periodMultiplier', period.toString());
-    if (questionMark != null)
+    if (questionMark != null) {
       _saveSetting('questionMarkMultiplier', questionMark.toString());
-    if (exclamation != null)
+    }
+    if (exclamation != null) {
       _saveSetting('exclamationMultiplier', exclamation.toString());
-    if (semicolon != null)
+    }
+    if (semicolon != null) {
       _saveSetting('semicolonMultiplier', semicolon.toString());
+    }
     if (colon != null) _saveSetting('colonMultiplier', colon.toString());
-    if (paragraph != null)
+    if (paragraph != null) {
       _saveSetting('paragraphMultiplier', paragraph.toString());
+    }
   }
 
   /// Toggle automatic resume.

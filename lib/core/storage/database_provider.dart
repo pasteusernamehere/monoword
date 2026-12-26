@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'database.dart';
 
 /// Provider for the application database instance.
 ///

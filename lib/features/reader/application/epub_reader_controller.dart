@@ -56,13 +56,10 @@ class EpubReaderState {
 class EpubReaderController extends StateNotifier<EpubReaderState> {
   EpubReaderController({
     required this.parserService,
-    required TimingEngine timingEngine,
-    required ProgressRepository progressRepository,
-    required DocumentStorage documentStorage,
-  }) : _timingEngine = timingEngine,
-       _progressRepository = progressRepository,
-       _documentStorage = documentStorage,
-       super(
+    required this._timingEngine,
+    required this._progressRepository,
+    required this._documentStorage,
+  }) : super(
          const EpubReaderState(
            book: null,
            currentChapterIndex: 0,
@@ -133,6 +130,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         }
       } catch (e) {
         // If loading fails, continue with empty content
+        // ignore: avoid_print
         print('Error loading chapter content: $e');
       }
     }

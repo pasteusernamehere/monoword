@@ -40,9 +40,13 @@ void main() {
       expect(book.title, isNotEmpty);
       expect(book.chapters.length, greaterThan(0));
 
+      // ignore: avoid_print
+      // ignore: avoid_print
       print(
         'Parsed ${book.title} (${bytes.length} bytes) in ${stopwatch.elapsedMilliseconds}ms',
       );
+      // ignore: avoid_print
+      // ignore: avoid_print
       print('Chapters: ${book.chapters.length}');
     });
 
@@ -61,6 +65,8 @@ void main() {
       expect(stopwatch.elapsedMilliseconds, lessThan(100));
       expect(tokens.length, equals(10000));
 
+      // ignore: avoid_print
+      // ignore: avoid_print
       print('Tokenized 10,000 words in ${stopwatch.elapsedMilliseconds}ms');
     });
 
@@ -88,6 +94,8 @@ void main() {
       // Multiple parses should complete quickly
       expect(stopwatch.elapsedMilliseconds, lessThan(2000));
 
+      // ignore: avoid_print
+      // ignore: avoid_print
       print('Parsed EPUB 5 times in ${stopwatch.elapsedMilliseconds}ms');
     });
   });
@@ -133,6 +141,8 @@ CURRENT STATUS:
 ''';
 
       expect(optimizationStrategy, isNotEmpty);
+      // ignore: avoid_print
+      // ignore: avoid_print
       print(optimizationStrategy);
     });
   });

@@ -63,10 +63,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               // Reload the library to show the new book
               await ref.read(libraryControllerProvider.notifier).loadBooks();
               
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text('Imported: ${result.book!.title}')),
               );
             } else if (result.error != null) {
+              if (!context.mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(content: Text(result.error!)),
               );
