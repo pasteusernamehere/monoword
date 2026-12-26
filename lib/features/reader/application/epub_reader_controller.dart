@@ -68,6 +68,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   final DocumentStorage _documentStorage;
 
   StreamSubscription<TimingEvent>? _timingSubscription;
+  
+  // Statistics tracking
+  DateTime? _sessionStartTime;
+  int _wordsInSession = 0;
 
   /// Load a book and prepare it for reading.
   Future<void> loadBook(EpubBook book) async {
@@ -128,6 +132,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   void startReading() {
     if (state.currentText.isEmpty) return;
 
+    // Initialize session tracking
+    _sessionStartTime = DateTime.now();
+    _wordsInSession = 0;
+
     // Tokenize the text (static method)
     final tokens = WordTokenizer.tokenize(state.currentText);
     if (tokens.isEmpty) return;
@@ -135,6 +143,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     // Listen to timing events
     _timingSubscription?.cancel();
     _timingSubscription = _timingEngine.eventStream.listen((event) {
+      _wordsInSession++;
+      
       state = state.copyWith(
         currentWordIndex: event.wordIndex,
         isReading: true,
@@ -156,6 +166,20 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     _timingEngine.pause();
     state = state.copyWith(isReading: false);
     _saveProgress();
+    _recordSessionIfComplete();
+  }
+  
+  /// Record a reading session if one was in progress.
+  Future<void> _recordSessionIfComplete() async {
+    if (_sessionStartTime == null || _wordsInSession == 0) return;
+    
+    final book = state.book;
+    if (book == null) return;
+    
+    // TODO: Record session to database in a future task
+    // For now, just reset the tracking
+    _sessionStartTime = null;
+    _wordsInSession = 0;
   }
 
   /// Resume reading from current position.
