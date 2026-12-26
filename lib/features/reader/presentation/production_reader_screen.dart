@@ -143,6 +143,22 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               ),
             ),
             
+            // Back button in top left
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 8,
+              left: 8,
+              child: IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () {
+                  context.go('/');
+                },
+                tooltip: 'Back to Library',
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.5),
+                ),
+              ),
+            ),
+            
             // Gradient overlay for better text readability
             Positioned.fill(
               child: DecoratedBox(

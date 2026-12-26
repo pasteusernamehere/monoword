@@ -59,12 +59,13 @@ class _BookCardState extends ConsumerState<BookCard> {
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: widget.onTap,
+        onLongPress: () => _showBookOptions(context),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // Cover image or placeholder - give it more space
             Expanded(
-              flex: 4,
+              flex: 3,
               child: Container(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 child: _buildCoverImage(context),
@@ -72,13 +73,12 @@ class _BookCardState extends ConsumerState<BookCard> {
             ),
 
             // Book info - less space needed
-            Expanded(
-              flex: 1,
+            Flexible(
               child: Padding(
-                padding: const EdgeInsets.all(8.0),
+                padding: const EdgeInsets.all(6.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       widget.book.title,
@@ -86,7 +86,7 @@ class _BookCardState extends ConsumerState<BookCard> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     Text(
                       widget.book.author,
                       style: Theme.of(context).textTheme.bodySmall,
@@ -144,6 +144,53 @@ class _BookCardState extends ConsumerState<BookCard> {
         size: 48,
         color: Theme.of(context).colorScheme.onPrimaryContainer,
       ),
+    );
+  }
+
+  void _showBookOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      builder: (BuildContext context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              ListTile(
+                leading: const Icon(Icons.delete),
+                title: const Text('Remove from Library'),
+                onTap: () async {
+                  Navigator.of(context).pop();
+                  // Show confirmation dialog
+                  final confirmed = await showDialog<bool>(
+                    context: context,
+                    builder: (BuildContext context) {
+                      return AlertDialog(
+                        title: const Text('Remove Book'),
+                        content: Text('Are you sure you want to remove "${widget.book.title}" from your library?'),
+                        actions: <Widget>[
+                          TextButton(
+                            child: const Text('Cancel'),
+                            onPressed: () => Navigator.of(context).pop(false),
+                          ),
+                          TextButton(
+                            child: const Text('Remove'),
+                            onPressed: () => Navigator.of(context).pop(true),
+                          ),
+                        ],
+                      );
+                    },
+                  );
+                  
+                  if (confirmed == true) {
+                    // Remove the book
+                    await ref.read(libraryControllerProvider.notifier).removeBook(widget.book.id);
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
