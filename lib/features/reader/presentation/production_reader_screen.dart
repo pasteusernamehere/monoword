@@ -150,8 +150,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               child: IconButton(
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () {
-                  // Use Navigator.pop for reliable back navigation
-                  Navigator.of(context).pop();
+                  // Navigate back to library using go_router
+                  context.go('/');
                 },
                 tooltip: 'Back to Library',
                 style: IconButton.styleFrom(
