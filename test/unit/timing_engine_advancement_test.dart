@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rsvp_reader/core/services/timing_engine.dart';
@@ -25,6 +23,8 @@ void main() {
       final events = <TimingEvent>[];
       final subscription = engine.eventStream.listen((event) {
         events.add(event);
+        // ignore: avoid_print
+    // ignore: avoid_print
         print('Event ${events.length}: word="${event.word}", index=${event.wordIndex}');
       });
       
@@ -36,7 +36,11 @@ void main() {
       engine.stop();
       await subscription.cancel();
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\nTotal events received: ${events.length}');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Expected: ${words.length}');
       
       expect(events.length, equals(words.length), 
@@ -57,8 +61,12 @@ void main() {
       final text = 'Hello, world! This is a test.';
       final tokenizedWords = WordTokenizer.tokenize(text);
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\nTokenized words:');
       for (final word in tokenizedWords) {
+        // ignore: avoid_print
+    // ignore: avoid_print
         print('  "${word.text}" (index ${word.wordIndex})');
       }
       
@@ -74,8 +82,12 @@ void main() {
       engine.stop();
       await subscription.cancel();
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\nEvents received: ${events.length}');
       for (final event in events) {
+        // ignore: avoid_print
+    // ignore: avoid_print
         print('  [${event.wordIndex}] "${event.word}"');
       }
       
@@ -108,8 +120,14 @@ void main() {
       await subscription.cancel();
       
       final actualDuration = endTime.difference(startTime);
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\nActual duration: ${actualDuration.inMilliseconds}ms');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Expected: ~2000ms (10 words at 300 WPM)');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Events received: ${events.length}');
       
       expect(events.length, equals(10));
@@ -125,8 +143,12 @@ void main() {
       final text = 'Alice was beginning to get very tired. "What is a rabbit?" she asked.';
       final tokens = WordTokenizer.tokenize(text);
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\nTokenized words:');
       for (final token in tokens) {
+        // ignore: avoid_print
+    // ignore: avoid_print
         print('  "${token.text}"');
       }
       
@@ -142,8 +164,12 @@ void main() {
       final text = 'Hello    world\n\nThis   is   a   test.';
       final tokens = WordTokenizer.tokenize(text);
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\nTokenized words (with extra spaces/newlines):');
       for (final token in tokens) {
+        // ignore: avoid_print
+    // ignore: avoid_print
         print('  "${token.text}"');
       }
       

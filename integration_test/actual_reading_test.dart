@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -12,7 +11,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
-import 'package:rsvp_reader/features/reader/application/epub_reader_controller.dart';
 import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
 import 'package:rsvp_reader/features/reader/presentation/orp_word_display.dart';
 
@@ -94,7 +92,11 @@ void main() {
       initialWord = orpDisplay.word;
     });
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== INITIAL STATE ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Initial word: "$initialWord"');
     expect(initialWord, isNotNull);
     expect(initialWord!.isNotEmpty, isTrue, reason: 'Initial word should not be empty');
@@ -120,7 +122,11 @@ void main() {
       wordAfterPlay = orpDisplay.word;
     });
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== AFTER PLAYING ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Word after 500ms: "$wordAfterPlay"');
     
     // The word should have changed (or at least the state should indicate reading)
@@ -130,7 +136,11 @@ void main() {
     expect(wordAfterPlay!.isNotEmpty, isTrue, 
       reason: 'Word should not be empty during playback');
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== TEST PASSED ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Reader successfully displayed and advanced through words.');
   });
 
@@ -153,8 +163,14 @@ void main() {
     expect(htmlContent, isNotNull);
     
     final text = _htmlToText(htmlContent!);
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== CHAPTER 2 TEXT ANALYSIS ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Length: ${text.length} characters');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('First 500 chars:\n${text.substring(0, min(500, text.length))}');
     
     // Verify proper formatting
@@ -166,12 +182,16 @@ void main() {
     
     // Check for proper sentence structure
     final sentences = text.split(RegExp(r'[.!?]+\s+'));
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\nNumber of sentences: ${sentences.length}');
     expect(sentences.length, greaterThan(10), 
       reason: 'Should have multiple sentences');
     
     // Verify first sentence starts with capital
     final firstSentence = sentences.first.trim();
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('First sentence: "$firstSentence"');
     expect(firstSentence[0], equals(firstSentence[0].toUpperCase()),
       reason: 'First sentence should start with uppercase');
@@ -186,7 +206,11 @@ void main() {
     final parser = EpubParserService();
     final book = await parser.parse(bytes);
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== CHAPTER LOADING TEST ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Total chapters: ${book.chapters.length}');
 
     int chaptersWithSubstantialContent = 0;
@@ -207,11 +231,14 @@ void main() {
         }
         
         if (i < 5) {
+    // ignore: avoid_print
           print('Chapter $i: $wordCount words - "${text.substring(0, min(50, text.length))}..."');
         }
       }
     }
     
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\nChapters with >100 words: $chaptersWithSubstantialContent');
     expect(chaptersWithSubstantialContent, greaterThan(5),
       reason: 'Should have multiple chapters with substantial content');

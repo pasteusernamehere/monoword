@@ -1,13 +1,11 @@
 import 'dart:io';
 
-import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
 
 /// Test that validates actual reading behavior with real EPUB content.
@@ -49,14 +47,24 @@ void main() {
     expect(book.title, isNotEmpty);
     expect(book.chapters, isNotEmpty);
     
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Book title: ${book.title}');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Number of chapters: ${book.chapters.length}');
 
     // Test first few chapters
     for (int i = 0; i < book.chapters.length && i < 3; i++) {
       final chapter = book.chapters[i];
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('\n--- Chapter $i ---');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Title: ${chapter.title}');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Content file: ${chapter.contentFileName}');
       
       // Load the actual content
@@ -68,12 +76,20 @@ void main() {
       expect(htmlContent, isNotNull);
       expect(htmlContent, isNotEmpty);
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('HTML length: ${htmlContent!.length}');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('First 200 chars: ${htmlContent.substring(0, min(200, htmlContent.length))}');
       
       // Convert to text (simulating what the reader does)
       final text = _htmlToText(htmlContent);
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Text length: ${text.length}');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('First 200 chars of text: ${text.substring(0, min(200, text.length))}');
       
       // Verify text has proper casing and formatting
@@ -105,8 +121,12 @@ void main() {
     // (This is a simplified version - in reality we'd use WordTokenizer)
     final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\nFirst 20 tokenized words:');
     for (int i = 0; i < min(20, words.length); i++) {
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('  [$i]: "${words[i]}"');
     }
     
@@ -130,6 +150,8 @@ void main() {
     final parser = EpubParserService();
     final book = await parser.parse(bytes);
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\nTesting ${book.chapters.length} chapters...');
     
     int chaptersWithContent = 0;
@@ -151,16 +173,27 @@ void main() {
         totalWords += words.length;
         
         if (i < 5) { // Print details for first 5 chapters
+    // ignore: avoid_print
           print('Chapter $i (${chapter.title}): ${words.length} words');
+    // ignore: avoid_print
           print('  First word: "${words.first}"');
+    // ignore: avoid_print
           print('  Last word: "${words.last}"');
         }
       }
     }
     
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\nSummary:');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('  Chapters with content: $chaptersWithContent/${book.chapters.length}');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('  Total words: $totalWords');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('  Average words per chapter: ${totalWords / chaptersWithContent}');
     
     expect(chaptersWithContent, greaterThan(0));

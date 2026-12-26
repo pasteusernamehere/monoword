@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
@@ -12,7 +11,6 @@ import 'package:path_provider/path_provider.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
-import 'package:rsvp_reader/features/reader/application/epub_reader_controller.dart';
 import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
 import 'package:rsvp_reader/features/reader/presentation/orp_word_display.dart';
 
@@ -91,7 +89,11 @@ void main() {
       initialWord = orpDisplay.word;
     });
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== INITIAL STATE ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Initial word: "$initialWord"');
     
     // Verify we're NOT on the Table of Contents
@@ -126,12 +128,19 @@ void main() {
       
       if (currentWord != null && currentWord!.isNotEmpty) {
         capturedWords.add(currentWord!);
+    // ignore: avoid_print
         print('Word $i: "$currentWord"');
       }
     }
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== WORD ADVANCEMENT ANALYSIS ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Captured ${capturedWords.length} words');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Words: ${capturedWords.join(", ")}');
     
     // Verify words are advancing (not stuck on same word)
@@ -140,6 +149,8 @@ void main() {
     
     // Check that we're not seeing the same word repeatedly
     final uniqueWords = capturedWords.toSet();
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Unique words: ${uniqueWords.length}');
     
     // At 300 WPM, in 2.5 seconds we should see ~12 words
@@ -153,7 +164,11 @@ void main() {
     expect(pauseButton, findsOneWidget, 
       reason: 'Play button should change to pause during playback');
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== TEST PASSED ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Reader successfully advanced through words in chapter 1.');
   });
 
@@ -166,7 +181,11 @@ void main() {
     final parser = EpubParserService();
     final book = await parser.parse(bytes);
 
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\n=== CHAPTER ANALYSIS ===');
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('Total chapters: ${book.chapters.length}');
     
     // Analyze first 10 chapters
@@ -180,7 +199,11 @@ void main() {
       final text = _htmlToText(htmlContent ?? '');
       final wordCount = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
       
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('Chapter $i: "${chapter.title}" - $wordCount words');
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('  First 100 chars: ${text.substring(0, min(100, text.length))}');
     }
     
@@ -212,7 +235,9 @@ void main() {
       
       if (words.length > 200 && !(chapter.title?.toLowerCase().contains('table') ?? false)) {
         testChapterContent = text;
+    // ignore: avoid_print
         print('\n=== TESTING ORP DISPLAY ===');
+    // ignore: avoid_print
         print('Using chapter: ${chapter.title}');
         break;
       }
@@ -224,9 +249,13 @@ void main() {
     final words = testChapterContent!.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
     
     // Test a few words
+    // ignore: avoid_print
+    // ignore: avoid_print
     print('\nSample words for ORP display:');
     for (int i = 0; i < min(5, words.length); i++) {
       final word = words[i];
+      // ignore: avoid_print
+    // ignore: avoid_print
       print('  Word: "$word" (${word.length} chars)');
       
       // Verify word doesn't have weird characters or formatting issues
