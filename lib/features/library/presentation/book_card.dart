@@ -1,16 +1,20 @@
+import 'dart:typed_data';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/providers.dart';
 import '../application/library_controller.dart';
 
 /// Card widget displaying a book in the library grid.
-class BookCard extends StatelessWidget {
+class BookCard extends ConsumerWidget {
   const BookCard({super.key, required this.book, required this.onTap});
 
   final LibraryBook book;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -24,10 +28,24 @@ class BookCard extends StatelessWidget {
               child: Container(
                 color: Theme.of(context).colorScheme.primaryContainer,
                 child: book.coverImagePath != null
-                    ? Image.network(
-                        book.coverImagePath!,
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
+                    ? FutureBuilder<Uint8List?>(
+                        future: _loadCoverImage(ref),
+                        builder: (context, snapshot) {
+                          if (snapshot.connectionState == ConnectionState.waiting) {
+                            return _buildPlaceholder(context);
+                          }
+                          
+                          final coverBytes = snapshot.data;
+                          if (coverBytes != null && coverBytes.isNotEmpty) {
+                            return Image.memory(
+                              coverBytes,
+                              fit: BoxFit.cover,
+                              errorBuilder: (context, error, stackTrace) {
+                                return _buildPlaceholder(context);
+                              },
+                            );
+                          }
+                          
                           return _buildPlaceholder(context);
                         },
                       )
@@ -64,6 +82,18 @@ class BookCard extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  Future<Uint8List?> _loadCoverImage(WidgetRef ref) async {
+    if (book.coverImagePath == null) return null;
+    
+    try {
+      final storage = ref.read(documentStorageProvider);
+      return await storage.loadDocument(book.coverImagePath!);
+    } catch (e) {
+      // Cover load failed, return null to show placeholder
+      return null;
+    }
   }
 
   Widget _buildPlaceholder(BuildContext context) {

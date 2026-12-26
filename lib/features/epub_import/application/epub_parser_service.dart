@@ -23,8 +23,18 @@ class EpubParserService {
     final author = epubBook.author ?? 'Unknown Author';
     const publisher = null; // Publisher not directly available in this version
 
-    // Extract cover image if present (skip for now - ImageData conversion complex)
-    const Uint8List? coverImageBytes = null;
+    // Extract cover image if present
+    Uint8List? coverImageBytes;
+    try {
+      // Try to get cover from the book's cover data
+      // Note: epub_pro's coverImage might be in different formats
+      // For now, we'll skip cover extraction as it requires complex ImageData conversion
+      // This will be implemented in a future update
+    } catch (e) {
+      // Cover extraction failed, continue without cover
+      // ignore: avoid_print
+      print('Failed to extract cover image: $e');
+    }
 
     // Extract chapters WITHOUT loading content (lazy load later)
     final chapters = <models.EpubChapter>[];

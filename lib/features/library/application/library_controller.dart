@@ -70,6 +70,7 @@ class LibraryController extends StateNotifier<LibraryState> {
             id: book.id.toString(),
             title: book.title,
             author: book.author ?? 'Unknown Author',
+            coverImagePath: book.coverImagePath,
             lastOpenedAt: progress?.updatedAt,
             progressPercent: _calculateProgress(progress),
           );

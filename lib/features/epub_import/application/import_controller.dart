@@ -72,17 +72,33 @@ class ImportController {
       onProgress?.call(0.6);
       final book = await _parserService.parse(pickedFile.bytes);
 
-      // Step 4: Insert into database
+      // Step 4: Save cover image if present
+      String? coverImagePath;
+      if (book.coverImageBytes != null) {
+        try {
+          coverImagePath = await _saveCoverImage(
+            book.coverImageBytes!,
+            storageKey,
+          );
+        } catch (e) {
+          // Cover save failed, continue without cover
+          // ignore: avoid_print
+          print('Failed to save cover image: $e');
+        }
+      }
+
+      // Step 5: Insert into database
       onProgress?.call(0.8);
       await _database.insertBook(
         BooksCompanion.insert(
           title: book.title,
           author: Value(book.author),
           storageKey: storageKey,
+          coverImagePath: Value(coverImagePath),
         ),
       );
 
-      // Step 5: Return success result
+      // Step 6: Return success result
       onProgress?.call(1.0);
       return ImportResult(isSuccess: true, book: book, storageKey: storageKey);
     } catch (e, stackTrace) {
@@ -99,6 +115,17 @@ class ImportController {
   /// Load the bytes for a previously imported book.
   Future<Uint8List?> loadBookBytes(String storageKey) async {
     return await _documentStorage.loadDocument(storageKey);
+  }
+
+  /// Save cover image to app-managed storage.
+  ///
+  /// Returns the storage key for the saved cover image.
+  Future<String> _saveCoverImage(Uint8List coverBytes, String bookStorageKey) async {
+    // Create a cover filename based on the book's storage key
+    final coverFilename = 'cover_${bookStorageKey.replaceAll(RegExp(r'\.[^.]+$'), '')}.jpg';
+    
+    // Save to document storage
+    return await _documentStorage.saveDocument(coverBytes, coverFilename);
   }
 }
 
