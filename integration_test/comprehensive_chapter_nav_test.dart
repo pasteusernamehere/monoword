@@ -13,7 +13,6 @@ import 'package:go_router/go_router.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/app/router.dart';
-import 'package:rsvp_reader/features/reader/application/epub_reader_controller.dart';
 
 // ignore_for_file: avoid_print
 
@@ -101,11 +100,6 @@ void main() {
 
     // Step 3: Test next chapter button and verify state change
     print('\n--- STEP 3: Test next chapter ---');
-    
-    // Get initial chapter index from the controller
-    final container = ProviderScope.containerOf(
-      tester.element(find.byType(Scaffold)),
-    );
     
     // We can't easily access the controller state in integration tests,
     // so we'll verify by checking that the UI remains stable and responsive

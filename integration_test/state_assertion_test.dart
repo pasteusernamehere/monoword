@@ -92,7 +92,6 @@ void main() {
     // Step 3: Verify initial chapter index
     print('\n--- STEP 3: Check initial chapter index ---');
     
-    final readerController = container.read(epubReaderControllerProvider.notifier);
     final initialState = container.read(epubReaderControllerProvider);
     
     print('Initial chapter index: ${initialState.currentChapterIndex}');
