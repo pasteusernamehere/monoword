@@ -113,22 +113,34 @@ void main() {
       final parser = EpubParserService();
       final book = await parser.parse(bytes);
 
+      final mockStorage = MockDocumentStorage();
+      // Save the EPUB to mock storage using book.title as the key
+      // (the controller will look it up by book.title)
+      mockStorage._documents[book.title] = bytes;
+
       final controller = EpubReaderController(
         parserService: parser,
         timingEngine: TimingEngine(wpm: 300),
         progressRepository: ProgressRepository.inMemory(),
-        documentStorage: MockDocumentStorage(),
+        documentStorage: mockStorage,
       );
 
       // Load the book
       await controller.loadBook(book);
+      
+      // Give time for async chapter content loading to complete
+      await Future.delayed(Duration(milliseconds: 100));
 
       expect(controller.state.book, isNotNull);
       expect(controller.state.currentChapterIndex, equals(0));
       expect(controller.state.isReading, isFalse);
 
-      // Start reading
+      // Start reading - this should work now that content can be loaded
       controller.startReading();
+      
+      // Give it a moment for state to update
+      await Future.delayed(Duration(milliseconds: 10));
+      
       expect(controller.state.isReading, isTrue);
 
       // Pause
