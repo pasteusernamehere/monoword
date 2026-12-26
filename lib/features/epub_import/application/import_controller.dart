@@ -85,7 +85,13 @@ class ImportController {
       // Step 5: Return success result
       onProgress?.call(1.0);
       return ImportResult(isSuccess: true, book: book, storageKey: storageKey);
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // Log the error for debugging
+      // ignore: avoid_print
+      print('Import failed with error: $e');
+      // ignore: avoid_print
+      print('Stack trace: $stackTrace');
+      
       return ImportResult(isSuccess: false, error: 'Import failed: $e');
     }
   }

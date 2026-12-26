@@ -77,7 +77,13 @@ class LibraryController extends StateNotifier<LibraryState> {
       );
 
       state = state.copyWith(books: booksWithProgress, isLoading: false);
-    } catch (e) {
+    } catch (e, stackTrace) {
+      // Log the error for debugging
+      // ignore: avoid_print
+      print('Error loading books: $e');
+      // ignore: avoid_print
+      print('Stack trace: $stackTrace');
+      
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
