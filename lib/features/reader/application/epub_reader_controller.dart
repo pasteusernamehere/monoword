@@ -433,3 +433,9 @@ final epubReaderControllerProvider =
         db: db,
       );
     });
+
+/// Provider for accessing the progress repository directly.
+final progressRepositoryProvider = Provider<ProgressRepository>((ref) {
+  final db = ref.watch(databaseProvider);
+  return DatabaseProgressRepository(db);
+});

@@ -26,7 +26,7 @@ class RsvpReaderScreen extends ConsumerStatefulWidget {
 }
 
 class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
-  bool _showCover = true;
+  bool? _showCover; // null = loading, true = show cover, false = go to reader
   Uint8List? _coverImageBytes;
 
   @override
@@ -78,6 +78,14 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           databaseBookId: bookData.id,
         );
         
+        // Check if there's saved progress - if so, skip cover art page
+        final savedProgress = await ref.read(progressRepositoryProvider).loadProgress(bookData.id);
+        if (mounted) {
+          setState(() {
+            _showCover = savedProgress == null; // Show cover only if no saved progress
+          });
+        }
+        
       } catch (e) {
         // ignore: avoid_print
         print('Error loading book: $e');
@@ -90,8 +98,15 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     final settings = ref.watch(settingsControllerProvider);
     final readerState = ref.watch(epubReaderControllerProvider);
 
+    // Show loading state while determining whether to show cover or reader
+    if (_showCover == null) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
     // Show cover art page if we have a cover and haven't started reading yet
-    if (_showCover && _coverImageBytes != null) {
+    if (_showCover! && _coverImageBytes != null) {
       return Scaffold(
         body: Stack(
           children: [
