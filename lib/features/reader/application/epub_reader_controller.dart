@@ -131,13 +131,28 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     await _loadChapter(state.currentChapterIndex);
   }
 
-  /// Find the first chapter with substantial content (>50 words).
+  /// Find the first chapter with substantial narrative content.
   ///
-  /// This skips cover pages, title pages, and other front matter that
-  /// typically have very little text content.
+  /// This skips cover pages, title pages, tables of contents, and other
+  /// front matter that typically don't contain actual story content.
   Future<int> _findFirstSubstantialChapter(EpubBook book) async {
     for (int i = 0; i < book.chapters.length; i++) {
       final chapter = book.chapters[i];
+      
+      // Skip chapters with obvious front matter titles
+      final title = chapter.title?.toLowerCase() ?? '';
+      if (title.contains('table of contents') || 
+          title.contains('contents') ||
+          title.contains('cover') ||
+          title.contains('title page') ||
+          title.contains('copyright') ||
+          title.contains('dedication') ||
+          title.contains('acknowledgments') ||
+          title.contains('foreword') ||
+          title.contains('preface') ||
+          title.contains('introduction') && title.length < 30) {
+        continue;
+      }
       
       // Try to load the chapter content
       String htmlContent = chapter.htmlContent ?? '';
@@ -164,8 +179,9 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
       final text = _htmlToText(htmlContent);
       final wordCount = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
       
-      // If this chapter has more than 50 words, use it
-      if (wordCount > 50) {
+      // Require more words for actual content (not just front matter)
+      // Actual chapters typically have 500+ words
+      if (wordCount > 200) {
         return i;
       }
     }

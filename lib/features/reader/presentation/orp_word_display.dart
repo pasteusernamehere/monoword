@@ -58,23 +58,15 @@ class OrpWordDisplay extends StatelessWidget {
               // Text before ORP
               TextSpan(text: beforeOrp),
 
-              // ORP character (optionally highlighted)
-              WidgetSpan(
-                alignment: PlaceholderAlignment.baseline,
-                baseline: TextBaseline.alphabetic,
-                child: showOrpHighlight
-                    ? Container(
-                        decoration: BoxDecoration(
-                          border: Border(
-                            bottom: BorderSide(
-                              color: highlightColor,
-                              width: 3.0,
-                            ),
-                          ),
-                        ),
-                        child: Text(orpChar),
+              // ORP character (optionally highlighted with color)
+              TextSpan(
+                text: orpChar,
+                style: showOrpHighlight
+                    ? TextStyle(
+                        color: highlightColor,
+                        fontWeight: FontWeight.w700,
                       )
-                    : Text(orpChar),
+                    : null,
               ),
 
               // Text after ORP
