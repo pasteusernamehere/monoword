@@ -47,7 +47,7 @@ abstract class ProgressRepository {
   });
 
   /// Load reading progress for a book.
-  /// 
+  ///
   /// Returns null if no progress exists for the book.
   Future<ReadingProgress?> loadProgress(int bookId);
 
@@ -84,7 +84,7 @@ class DatabaseProgressRepository implements ProgressRepository {
   Future<ReadingProgress?> loadProgress(int bookId) async {
     final data = await _db.getProgress(bookId);
     if (data == null) return null;
-    
+
     return ReadingProgress(
       bookId: data.bookId,
       chapterIndex: data.chapterIndex,
@@ -120,4 +120,3 @@ class _InMemoryProgressRepository implements ProgressRepository {
     return _progress[bookId];
   }
 }
-

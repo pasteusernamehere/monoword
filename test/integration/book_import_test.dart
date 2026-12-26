@@ -48,43 +48,46 @@ class MockDocumentStorage implements DocumentStorage {
 
 void main() {
   group('Book Import Workflow', () {
-    test('complete import workflow parses EPUB and returns book metadata', () async {
-      // Load test EPUB file
-      final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
-      final bytes = await file.readAsBytes();
-      
-      final mockPicker = MockDocumentPicker(
-        fileToReturn: PickedFile(name: 'alice.epub', bytes: bytes),
-      );
-      final mockStorage = MockDocumentStorage();
-      
-      final controller = ImportController(
-        documentPicker: mockPicker,
-        documentStorage: mockStorage,
-      );
-      
-      // Run import workflow
-      final result = await controller.importBook();
-      
-      // Verify success
-      expect(result.isSuccess, isTrue);
-      expect(result.book, isNotNull);
-      expect(result.book!.title, contains('Alice'));
-      expect(result.book!.author, isNotEmpty);
-      expect(result.book!.chapters.length, greaterThan(0));
-    });
+    test(
+      'complete import workflow parses EPUB and returns book metadata',
+      () async {
+        // Load test EPUB file
+        final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
+        final bytes = await file.readAsBytes();
+
+        final mockPicker = MockDocumentPicker(
+          fileToReturn: PickedFile(name: 'alice.epub', bytes: bytes),
+        );
+        final mockStorage = MockDocumentStorage();
+
+        final controller = ImportController(
+          documentPicker: mockPicker,
+          documentStorage: mockStorage,
+        );
+
+        // Run import workflow
+        final result = await controller.importBook();
+
+        // Verify success
+        expect(result.isSuccess, isTrue);
+        expect(result.book, isNotNull);
+        expect(result.book!.title, contains('Alice'));
+        expect(result.book!.author, isNotEmpty);
+        expect(result.book!.chapters.length, greaterThan(0));
+      },
+    );
 
     test('import fails gracefully when no file selected', () async {
       final mockPicker = MockDocumentPicker(fileToReturn: null);
       final mockStorage = MockDocumentStorage();
-      
+
       final controller = ImportController(
         documentPicker: mockPicker,
         documentStorage: mockStorage,
       );
-      
+
       final result = await controller.importBook();
-      
+
       expect(result.isSuccess, isFalse);
       expect(result.error, contains('No file selected'));
     });

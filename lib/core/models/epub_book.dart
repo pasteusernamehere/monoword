@@ -26,7 +26,8 @@ class EpubBook {
   final List<EpubChapter> chapters;
 
   @override
-  String toString() => 'EpubBook(title: $title, author: $author, chapters: ${chapters.length})';
+  String toString() =>
+      'EpubBook(title: $title, author: $author, chapters: ${chapters.length})';
 }
 
 /// Represents a single chapter in an EPUB book.

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 /// Android-specific lifecycle handling using WidgetsBindingObserver.
-/// 
+///
 /// Listens to app lifecycle events and provides callbacks for:
 /// - App going to background (paused)
 /// - App returning to foreground (resumed)
@@ -46,22 +46,22 @@ class AndroidLifecycle with WidgetsBindingObserver {
         // App is going to background or being killed
         onPause();
         break;
-      
+
       case AppLifecycleState.resumed:
         // App is returning to foreground
         onResume();
         break;
-      
+
       case AppLifecycleState.detached:
         // App is being detached from the screen (final warning before termination)
         onDetach();
         break;
-      
+
       case AppLifecycleState.inactive:
         // App is in transition (e.g., receiving a call)
         // No action needed for now
         break;
-      
+
       case AppLifecycleState.hidden:
         // App is hidden but not paused (e.g., split-screen mode)
         // No action needed for now
@@ -71,7 +71,7 @@ class AndroidLifecycle with WidgetsBindingObserver {
 }
 
 /// Manager for handling lifecycle events in the reader.
-/// 
+///
 /// Coordinates between lifecycle events and reading state management.
 class ReaderLifecycleManager {
   ReaderLifecycleManager({

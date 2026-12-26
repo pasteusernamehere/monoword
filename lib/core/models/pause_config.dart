@@ -1,7 +1,7 @@
 import '../services/word_tokenizer.dart';
 
 /// Configuration for punctuation pause multipliers.
-/// 
+///
 /// Controls how much extra time is added to word presentation duration
 /// based on punctuation and paragraph boundaries.
 class PauseConfig {
@@ -38,7 +38,7 @@ class PauseConfig {
   }
 
   /// Apply the appropriate multiplier to a base duration based on word punctuation.
-  /// 
+  ///
   /// Returns the adjusted duration in milliseconds.
   /// Paragraph breaks take precedence over punctuation within the word.
   int applyMultiplier(int baseDurationMs, TokenizedWord word) {

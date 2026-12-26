@@ -10,7 +10,7 @@ void main() {
       expect(result[0].text, 'Hello');
       expect(result[1].text, 'world');
     });
-    
+
     test('preserves punctuation attached to words', () {
       final result = WordTokenizer.tokenize('Hello, world!');
       expect(result[0].text, 'Hello,');
@@ -18,12 +18,12 @@ void main() {
       expect(result[1].text, 'world!');
       expect(result[1].hasExclamation, true);
     });
-    
+
     test('handles multiple spaces and newlines', () {
       final result = WordTokenizer.tokenize('Hello   world\n\nHow  are  you?');
       expect(result.length, 5);
     });
-    
+
     test('marks paragraph boundaries', () {
       final result = WordTokenizer.tokenize('First para.\n\nSecond para.');
       expect(result[2].isParagraphStart, true);

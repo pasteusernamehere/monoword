@@ -13,7 +13,7 @@ class RSVPReaderApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final router = createRouter();
-    
+
     return MaterialApp.router(
       title: 'RSVP Reader',
       theme: AppTheme.light(),

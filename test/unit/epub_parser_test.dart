@@ -15,9 +15,9 @@ void main() {
     test('extracts title and author from EPUB', () async {
       final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
       final bytes = await file.readAsBytes();
-      
+
       final book = await parser.parse(bytes);
-      
+
       expect(book.title, isNotEmpty);
       expect(book.author, isNotEmpty);
     });
@@ -25,9 +25,9 @@ void main() {
     test('extracts chapters in correct order', () async {
       final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
       final bytes = await file.readAsBytes();
-      
+
       final book = await parser.parse(bytes);
-      
+
       expect(book.chapters.length, greaterThan(0));
       expect(book.chapters[0].title, isNotNull);
     });
@@ -35,9 +35,9 @@ void main() {
     test('extracts cover image if present', () async {
       final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
       final bytes = await file.readAsBytes();
-      
+
       final book = await parser.parse(bytes);
-      
+
       // Cover may or may not exist depending on test EPUB
       if (book.coverImageBytes != null) {
         expect(book.coverImageBytes!.length, greaterThan(0));
@@ -47,9 +47,9 @@ void main() {
     test('handles large EPUB file', () async {
       final file = File('test/fixtures/epubs/moby_dick.epub');
       final bytes = await file.readAsBytes();
-      
+
       final book = await parser.parse(bytes);
-      
+
       expect(book.title, isNotEmpty);
       expect(book.chapters.length, greaterThan(0));
     });

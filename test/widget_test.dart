@@ -8,7 +8,7 @@ void main() {
   testWidgets('RSVP Reader app smoke test', (WidgetTester tester) async {
     // Build our app and trigger a frame.
     await tester.pumpWidget(const RSVPReaderApp());
-    
+
     // Pump a few frames to let the app initialize
     await tester.pump();
     await tester.pump(Duration(milliseconds: 100));

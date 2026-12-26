@@ -14,9 +14,7 @@ class StatisticsScreen extends ConsumerWidget {
     final stats = controller.getOverallStats();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Reading Statistics'),
-      ),
+      appBar: AppBar(title: const Text('Reading Statistics')),
       body: sessions.isEmpty
           ? _buildEmptyState(context)
           : _buildStatisticsDashboard(context, stats, controller),
@@ -28,24 +26,18 @@ class StatisticsScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.bar_chart,
-            size: 64,
-            color: Colors.grey.shade400,
-          ),
+          Icon(Icons.bar_chart, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
             'No reading data yet',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: Colors.grey.shade600),
           ),
           const SizedBox(height: 8),
           Text(
             'Start reading to see your statistics here',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade500,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Colors.grey.shade500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -93,14 +85,11 @@ class StatisticsScreen extends ConsumerWidget {
           color: Colors.purple,
         ),
         const SizedBox(height: 32),
-        Text(
-          'Recent Sessions',
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text('Recent Sessions', style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: 16),
-        ...controller.getRecentSessions(limit: 5).map(
-          (session) => _buildSessionCard(context, session),
-        ),
+        ...controller
+            .getRecentSessions(limit: 5)
+            .map((session) => _buildSessionCard(context, session)),
       ],
     );
   }
@@ -132,16 +121,14 @@ class StatisticsScreen extends ConsumerWidget {
                 children: [
                   Text(
                     title,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: Colors.grey.shade600,
-                        ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: Colors.grey.shade600),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     value,
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.headlineSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                 ],
               ),
@@ -164,20 +151,20 @@ class StatisticsScreen extends ConsumerWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${_formatNumber(session.wordsPresented)} words • $durationText'),
+            Text(
+              '${_formatNumber(session.wordsPresented)} words • $durationText',
+            ),
             Text(
               _formatTimestamp(session.endTime),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Colors.grey.shade600),
             ),
           ],
         ),
         trailing: Text(
           '${session.averageWpm.toStringAsFixed(0)} WPM',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-              ),
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
         ),
       ),
     );

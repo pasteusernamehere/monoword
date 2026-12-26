@@ -41,7 +41,9 @@ void main() {
       expect(find.text('Import Book'), findsOneWidget);
     });
 
-    testWidgets('AccessibleSlider has semantic label with value', (tester) async {
+    testWidgets('AccessibleSlider has semantic label with value', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
@@ -100,7 +102,7 @@ void main() {
       expect(buttonFinder, findsOneWidget);
 
       final buttonSize = tester.getSize(buttonFinder);
-      
+
       // Material Design guidelines: minimum 48x48 dp
       expect(buttonSize.width, greaterThanOrEqualTo(48));
       expect(buttonSize.height, greaterThanOrEqualTo(48));
@@ -132,13 +134,14 @@ void main() {
     testWidgets('respects disableAnimations preference', (tester) async {
       // This test verifies the app can check for reduced motion preference
       // In a real implementation, widgets would check MediaQuery.disableAnimations
-      
+
       await tester.pumpWidget(
         MaterialApp(
           home: Builder(
             builder: (context) {
-              final disableAnimations = MediaQuery.of(context).disableAnimations;
-              
+              final disableAnimations = MediaQuery.of(context)
+                  .disableAnimations;
+
               return Scaffold(
                 body: Text('Animations disabled: $disableAnimations'),
               );

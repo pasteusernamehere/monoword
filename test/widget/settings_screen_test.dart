@@ -11,13 +11,9 @@ void main() {
   group('SettingsScreen', () {
     testWidgets('displays app bar with title', (tester) async {
       final db = AppDatabase.forTesting();
-      
+
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: SettingsScreen(),
-          ),
-        ),
+        ProviderScope(child: MaterialApp(home: SettingsScreen())),
       );
 
       expect(find.text('Settings'), findsOneWidget);
@@ -26,13 +22,9 @@ void main() {
 
     testWidgets('displays Reading Speed section', (tester) async {
       final db = AppDatabase.forTesting();
-      
+
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: SettingsScreen(),
-          ),
-        ),
+        ProviderScope(child: MaterialApp(home: SettingsScreen())),
       );
 
       expect(find.text('Reading Speed'), findsOneWidget);
@@ -42,19 +34,15 @@ void main() {
 
     testWidgets('WPM slider is present and interactive', (tester) async {
       final db = AppDatabase.forTesting();
-      
+
       await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: SettingsScreen(),
-          ),
-        ),
+        ProviderScope(child: MaterialApp(home: SettingsScreen())),
       );
 
       // Find the first slider (WPM)
       final sliders = find.byType(Slider);
       expect(sliders, findsWidgets);
-      
+
       // Drag the first slider
       await tester.drag(sliders.first, const Offset(50, 0));
       await tester.pump();
@@ -69,10 +57,10 @@ void main() {
     test('manages state correctly', () async {
       final db = AppDatabase.forTesting();
       final controller = SettingsController(db);
-      
+
       // Wait for initial load to complete
       await Future.delayed(Duration(milliseconds: 50));
-      
+
       // Test default values
       expect(controller.state.defaultWpm, equals(300));
       expect(controller.state.fontSize, equals(24.0));
@@ -89,46 +77,42 @@ void main() {
       // Toggle ORP
       controller.setOrpHighlighting(false);
       expect(controller.state.orpHighlightingEnabled, isFalse);
-      
+
       await db.close();
     });
 
     test('updates pause multipliers', () async {
       final db = AppDatabase.forTesting();
       final controller = SettingsController(db);
-      
+
       // Wait for initial load to complete
       await Future.delayed(Duration(milliseconds: 50));
-      
-      controller.setPauseMultipliers(
-        comma: 2.0,
-        period: 3.0,
-        paragraph: 4.0,
-      );
-      
+
+      controller.setPauseMultipliers(comma: 2.0, period: 3.0, paragraph: 4.0);
+
       expect(controller.state.commaMultiplier, equals(2.0));
       expect(controller.state.periodMultiplier, equals(3.0));
       expect(controller.state.paragraphMultiplier, equals(4.0));
-      
+
       await db.close();
     });
 
     test('toggles boolean settings', () async {
       final db = AppDatabase.forTesting();
       final controller = SettingsController(db);
-      
+
       // Wait for initial load to complete
       await Future.delayed(Duration(milliseconds: 50));
-      
+
       controller.setAutoResume(false);
       expect(controller.state.autoResumeEnabled, isFalse);
-      
+
       controller.setKeepScreenAwake(true);
       expect(controller.state.keepScreenAwake, isTrue);
-      
+
       controller.setShowReaderControls(false);
       expect(controller.state.showReaderControls, isFalse);
-      
+
       await db.close();
     });
   });

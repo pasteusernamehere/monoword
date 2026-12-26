@@ -40,15 +40,15 @@ void main() {
       );
 
       lifecycle.startReading();
-      
+
       // Present words below threshold
       for (int i = 0; i < 4; i++) {
         lifecycle.wordPresented();
       }
-      
+
       // Should not have saved yet
       expect(saveCalled, isFalse);
-      
+
       // One more word should trigger save
       lifecycle.wordPresented();
       expect(saveCalled, isTrue);
@@ -64,10 +64,10 @@ void main() {
 
       lifecycle.startReading();
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.paused);
-      
+
       // Give async operation time to complete
       await Future.delayed(const Duration(milliseconds: 10));
-      
+
       expect(saveCalled, isTrue);
     });
 
@@ -80,7 +80,7 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      
+
       expect(resumeCalled, isTrue);
     });
 
@@ -93,10 +93,10 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.detached);
-      
+
       // Give async operation time to complete
       await Future.delayed(const Duration(milliseconds: 10));
-      
+
       expect(saveCalled, isTrue);
     });
 
@@ -110,10 +110,10 @@ void main() {
 
       lifecycle.startReading();
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.inactive);
-      
+
       // Give async operation time to complete
       await Future.delayed(const Duration(milliseconds: 10));
-      
+
       expect(saveCalled, isTrue);
     });
 
@@ -127,10 +127,10 @@ void main() {
 
       // Not reading
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.inactive);
-      
+
       // Give async operation time to complete
       await Future.delayed(const Duration(milliseconds: 10));
-      
+
       expect(saveCalled, isFalse);
     });
 
@@ -142,7 +142,7 @@ void main() {
 
       lifecycle.register();
       lifecycle.dispose();
-      
+
       // Should not throw when disposing again
       lifecycle.dispose();
     });
@@ -151,7 +151,7 @@ void main() {
   group('IosAutoSaveConfig', () {
     test('has sensible defaults', () {
       const config = IosAutoSaveConfig.defaultConfig;
-      
+
       expect(config.timeInterval, const Duration(seconds: 30));
       expect(config.wordThreshold, equals(50));
       expect(config.saveOnBackground, isTrue);
@@ -165,7 +165,7 @@ void main() {
         saveOnBackground: false,
         saveOnInactive: false,
       );
-      
+
       expect(config.timeInterval, const Duration(seconds: 60));
       expect(config.wordThreshold, equals(100));
       expect(config.saveOnBackground, isFalse);

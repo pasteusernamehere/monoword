@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/epub_book.dart';
@@ -44,7 +45,7 @@ class EpubReaderState {
 }
 
 /// Controller for reading EPUB content in RSVP mode.
-/// 
+///
 /// Manages the flow: EPUB → HTML → text → tokenize → timing engine → display
 class EpubReaderController extends StateNotifier<EpubReaderState> {
   EpubReaderController({
@@ -52,15 +53,17 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     required TimingEngine timingEngine,
     required ProgressRepository progressRepository,
     required DocumentStorage documentStorage,
-  })  : _timingEngine = timingEngine,
-        _progressRepository = progressRepository,
-        _documentStorage = documentStorage,
-        super(const EpubReaderState(
-          book: null,
-          currentChapterIndex: 0,
-          currentWordIndex: 0,
-          isReading: false,
-        ));
+  }) : _timingEngine = timingEngine,
+       _progressRepository = progressRepository,
+       _documentStorage = documentStorage,
+       super(
+         const EpubReaderState(
+           book: null,
+           currentChapterIndex: 0,
+           currentWordIndex: 0,
+           isReading: false,
+         ),
+       );
 
   final EpubParserService parserService;
   final TimingEngine _timingEngine;
@@ -68,7 +71,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   final DocumentStorage _documentStorage;
 
   StreamSubscription<TimingEvent>? _timingSubscription;
-  
+
   // Statistics tracking
   DateTime? _sessionStartTime;
   int _wordsInSession = 0;
@@ -76,7 +79,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   /// Load a book and prepare it for reading.
   Future<void> loadBook(EpubBook book) async {
     state = state.copyWith(book: book, currentChapterIndex: 0);
-    
+
     // Try to restore progress using title hash as a temporary ID
     // TODO: Use actual database book ID when available
     final bookId = book.title.hashCode;
@@ -87,7 +90,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         currentWordIndex: savedProgress.wordIndex,
       );
     }
-    
+
     // Load the first chapter
     await _loadChapter(state.currentChapterIndex);
   }
@@ -98,19 +101,21 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     if (book == null || chapterIndex >= book.chapters.length) return;
 
     final chapter = book.chapters[chapterIndex];
-    
+
     // Load HTML content from the chapter
     String htmlContent = chapter.htmlContent ?? '';
-    
+
     // If content is not already loaded, load it from document storage
     if (htmlContent.isEmpty && chapter.contentFileName.isNotEmpty) {
       try {
         final epubBytes = await _documentStorage.loadDocument(book.title);
         if (epubBytes != null) {
-          htmlContent = await parserService.loadChapterContent(
-            epubBytes, 
-            chapter.contentFileName
-          ) ?? '';
+          htmlContent =
+              await parserService.loadChapterContent(
+                epubBytes,
+                chapter.contentFileName,
+              ) ??
+              '';
         }
       } catch (e) {
         // If loading fails, continue with empty content
@@ -120,7 +125,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
     // Convert HTML to plain text
     final text = _htmlToText(htmlContent);
-    
+
     state = state.copyWith(
       currentChapterIndex: chapterIndex,
       currentWordIndex: 0,
@@ -144,12 +149,12 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     _timingSubscription?.cancel();
     _timingSubscription = _timingEngine.eventStream.listen((event) {
       _wordsInSession++;
-      
+
       state = state.copyWith(
         currentWordIndex: event.wordIndex,
         isReading: true,
       );
-      
+
       // Save progress periodically (every 10 words)
       if (event.wordIndex % 10 == 0) {
         _saveProgress();
@@ -168,14 +173,14 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     _saveProgress();
     _recordSessionIfComplete();
   }
-  
+
   /// Record a reading session if one was in progress.
   Future<void> _recordSessionIfComplete() async {
     if (_sessionStartTime == null || _wordsInSession == 0) return;
-    
+
     final book = state.book;
     if (book == null) return;
-    
+
     // TODO: Record session to database in a future task
     // For now, just reset the tracking
     _sessionStartTime = null;
@@ -202,7 +207,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   /// Navigate to the previous chapter.
   Future<void> previousChapter() async {
     pauseReading();
-    
+
     if (state.currentChapterIndex > 0) {
       await _loadChapter(state.currentChapterIndex - 1);
     }
@@ -210,13 +215,19 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
   /// Skip forward within current chapter.
   void skipForward({int words = 10}) {
-    final newIndex = (state.currentWordIndex + words).clamp(0, state.currentText.length);
+    final newIndex = (state.currentWordIndex + words).clamp(
+      0,
+      state.currentText.length,
+    );
     state = state.copyWith(currentWordIndex: newIndex);
   }
 
   /// Skip backward within current chapter.
   void skipBackward({int words = 10}) {
-    final newIndex = (state.currentWordIndex - words).clamp(0, state.currentText.length);
+    final newIndex = (state.currentWordIndex - words).clamp(
+      0,
+      state.currentText.length,
+    );
     state = state.copyWith(currentWordIndex: newIndex);
   }
 
@@ -235,17 +246,17 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   }
 
   /// Convert HTML to plain text, preserving paragraph boundaries.
-  /// 
+  ///
   /// Simple implementation - strips tags and normalizes whitespace.
   String _htmlToText(String html) {
     if (html.isEmpty) return '';
 
     // Simple tag stripping (for basic EPUB content)
     String text = html;
-    
+
     // Remove HTML tags
     text = text.replaceAll(RegExp(r'<[^>]*>'), ' ');
-    
+
     // Decode common HTML entities
     text = text
         .replaceAll('&nbsp;', ' ')
@@ -254,10 +265,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         .replaceAll('&gt;', '>')
         .replaceAll('&quot;', '"')
         .replaceAll('&#39;', "'");
-    
+
     // Normalize whitespace
     text = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    
+
     return text;
   }
 
@@ -271,13 +282,13 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 /// Provider for the EPUB reader controller.
 final epubReaderControllerProvider =
     StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
-  final db = ref.watch(databaseProvider);
-  final documentStorage = ref.watch(documentStorageProvider);
-  
-  return EpubReaderController(
-    parserService: EpubParserService(),
-    timingEngine: TimingEngine(wpm: 300),
-    progressRepository: DatabaseProgressRepository(db),
-    documentStorage: documentStorage,
-  );
-});
+      final db = ref.watch(databaseProvider);
+      final documentStorage = ref.watch(documentStorageProvider);
+
+      return EpubReaderController(
+        parserService: EpubParserService(),
+        timingEngine: TimingEngine(wpm: 300),
+        progressRepository: DatabaseProgressRepository(db),
+        documentStorage: documentStorage,
+      );
+    });

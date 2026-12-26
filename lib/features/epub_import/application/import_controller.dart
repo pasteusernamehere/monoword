@@ -46,21 +46,21 @@ class ImportProgress {
 }
 
 /// Controller for orchestrating the book import workflow.
-/// 
+///
 /// Handles: file picking → storage → parsing → (future: database insertion)
 class ImportController {
   ImportController({
     required this._documentPicker,
     required this._documentStorage,
     EpubParserService? parserService,
-  })  : _parserService = parserService ?? EpubParserService();
+  }) : _parserService = parserService ?? EpubParserService();
 
   final DocumentPicker _documentPicker;
   final DocumentStorage _documentStorage;
   final EpubParserService _parserService;
 
   /// Import a book from the device's file system.
-  /// 
+  ///
   /// Workflow:
   /// 1. Pick EPUB file via document picker
   /// 2. Save to app-managed storage
@@ -73,12 +73,9 @@ class ImportController {
       // Step 1: Pick file
       onProgress?.call(0.1);
       final pickedFile = await _documentPicker.pickEpub();
-      
+
       if (pickedFile == null) {
-        return const ImportResult(
-          isSuccess: false,
-          error: 'No file selected',
-        );
+        return const ImportResult(isSuccess: false, error: 'No file selected');
       }
 
       // Step 2: Save to storage
@@ -95,16 +92,9 @@ class ImportController {
       // Step 4: Return success result
       onProgress?.call(1.0);
       // Note: Database insertion will be added in Task 3.5
-      return ImportResult(
-        isSuccess: true,
-        book: book,
-        storageKey: storageKey,
-      );
+      return ImportResult(isSuccess: true, book: book, storageKey: storageKey);
     } catch (e) {
-      return ImportResult(
-        isSuccess: false,
-        error: 'Import failed: $e',
-      );
+      return ImportResult(isSuccess: false, error: 'Import failed: $e');
     }
   }
 

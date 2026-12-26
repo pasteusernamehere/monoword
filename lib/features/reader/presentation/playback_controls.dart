@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Playback controls for the RSVP reader.
-/// 
+///
 /// Provides play/pause button, WPM (words per minute) slider, and navigation controls.
 class PlaybackControls extends StatelessWidget {
   const PlaybackControls({
@@ -79,9 +79,9 @@ class PlaybackControls extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 8),
-          
+
           // Navigation and play/pause controls
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -94,9 +94,9 @@ class PlaybackControls extends StatelessWidget {
                   icon: const Icon(Icons.skip_previous),
                   tooltip: 'Previous word',
                 ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Restart button
               if (onRestart != null)
                 IconButton(
@@ -105,9 +105,9 @@ class PlaybackControls extends StatelessWidget {
                   icon: const Icon(Icons.replay),
                   tooltip: 'Restart',
                 ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Play/pause button (centered and prominent)
               FloatingActionButton.large(
                 heroTag: 'playPauseButton',
@@ -117,9 +117,9 @@ class PlaybackControls extends StatelessWidget {
                   size: 32,
                 ),
               ),
-              
+
               const SizedBox(width: 16),
-              
+
               // Next word button
               if (onNextWord != null)
                 IconButton(

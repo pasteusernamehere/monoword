@@ -6,10 +6,10 @@ import 'package:rsvp_reader/features/epub_import/application/epub_parser_service
 import 'package:rsvp_reader/core/services/word_tokenizer.dart';
 
 /// Performance tests for large EPUB file handling.
-/// 
+///
 /// These tests verify that the app can efficiently handle large EPUB files
 /// (50MB+) without excessive memory usage or slow loading times.
-/// 
+///
 /// Note: Large test files (>20MB) are not committed to the repository.
 /// To run these tests with large files:
 /// 1. Download a large EPUB (e.g., complete works of Shakespeare, War and Peace)
@@ -20,7 +20,7 @@ void main() {
     test('parses medium-sized EPUB within acceptable time', () async {
       // Use Moby Dick (~684KB) as our largest available test file
       final file = File('test/fixtures/epubs/moby_dick.epub');
-      
+
       if (!await file.exists()) {
         markTestSkipped('Test EPUB not found: ${file.path}');
         return;
@@ -28,19 +28,21 @@ void main() {
 
       final bytes = await file.readAsBytes();
       final parser = EpubParserService();
-      
+
       final stopwatch = Stopwatch()..start();
       final book = await parser.parse(bytes);
       stopwatch.stop();
 
       // Should parse quickly (under 1 second for 684KB)
       expect(stopwatch.elapsedMilliseconds, lessThan(1000));
-      
+
       // Verify we got meaningful content
       expect(book.title, isNotEmpty);
       expect(book.chapters.length, greaterThan(0));
-      
-      print('Parsed ${book.title} (${bytes.length} bytes) in ${stopwatch.elapsedMilliseconds}ms');
+
+      print(
+        'Parsed ${book.title} (${bytes.length} bytes) in ${stopwatch.elapsedMilliseconds}ms',
+      );
       print('Chapters: ${book.chapters.length}');
     });
 
@@ -58,13 +60,13 @@ void main() {
       // Tokenization should be very fast (< 100ms for 10K words)
       expect(stopwatch.elapsedMilliseconds, lessThan(100));
       expect(tokens.length, equals(10000));
-      
+
       print('Tokenized 10,000 words in ${stopwatch.elapsedMilliseconds}ms');
     });
 
     test('handles multiple EPUB parses without memory issues', () async {
       final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
-      
+
       if (!await file.exists()) {
         markTestSkipped('Test EPUB not found: ${file.path}');
         return;
@@ -72,20 +74,20 @@ void main() {
 
       final bytes = await file.readAsBytes();
       final parser = EpubParserService();
-      
+
       // Parse the same book multiple times
       final stopwatch = Stopwatch()..start();
-      
+
       for (int i = 0; i < 5; i++) {
         final book = await parser.parse(bytes);
         expect(book.chapters.length, greaterThan(0));
       }
-      
+
       stopwatch.stop();
 
       // Multiple parses should complete quickly
       expect(stopwatch.elapsedMilliseconds, lessThan(2000));
-      
+
       print('Parsed EPUB 5 times in ${stopwatch.elapsedMilliseconds}ms');
     });
   });
@@ -93,7 +95,7 @@ void main() {
   group('Large File Testing Guidelines', () {
     test('documents optimization strategy', () {
       // This test documents the optimization approach for large files
-      
+
       const optimizationStrategy = '''
 LARGE EPUB OPTIMIZATION STRATEGY:
 

@@ -4,11 +4,7 @@ import '../application/library_controller.dart';
 
 /// Card widget displaying a book in the library grid.
 class BookCard extends StatelessWidget {
-  const BookCard({
-    super.key,
-    required this.book,
-    required this.onTap,
-  });
+  const BookCard({super.key, required this.book, required this.onTap});
 
   final LibraryBook book;
   final VoidCallback onTap;
@@ -38,7 +34,7 @@ class BookCard extends StatelessWidget {
                     : _buildPlaceholder(context),
               ),
             ),
-            
+
             // Book info
             Expanded(
               flex: 2,

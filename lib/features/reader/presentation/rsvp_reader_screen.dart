@@ -8,7 +8,7 @@ import 'orp_word_display.dart';
 import 'playback_controls.dart';
 
 /// Main RSVP (Rapid Serial Visual Presentation) reader screen.
-/// 
+///
 /// Displays one word at a time with ORP alignment, controlled by the timing engine.
 class RsvpReaderScreen extends StatefulWidget {
   const RsvpReaderScreen({
@@ -30,7 +30,7 @@ class RsvpReaderScreen extends StatefulWidget {
 class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
   late TimingEngine _timingEngine;
   StreamSubscription<TimingEvent>? _eventSubscription;
-  
+
   List<TokenizedWord> _tokenizedWords = [];
   String _currentWord = '';
   int _currentIndex = 0;
@@ -42,11 +42,11 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
     super.initState();
     _currentWpm = widget.initialWpm;
     _timingEngine = TimingEngine(wpm: _currentWpm);
-    
+
     // Tokenize the sample words
     final text = widget.sampleWords.join(' ');
     _tokenizedWords = WordTokenizer.tokenize(text);
-    
+
     // Listen to timing engine events
     _eventSubscription = _timingEngine.eventStream.listen((event) {
       if (mounted) {
@@ -142,10 +142,7 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('RSVP Reader'),
-        centerTitle: true,
-      ),
+      appBar: AppBar(title: const Text('RSVP Reader'), centerTitle: true),
       body: Column(
         children: [
           // Word display area (takes most of the screen)
@@ -157,8 +154,8 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
                     ? Text(
                         'Tap play to start reading',
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              color: Theme.of(context).colorScheme.onSurfaceVariant,
-                            ),
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
                       )
                     : OrpWordDisplay(
                         word: _currentWord,
@@ -168,7 +165,7 @@ class _RsvpReaderScreenState extends State<RsvpReaderScreen> {
               ),
             ),
           ),
-          
+
           // Playback controls at the bottom
           PlaybackControls(
             isPlaying: _isPlaying,

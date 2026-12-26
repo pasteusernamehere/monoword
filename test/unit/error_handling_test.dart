@@ -7,35 +7,35 @@ void main() {
   group('AppError Types', () {
     test('ImportError.invalidFile has correct messages', () {
       final error = ImportError.invalidFile();
-      
+
       expect(error.message, equals('Invalid EPUB file'));
       expect(error.userMessage, contains('valid EPUB'));
     });
 
     test('ImportError.fileTooLarge includes size in message', () {
       final error = ImportError.fileTooLarge(100);
-      
+
       expect(error.message, contains('100MB'));
       expect(error.userMessage, contains('100MB'));
     });
 
     test('ReadingError.chapterLoadFailed includes chapter index', () {
       final error = ReadingError.chapterLoadFailed(5);
-      
+
       expect(error.message, contains('chapter 5'));
       expect(error.userMessage, isNotEmpty);
     });
 
     test('DatabaseError.saveFailed has correct messages', () {
       final error = DatabaseError.saveFailed();
-      
+
       expect(error.message, equals('Failed to save data'));
       expect(error.userMessage, contains('save'));
     });
 
     test('PermissionError.storageAccess has correct messages', () {
       final error = PermissionError.storageAccess();
-      
+
       expect(error.message, equals('Storage access denied'));
       expect(error.userMessage, contains('permission'));
     });
@@ -43,7 +43,7 @@ void main() {
     test('AppError toString includes cause when provided', () {
       final cause = Exception('Test exception');
       final error = ImportError.invalidFile(cause);
-      
+
       expect(error.toString(), contains('Test exception'));
     });
   });
@@ -56,10 +56,7 @@ void main() {
             body: Builder(
               builder: (context) => ElevatedButton(
                 onPressed: () {
-                  ErrorHandler.handle(
-                    context,
-                    ImportError.invalidFile(),
-                  );
+                  ErrorHandler.handle(context, ImportError.invalidFile());
                 },
                 child: const Text('Show Error'),
               ),
@@ -73,10 +70,7 @@ void main() {
       await tester.pump();
 
       // Verify snackbar is shown with user-friendly message
-      expect(
-        find.textContaining('valid EPUB'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('valid EPUB'), findsOneWidget);
     });
 
     testWidgets('shows retry action when callback provided', (tester) async {
@@ -165,7 +159,7 @@ void main() {
       final error = ErrorHandler.convertToAppError(
         Exception('Permission denied'),
       );
-      
+
       expect(error, isA<PermissionError>());
     });
 
@@ -173,15 +167,13 @@ void main() {
       final error = ErrorHandler.convertToAppError(
         Exception('Database error occurred'),
       );
-      
+
       expect(error, isA<DatabaseError>());
     });
 
     test('converts format exceptions to ImportError', () {
-      final error = ErrorHandler.convertToAppError(
-        Exception('Invalid format'),
-      );
-      
+      final error = ErrorHandler.convertToAppError(Exception('Invalid format'));
+
       expect(error, isA<ImportError>());
     });
 
@@ -189,7 +181,7 @@ void main() {
       final error = ErrorHandler.convertToAppError(
         Exception('Something weird happened'),
       );
-      
+
       expect(error, isA<ImportError>());
       expect(error.userMessage, contains('Something went wrong'));
     });

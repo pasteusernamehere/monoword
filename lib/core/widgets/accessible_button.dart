@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// An accessible button with semantic labels and proper touch target sizing.
-/// 
+///
 /// This widget ensures:
 /// - Minimum 48x48 dp touch target per Material Design guidelines
 /// - Semantic labels for screen readers
@@ -112,7 +112,8 @@ class ReadingPositionAnnouncer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Semantics(
-      label: 'Chapter $chapterNumber of $totalChapters, word $currentWord of $totalWords',
+      label:
+          'Chapter $chapterNumber of $totalChapters, word $currentWord of $totalWords',
       liveRegion: true,
       child: const SizedBox.shrink(),
     );

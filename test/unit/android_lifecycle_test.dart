@@ -43,7 +43,7 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.paused);
-      
+
       expect(pauseCalled, isTrue);
     });
 
@@ -57,7 +57,7 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.resumed);
-      
+
       expect(resumeCalled, isTrue);
     });
 
@@ -71,7 +71,7 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.detached);
-      
+
       expect(detachCalled, isTrue);
     });
 
@@ -85,7 +85,7 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.inactive);
-      
+
       expect(anyCallbackCalled, isFalse);
     });
 
@@ -99,7 +99,7 @@ void main() {
       );
 
       lifecycle.didChangeAppLifecycleState(AppLifecycleState.hidden);
-      
+
       expect(anyCallbackCalled, isFalse);
     });
   });

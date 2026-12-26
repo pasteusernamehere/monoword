@@ -27,7 +27,7 @@ void main() {
       );
 
       final bookmarks = await controller.getBookmarksForBook(1);
-      
+
       expect(bookmarks.length, equals(1));
       expect(bookmarks[0].bookId, equals(1));
       expect(bookmarks[0].chapterIndex, equals(2));
@@ -36,21 +36,9 @@ void main() {
     });
 
     test('can list bookmarks for a specific book', () async {
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 2,
-        wordIndex: 100,
-      );
-      await controller.addBookmark(
-        bookId: 2,
-        chapterIndex: 1,
-        wordIndex: 75,
-      );
+      await controller.addBookmark(bookId: 1, chapterIndex: 1, wordIndex: 50);
+      await controller.addBookmark(bookId: 1, chapterIndex: 2, wordIndex: 100);
+      await controller.addBookmark(bookId: 2, chapterIndex: 1, wordIndex: 75);
 
       final book1Bookmarks = await controller.getBookmarksForBook(1);
       final book2Bookmarks = await controller.getBookmarksForBook(2);
@@ -60,11 +48,7 @@ void main() {
     });
 
     test('can delete a bookmark', () async {
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
+      await controller.addBookmark(bookId: 1, chapterIndex: 1, wordIndex: 50);
 
       final bookmarks = await controller.getBookmarksForBook(1);
       expect(bookmarks.length, equals(1));
@@ -76,33 +60,28 @@ void main() {
     });
 
     test('can update bookmark description', () async {
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
+      await controller.addBookmark(bookId: 1, chapterIndex: 1, wordIndex: 50);
 
       final bookmarks = await controller.getBookmarksForBook(1);
       final bookmarkId = bookmarks[0].id;
 
-      await controller.updateBookmarkDescription(bookmarkId, 'Updated description');
+      await controller.updateBookmarkDescription(
+        bookmarkId,
+        'Updated description',
+      );
 
       final updated = await controller.getBookmarkById(bookmarkId);
       expect(updated?.description, equals('Updated description'));
     });
 
     test('can get bookmark by ID', () async {
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
+      await controller.addBookmark(bookId: 1, chapterIndex: 1, wordIndex: 50);
 
       final bookmarks = await controller.getBookmarksForBook(1);
       final bookmarkId = bookmarks[0].id;
 
       final retrieved = await controller.getBookmarkById(bookmarkId);
-      
+
       expect(retrieved, isNotNull);
       expect(retrieved!.id, equals(bookmarkId));
     });
@@ -113,35 +92,23 @@ void main() {
     });
 
     test('handles bookmarks without description', () async {
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
+      await controller.addBookmark(bookId: 1, chapterIndex: 1, wordIndex: 50);
 
       final bookmarks = await controller.getBookmarksForBook(1);
-      
+
       expect(bookmarks[0].description, isNull);
     });
 
     test('creates unique IDs for each bookmark', () async {
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
-      
+      await controller.addBookmark(bookId: 1, chapterIndex: 1, wordIndex: 50);
+
       // Small delay to ensure different timestamp
       await Future.delayed(const Duration(milliseconds: 10));
-      
-      await controller.addBookmark(
-        bookId: 1,
-        chapterIndex: 2,
-        wordIndex: 100,
-      );
+
+      await controller.addBookmark(bookId: 1, chapterIndex: 2, wordIndex: 100);
 
       final bookmarks = await controller.getBookmarksForBook(1);
-      
+
       expect(bookmarks.length, equals(2));
       expect(bookmarks[0].id, isNot(equals(bookmarks[1].id)));
     });

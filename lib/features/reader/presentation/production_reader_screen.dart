@@ -8,7 +8,7 @@ import 'orp_word_display.dart';
 import 'playback_controls.dart';
 
 /// Production RSVP reader screen that uses the EpubReaderController.
-/// 
+///
 /// This screen displays EPUB content in RSVP mode with ORP (Optimal Recognition Point) highlighting.
 class RsvpReaderScreen extends ConsumerStatefulWidget {
   const RsvpReaderScreen({super.key});
@@ -32,16 +32,19 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             icon: const Icon(Icons.bookmark_add),
             onPressed: () async {
               if (readerState.book == null) return;
-              
+
               // TODO: Use actual book ID from database when available
               final bookId = readerState.book!.title.hashCode;
-              
-              await ref.read(bookmarkControllerProvider.notifier).addBookmark(
-                bookId: bookId,
-                chapterIndex: readerState.currentChapterIndex,
-                wordIndex: readerState.currentWordIndex,
-                description: 'Bookmark at word ${readerState.currentWordIndex}',
-              );
+
+              await ref
+                  .read(bookmarkControllerProvider.notifier)
+                  .addBookmark(
+                    bookId: bookId,
+                    chapterIndex: readerState.currentChapterIndex,
+                    wordIndex: readerState.currentWordIndex,
+                    description:
+                        'Bookmark at word ${readerState.currentWordIndex}',
+                  );
 
               if (context.mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
@@ -56,7 +59,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             onPressed: () {
               // TODO: Show bookmarks list in Task 2.5
               ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('You have ${bookmarks.length} bookmarks')),
+                SnackBar(
+                  content: Text('You have ${bookmarks.length} bookmarks'),
+                ),
               );
             },
             tooltip: 'View Bookmarks',
@@ -78,7 +83,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             isPlaying: readerState.isReading,
             wpm: settings.defaultWpm,
             onPlayPause: () {
-              final controller = ref.read(epubReaderControllerProvider.notifier);
+              final controller = ref.read(
+                epubReaderControllerProvider.notifier,
+              );
               if (readerState.isReading) {
                 controller.pauseReading();
               } else {
@@ -87,7 +94,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             },
             onWpmChanged: (wpm) {
               // TODO: Update timing engine WPM
-              ref.read(settingsControllerProvider.notifier).setDefaultWpm(wpm.round());
+              ref
+                  .read(settingsControllerProvider.notifier)
+                  .setDefaultWpm(wpm.round());
             },
           ),
         ],
@@ -97,11 +106,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
 
   String _getCurrentWord(EpubReaderState state) {
     if (state.currentText.isEmpty) return '';
-    
+
     // Split text into words and get the current one
     final words = state.currentText.split(RegExp(r'\s+'));
     if (state.currentWordIndex >= words.length) return '';
-    
+
     return words[state.currentWordIndex];
   }
 

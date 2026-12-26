@@ -44,12 +44,12 @@ class TokenizedWord {
 }
 
 /// Tokenizes text into individual words while preserving punctuation.
-/// 
+///
 /// This is the first step in the RSVP reading pipeline. Words are split
 /// on whitespace while keeping attached punctuation with their words.
 class WordTokenizer {
   /// Tokenize a string into a list of [TokenizedWord] objects.
-  /// 
+  ///
   /// - Splits on whitespace (spaces, tabs, newlines)
   /// - Preserves punctuation attached to words
   /// - Detects paragraph boundaries (double newlines)
@@ -58,37 +58,37 @@ class WordTokenizer {
     if (text.isEmpty) return [];
 
     final words = <TokenizedWord>[];
-    
+
     // Split into lines to detect paragraph boundaries
     final lines = text.split('\n');
     int wordIndex = 0;
     bool previousLineEmpty = false;
-    
+
     for (int lineIdx = 0; lineIdx < lines.length; lineIdx++) {
       final line = lines[lineIdx];
-      
+
       // Check if this is a paragraph start (previous line was empty)
       final isParagraphStart = previousLineEmpty && line.trim().isNotEmpty;
-      
+
       // Split line by whitespace
       final parts = line.split(RegExp(r'\s+'));
-      
+
       for (final part in parts) {
         if (part.isEmpty) continue;
-        
+
         words.add(_createTokenizedWord(part, wordIndex++, isParagraphStart));
       }
-      
+
       previousLineEmpty = line.trim().isEmpty;
     }
-    
+
     return words;
   }
-  
+
   /// Create a [TokenizedWord] from a text part, detecting punctuation.
   static TokenizedWord _createTokenizedWord(
-    String text, 
-    int wordIndex, 
+    String text,
+    int wordIndex,
     bool isParagraphStart,
   ) {
     return TokenizedWord(

@@ -13,9 +13,7 @@ class SettingsScreen extends ConsumerWidget {
     final controller = ref.read(settingsControllerProvider.notifier);
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Settings'),
-      ),
+      appBar: AppBar(title: const Text('Settings')),
       body: ListView(
         children: [
           _buildSection(context, 'Reading Speed', [
@@ -52,7 +50,9 @@ class SettingsScreen extends ConsumerWidget {
             _buildScreenOrientationSelector(context, settings, controller),
             SwitchListTile(
               title: const Text('Keep Screen Awake'),
-              subtitle: const Text('Prevent screen from sleeping during reading'),
+              subtitle: const Text(
+                'Prevent screen from sleeping during reading',
+              ),
               value: settings.keepScreenAwake,
               onChanged: controller.setKeepScreenAwake,
             ),
@@ -68,7 +68,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildSection(BuildContext context, String title, List<Widget> children) {
+  Widget _buildSection(
+    BuildContext context,
+    String title,
+    List<Widget> children,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -76,9 +80,8 @@ class SettingsScreen extends ConsumerWidget {
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 8),
           child: Text(
             title,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
-                ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(color: Theme.of(context).colorScheme.primary),
           ),
         ),
         ...children,
@@ -86,7 +89,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildWpmSlider(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildWpmSlider(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('Default WPM'),
       subtitle: Column(
@@ -106,7 +113,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildWpmBounds(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildWpmBounds(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('WPM Bounds'),
       subtitle: Column(
@@ -122,7 +133,8 @@ class SettingsScreen extends ConsumerWidget {
                   max: 500,
                   divisions: 45,
                   label: '${settings.minWpm}',
-                  onChanged: (value) => controller.setWpmBounds(min: value.round()),
+                  onChanged: (value) =>
+                      controller.setWpmBounds(min: value.round()),
                 ),
               ),
               Expanded(
@@ -132,7 +144,8 @@ class SettingsScreen extends ConsumerWidget {
                   max: 1500,
                   divisions: 100,
                   label: '${settings.maxWpm}',
-                  onChanged: (value) => controller.setWpmBounds(max: value.round()),
+                  onChanged: (value) =>
+                      controller.setWpmBounds(max: value.round()),
                 ),
               ),
             ],
@@ -142,7 +155,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildThemeModeSelector(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildThemeModeSelector(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('Theme'),
       trailing: DropdownButton<String>(
@@ -159,7 +176,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildFontSizeSlider(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildFontSizeSlider(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('Font Size'),
       subtitle: Column(
@@ -179,7 +200,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildFontFamilyDropdown(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildFontFamilyDropdown(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('Font Family'),
       trailing: DropdownButton<String>(
@@ -197,39 +222,90 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildColorPickers(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildColorPickers(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('Colors'),
-      subtitle: const Text('Background and text color customization coming soon'),
+      subtitle: const Text(
+        'Background and text color customization coming soon',
+      ),
     );
   }
 
-  Widget _buildMultiplierSliders(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildMultiplierSliders(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _buildMultiplierSlider('Comma', settings.commaMultiplier, 1.0, 3.0,
-            (value) => controller.setPauseMultipliers(comma: value)),
-          _buildMultiplierSlider('Period', settings.periodMultiplier, 1.0, 4.0,
-            (value) => controller.setPauseMultipliers(period: value)),
-          _buildMultiplierSlider('Question Mark', settings.questionMarkMultiplier, 1.0, 4.0,
-            (value) => controller.setPauseMultipliers(questionMark: value)),
-          _buildMultiplierSlider('Exclamation', settings.exclamationMultiplier, 1.0, 4.0,
-            (value) => controller.setPauseMultipliers(exclamation: value)),
-          _buildMultiplierSlider('Semicolon', settings.semicolonMultiplier, 1.0, 3.0,
-            (value) => controller.setPauseMultipliers(semicolon: value)),
-          _buildMultiplierSlider('Colon', settings.colonMultiplier, 1.0, 3.0,
-            (value) => controller.setPauseMultipliers(colon: value)),
-          _buildMultiplierSlider('Paragraph', settings.paragraphMultiplier, 1.0, 5.0,
-            (value) => controller.setPauseMultipliers(paragraph: value)),
+          _buildMultiplierSlider(
+            'Comma',
+            settings.commaMultiplier,
+            1.0,
+            3.0,
+            (value) => controller.setPauseMultipliers(comma: value),
+          ),
+          _buildMultiplierSlider(
+            'Period',
+            settings.periodMultiplier,
+            1.0,
+            4.0,
+            (value) => controller.setPauseMultipliers(period: value),
+          ),
+          _buildMultiplierSlider(
+            'Question Mark',
+            settings.questionMarkMultiplier,
+            1.0,
+            4.0,
+            (value) => controller.setPauseMultipliers(questionMark: value),
+          ),
+          _buildMultiplierSlider(
+            'Exclamation',
+            settings.exclamationMultiplier,
+            1.0,
+            4.0,
+            (value) => controller.setPauseMultipliers(exclamation: value),
+          ),
+          _buildMultiplierSlider(
+            'Semicolon',
+            settings.semicolonMultiplier,
+            1.0,
+            3.0,
+            (value) => controller.setPauseMultipliers(semicolon: value),
+          ),
+          _buildMultiplierSlider(
+            'Colon',
+            settings.colonMultiplier,
+            1.0,
+            3.0,
+            (value) => controller.setPauseMultipliers(colon: value),
+          ),
+          _buildMultiplierSlider(
+            'Paragraph',
+            settings.paragraphMultiplier,
+            1.0,
+            5.0,
+            (value) => controller.setPauseMultipliers(paragraph: value),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildMultiplierSlider(String label, double value, double min, double max, ValueChanged<double> onChanged) {
+  Widget _buildMultiplierSlider(
+    String label,
+    double value,
+    double min,
+    double max,
+    ValueChanged<double> onChanged,
+  ) {
     return Row(
       children: [
         SizedBox(width: 120, child: Text(label)),
@@ -248,7 +324,11 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildScreenOrientationSelector(BuildContext context, UserSettings settings, SettingsController controller) {
+  Widget _buildScreenOrientationSelector(
+    BuildContext context,
+    UserSettings settings,
+    SettingsController controller,
+  ) {
     return ListTile(
       title: const Text('Screen Orientation'),
       trailing: DropdownButton<String>(

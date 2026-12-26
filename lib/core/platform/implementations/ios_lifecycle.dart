@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 
 /// iOS-specific lifecycle handling with aggressive state preservation.
-/// 
+///
 /// iOS is more aggressive about terminating backgrounded apps than Android.
 /// This implementation ensures state is saved frequently, not just on lifecycle events,
 /// because the app may be suspended or terminated without warning.
@@ -17,10 +17,10 @@ class IosLifecycle with WidgetsBindingObserver {
 
   final Future<void> Function() onSaveProgress;
   final VoidCallback onResume;
-  
+
   /// Auto-save interval in seconds (default: 30 seconds)
   final Duration autoSaveInterval;
-  
+
   /// Auto-save after this many words (default: 50 words)
   final int autoSaveWordThreshold;
 
@@ -61,9 +61,9 @@ class IosLifecycle with WidgetsBindingObserver {
   /// Notify that a word has been presented (for word-based auto-save).
   void wordPresented() {
     if (!_isReading) return;
-    
+
     _wordsSinceLastSave++;
-    
+
     // Auto-save after threshold words
     if (_wordsSinceLastSave >= autoSaveWordThreshold) {
       _saveProgress();
@@ -103,24 +103,24 @@ class IosLifecycle with WidgetsBindingObserver {
         _saveProgress();
         _isReading = false;
         break;
-      
+
       case AppLifecycleState.resumed:
         // App is returning to foreground
         onResume();
         break;
-      
+
       case AppLifecycleState.inactive:
         // App is in transition - save state as precaution
         if (_isReading) {
           _saveProgress();
         }
         break;
-      
+
       case AppLifecycleState.detached:
         // Final warning before termination
         _saveProgress();
         break;
-      
+
       case AppLifecycleState.hidden:
         // App is hidden but not paused (e.g., split-screen on iPad)
         // Save state as precaution
@@ -148,13 +148,13 @@ class IosAutoSaveConfig {
 
   /// Time-based auto-save interval
   final Duration timeInterval;
-  
+
   /// Word-count-based auto-save threshold
   final int wordThreshold;
-  
+
   /// Save when app goes to background
   final bool saveOnBackground;
-  
+
   /// Save when app becomes inactive
   final bool saveOnInactive;
 

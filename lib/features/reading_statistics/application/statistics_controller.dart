@@ -80,18 +80,17 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
       0,
       (sum, session) => sum + session.duration.inMilliseconds,
     );
-    
+
     final totalReadingTimeMinutes = totalDurationMs / 1000 / 60;
-    
+
     final totalWordsPresented = state.fold<int>(
       0,
       (sum, session) => sum + session.wordsPresented,
     );
-    
-    final averageWpm = state.fold<double>(
-      0,
-      (sum, session) => sum + session.averageWpm,
-    ) / state.length;
+
+    final averageWpm =
+        state.fold<double>(0, (sum, session) => sum + session.averageWpm) /
+        state.length;
 
     return ReadingStatistics(
       totalReadingTimeMinutes: totalReadingTimeMinutes,
@@ -104,7 +103,7 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
   /// Get statistics for a specific book.
   ReadingStatistics getBookStats(String bookId) {
     final bookSessions = state.where((s) => s.bookId == bookId).toList();
-    
+
     if (bookSessions.isEmpty) {
       return const ReadingStatistics(
         totalReadingTimeMinutes: 0,
@@ -118,18 +117,20 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
       0,
       (sum, session) => sum + session.duration.inMilliseconds,
     );
-    
+
     final totalReadingTimeMinutes = totalDurationMs / 1000 / 60;
-    
+
     final totalWordsPresented = bookSessions.fold<int>(
       0,
       (sum, session) => sum + session.wordsPresented,
     );
-    
-    final averageWpm = bookSessions.fold<double>(
-      0,
-      (sum, session) => sum + session.averageWpm,
-    ) / bookSessions.length;
+
+    final averageWpm =
+        bookSessions.fold<double>(
+          0,
+          (sum, session) => sum + session.averageWpm,
+        ) /
+        bookSessions.length;
 
     return ReadingStatistics(
       totalReadingTimeMinutes: totalReadingTimeMinutes,
@@ -143,7 +144,7 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
   List<ReadingSession> getRecentSessions({int limit = 10}) {
     final sorted = List<ReadingSession>.from(state)
       ..sort((a, b) => b.endTime.compareTo(a.endTime));
-    
+
     return sorted.take(limit).toList();
   }
 
@@ -157,5 +158,5 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
 /// Provider for the statistics controller.
 final statisticsControllerProvider =
     StateNotifierProvider<StatisticsController, List<ReadingSession>>((ref) {
-  return StatisticsController();
-});
+      return StatisticsController();
+    });

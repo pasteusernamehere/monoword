@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/services/orp_calculator.dart';
 
 /// Widget that displays a single word with ORP (Optimal Recognition Point) alignment.
-/// 
+///
 /// The ORP character is positioned at a fixed location on screen, allowing
 /// readers to focus on one point while words change around it.
 class OrpWordDisplay extends StatelessWidget {
@@ -40,7 +40,9 @@ class OrpWordDisplay extends StatelessWidget {
     // Split word into parts: before ORP, ORP character, and after ORP
     final beforeOrp = orpIndex > 0 ? word.substring(0, orpIndex) : '';
     final orpChar = orpIndex < word.length ? word[orpIndex] : '';
-    final afterOrp = orpIndex < word.length - 1 ? word.substring(orpIndex + 1) : '';
+    final afterOrp = orpIndex < word.length - 1
+        ? word.substring(orpIndex + 1)
+        : '';
 
     return Center(
       child: Padding(
@@ -55,7 +57,7 @@ class OrpWordDisplay extends StatelessWidget {
             children: [
               // Text before ORP
               TextSpan(text: beforeOrp),
-              
+
               // ORP character (optionally highlighted)
               WidgetSpan(
                 alignment: PlaceholderAlignment.baseline,
@@ -74,7 +76,7 @@ class OrpWordDisplay extends StatelessWidget {
                       )
                     : Text(orpChar),
               ),
-              
+
               // Text after ORP
               TextSpan(text: afterOrp),
             ],

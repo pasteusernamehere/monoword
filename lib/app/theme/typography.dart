@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 /// Typography scale optimized for reading applications.
-/// 
+///
 /// Features generous line heights and carefully selected font sizes
 /// to enhance readability during extended reading sessions.
 class Typography {
@@ -27,7 +27,7 @@ class Typography {
         letterSpacing: 0,
         height: 1.22,
       ),
-      
+
       // Headlines for section titles
       headlineLarge: TextStyle(
         fontSize: 32,
@@ -47,7 +47,7 @@ class Typography {
         letterSpacing: 0,
         height: 1.33,
       ),
-      
+
       // Titles for cards and app bars
       titleLarge: TextStyle(
         fontSize: 22,
@@ -67,7 +67,7 @@ class Typography {
         letterSpacing: 0.1,
         height: 1.43,
       ),
-      
+
       // Body text optimized for reading
       bodyLarge: TextStyle(
         fontSize: 16,
@@ -87,7 +87,7 @@ class Typography {
         letterSpacing: 0.4,
         height: 1.33,
       ),
-      
+
       // Labels for buttons and chips
       labelLarge: TextStyle(
         fontSize: 14,

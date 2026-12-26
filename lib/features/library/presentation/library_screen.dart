@@ -5,7 +5,7 @@ import '../application/library_controller.dart';
 import 'book_card.dart';
 
 /// Library screen - displays imported books in a grid or list view.
-/// 
+///
 /// This is the main home screen showing all books in the user's library.
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({super.key});
@@ -87,24 +87,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.menu_book,
-              size: 64,
-              color: Colors.grey.shade400,
-            ),
+            Icon(Icons.menu_book, size: 64, color: Colors.grey.shade400),
             const SizedBox(height: 16),
             Text(
               'Your library is empty',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(color: Colors.grey.shade600),
             ),
             const SizedBox(height: 8),
             Text(
               'Import an EPUB to get started',
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Colors.grey.shade500,
-                  ),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(color: Colors.grey.shade500),
             ),
           ],
         ),
@@ -115,9 +109,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       books: state.books,
       onBookTap: (book) {
         // TODO: Navigate to reader in Task 3.6
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Opening ${book.title}')),
-        );
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text('Opening ${book.title}')));
       },
     );
   }
@@ -125,11 +118,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
 /// Grid view for displaying books.
 class BookGridView extends StatelessWidget {
-  const BookGridView({
-    super.key,
-    required this.books,
-    required this.onBookTap,
-  });
+  const BookGridView({super.key, required this.books, required this.onBookTap});
 
   final List<LibraryBook> books;
   final ValueChanged<LibraryBook> onBookTap;
@@ -147,10 +136,7 @@ class BookGridView extends StatelessWidget {
       itemCount: books.length,
       itemBuilder: (context, index) {
         final book = books[index];
-        return BookCard(
-          book: book,
-          onTap: () => onBookTap(book),
-        );
+        return BookCard(book: book, onTap: () => onBookTap(book));
       },
     );
   }

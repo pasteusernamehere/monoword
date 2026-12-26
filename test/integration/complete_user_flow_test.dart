@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -25,11 +26,7 @@ void main() {
     test('reading progress persists across controller instances', () async {
       // Simulate first reading session
       final repo1 = DatabaseProgressRepository(db);
-      await repo1.saveProgress(
-        bookId: 1,
-        chapterIndex: 2,
-        wordIndex: 150,
-      );
+      await repo1.saveProgress(bookId: 1, chapterIndex: 2, wordIndex: 150);
 
       // Simulate app restart - create new repository instance
       final repo2 = DatabaseProgressRepository(db);
@@ -79,18 +76,10 @@ void main() {
       final repo = DatabaseProgressRepository(db);
 
       // Save progress for book 1
-      await repo.saveProgress(
-        bookId: 1,
-        chapterIndex: 1,
-        wordIndex: 50,
-      );
+      await repo.saveProgress(bookId: 1, chapterIndex: 1, wordIndex: 50);
 
       // Save progress for book 2
-      await repo.saveProgress(
-        bookId: 2,
-        chapterIndex: 5,
-        wordIndex: 300,
-      );
+      await repo.saveProgress(bookId: 2, chapterIndex: 5, wordIndex: 300);
 
       // Load and verify both are independent
       final progress1 = await repo.loadProgress(1);

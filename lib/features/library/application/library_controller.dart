@@ -49,22 +49,23 @@ class LibraryBook {
 
 /// Controller for managing the library state.
 class LibraryController extends StateNotifier<LibraryState> {
-  LibraryController(this._db) : super(const LibraryState(books: [], isLoading: false));
+  LibraryController(this._db)
+    : super(const LibraryState(books: [], isLoading: false));
 
   final AppDatabase _db;
 
   /// Load all books from the database.
   Future<void> loadBooks() async {
     state = state.copyWith(isLoading: true, error: null);
-    
+
     try {
       final books = await _db.getAllBooks();
-      
+
       // Load progress for each book
       final booksWithProgress = await Future.wait(
         books.map((book) async {
           final progress = await _db.getProgress(book.id);
-          
+
           return LibraryBook(
             id: book.id.toString(),
             title: book.title,
@@ -72,9 +73,9 @@ class LibraryController extends StateNotifier<LibraryState> {
             lastOpenedAt: progress?.updatedAt,
             progressPercent: _calculateProgress(progress),
           );
-        })
+        }),
       );
-      
+
       state = state.copyWith(books: booksWithProgress, isLoading: false);
     } catch (e) {
       state = state.copyWith(isLoading: false, error: e.toString());
@@ -84,12 +85,13 @@ class LibraryController extends StateNotifier<LibraryState> {
   /// Calculate reading progress percentage.
   double? _calculateProgress(ReadingProgressData? progress) {
     if (progress == null) return null;
-    
+
     // Simple calculation based on chapter and word index
     // In a real app, you'd want to track total chapters/words
     final chapterProgress = progress.chapterIndex * 10.0; // Assume ~10 chapters
-    final wordProgress = (progress.wordIndex / 1000.0) * 5.0; // Assume ~1000 words per chapter
-    
+    final wordProgress =
+        (progress.wordIndex / 1000.0) * 5.0; // Assume ~1000 words per chapter
+
     return (chapterProgress + wordProgress).clamp(0.0, 100.0);
   }
 
@@ -103,7 +105,7 @@ class LibraryController extends StateNotifier<LibraryState> {
   Future<void> removeBook(String bookId) async {
     final id = int.tryParse(bookId);
     if (id == null) return;
-    
+
     // Note: We'd need to add delete methods to the database
     // For now, just reload
     await loadBooks();
@@ -113,6 +115,6 @@ class LibraryController extends StateNotifier<LibraryState> {
 /// Provider for the library controller.
 final libraryControllerProvider =
     StateNotifierProvider<LibraryController, LibraryState>((ref) {
-  final db = ref.watch(databaseProvider);
-  return LibraryController(db);
-});
+      final db = ref.watch(databaseProvider);
+      return LibraryController(db);
+    });

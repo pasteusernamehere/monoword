@@ -25,18 +25,17 @@ class TimingEvent {
   final DateTime timestamp;
 
   @override
-  String toString() => 'TimingEvent(word: $word, index: $wordIndex, duration: ${expectedDurationMs}ms)';
+  String toString() =>
+      'TimingEvent(word: $word, index: $wordIndex, duration: ${expectedDurationMs}ms)';
 }
 
 /// Timing engine for RSVP word presentation with drift-free scheduling.
-/// 
+///
 /// Uses absolute time calculations instead of chained delays to prevent
 /// cumulative timing errors during extended reading sessions.
 class TimingEngine {
-  TimingEngine({
-    required this.wpm,
-    PauseConfig? pauseConfig,
-  }) : _pauseConfig = pauseConfig ?? PauseConfig.defaultConfig();
+  TimingEngine({required this.wpm, PauseConfig? pauseConfig})
+    : _pauseConfig = pauseConfig ?? PauseConfig.defaultConfig();
 
   /// Words per minute (reading speed)
   int wpm;
@@ -44,12 +43,12 @@ class TimingEngine {
   final PauseConfig _pauseConfig;
   final _eventController = StreamController<TimingEvent>.broadcast();
   Timer? _timer;
-  
+
   List<TokenizedWord> _words = [];
   int _currentIndex = 0;
   bool _isRunning = false;
   bool _isPaused = false;
-  
+
   // For drift-free timing: track absolute start time and calculate expected times
   DateTime? _startTime;
   Duration _pausedDuration = Duration.zero;
@@ -70,7 +69,7 @@ class TimingEngine {
     _isPaused = false;
     _startTime = DateTime.now();
     _pausedDuration = Duration.zero;
-    
+
     _scheduleNextWord();
   }
 
@@ -82,14 +81,14 @@ class TimingEngine {
     _isPaused = false;
     _startTime = DateTime.now();
     _pausedDuration = Duration.zero;
-    
+
     _scheduleNextWord();
   }
 
   /// Pause word presentation
   void pause() {
     if (!_isRunning || _isPaused) return;
-    
+
     _isPaused = true;
     _pauseStartTime = DateTime.now();
     _timer?.cancel();
@@ -98,13 +97,13 @@ class TimingEngine {
   /// Resume word presentation after pause
   void resume() {
     if (!_isRunning || !_isPaused) return;
-    
+
     _isPaused = false;
     if (_pauseStartTime != null) {
       _pausedDuration += DateTime.now().difference(_pauseStartTime!);
       _pauseStartTime = null;
     }
-    
+
     _scheduleNextWord();
   }
 
@@ -128,11 +127,11 @@ class TimingEngine {
     }
 
     final durationMs = _calculateDuration();
-    
+
     _timer = Timer(Duration(milliseconds: durationMs), () {
       _presentCurrentWord();
       _currentIndex++;
-      
+
       if (_currentIndex < _words.length) {
         _scheduleNextWord();
       }
@@ -158,11 +157,11 @@ class TimingEngine {
   int _calculateDuration() {
     // Base duration: (60 * 1000) / wpm milliseconds per word
     final baseDuration = ((60 * 1000) / wpm).round();
-    
+
     if (_currentIndex >= _words.length) return baseDuration;
-    
+
     final word = _words[_currentIndex];
-    
+
     // Apply pause config multipliers
     return _pauseConfig.applyMultiplier(baseDuration, word);
   }

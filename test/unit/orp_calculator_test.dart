@@ -9,19 +9,19 @@ void main() {
       expect(OrpCalculator.calculate('is'), 1); // or 0, depending on strategy
       expect(OrpCalculator.calculate('the'), 1);
     });
-    
+
     test('medium words (4-7 chars) use slightly left of center', () {
       expect(OrpCalculator.calculate('word'), 2);
       expect(OrpCalculator.calculate('reader'), 3);
       expect(OrpCalculator.calculate('speed'), 2);
     });
-    
+
     test('long words (8+ chars) use approximately 40% from left', () {
       expect(OrpCalculator.calculate('recognition'), 4);
       expect(OrpCalculator.calculate('application'), 4);
       expect(OrpCalculator.calculate('extraordinarily'), 6);
     });
-    
+
     test('handles punctuation without affecting ORP', () {
       // ORP should be based on word length, not including trailing punctuation
       final withPeriod = OrpCalculator.calculate('word.');

@@ -4,7 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
 /// Battery and resource optimization utilities for RSVP reading.
-/// 
+///
 /// This service helps minimize battery consumption during reading sessions
 /// by optimizing timing, UI updates, and resource usage.
 class BatteryOptimizer {
@@ -15,7 +15,7 @@ class BatteryOptimizer {
 
   /// Whether to use reduced motion (fewer animations) to save battery
   final bool enableReducedMotion;
-  
+
   /// Interval for batching UI updates to reduce rebuild frequency
   final Duration batchUpdatesInterval;
 
@@ -24,7 +24,7 @@ class BatteryOptimizer {
   VoidCallback? _pendingUpdate;
 
   /// Start an optimized ticker for word transitions.
-  /// 
+  ///
   /// Uses a single Ticker instead of multiple Timers to reduce CPU wake-ups.
   void startTicker(TickerCallback callback) {
     _ticker?.stop();
@@ -48,12 +48,12 @@ class BatteryOptimizer {
   }
 
   /// Schedule a batched UI update to reduce rebuild frequency.
-  /// 
+  ///
   /// Multiple calls within [batchUpdatesInterval] will result in only
   /// one actual update, reducing unnecessary widget rebuilds.
   void scheduleUpdate(VoidCallback update) {
     _pendingUpdate = update;
-    
+
     _batchTimer?.cancel();
     _batchTimer = Timer(batchUpdatesInterval, () {
       _pendingUpdate?.call();
@@ -76,7 +76,7 @@ class BatteryOptimizer {
 }
 
 /// Widget that automatically manages battery optimization lifecycle.
-/// 
+///
 /// Wraps the reading screen to ensure proper cleanup of ticker and timers
 /// when the widget is removed from the tree.
 class BatteryOptimizedWidget extends StatefulWidget {
@@ -111,11 +111,11 @@ class ScreenWakeManager {
   static bool _isAwakeEnabled = false;
 
   /// Enable or disable keeping the screen awake.
-  /// 
+  ///
   /// This should respect the user's preference from settings.
   static void setKeepScreenAwake(bool enabled) {
     _isAwakeEnabled = enabled;
-    
+
     if (enabled) {
       // In a real implementation, this would use a plugin like:
       // - wakelock_plus for Flutter
@@ -164,7 +164,7 @@ class PerformanceMetrics {
   /// Record a frame time for performance monitoring.
   void recordFrameTime(Duration duration) {
     _frameTimesMs.add(duration.inMilliseconds);
-    
+
     // Keep only last 100 frames to avoid memory growth
     if (_frameTimesMs.length > 100) {
       _frameTimesMs.removeAt(0);
@@ -179,9 +179,9 @@ class PerformanceMetrics {
 
     final duration = DateTime.now().difference(_sessionStart!);
     final wordsPerMinute = _wordTransitionsCount / (duration.inSeconds / 60);
-    
-    final avgFrameTime = _frameTimesMs.isEmpty 
-        ? 0.0 
+
+    final avgFrameTime = _frameTimesMs.isEmpty
+        ? 0.0
         : _frameTimesMs.reduce((a, b) => a + b) / _frameTimesMs.length;
 
     return {
@@ -189,7 +189,9 @@ class PerformanceMetrics {
       'wordTransitions': _wordTransitionsCount,
       'wordsPerMinute': wordsPerMinute.toStringAsFixed(1),
       'averageFrameTimeMs': avgFrameTime.toStringAsFixed(2),
-      'frameRateFps': avgFrameTime > 0 ? (1000 / avgFrameTime).toStringAsFixed(1) : 'N/A',
+      'frameRateFps': avgFrameTime > 0
+          ? (1000 / avgFrameTime).toStringAsFixed(1)
+          : 'N/A',
     };
   }
 

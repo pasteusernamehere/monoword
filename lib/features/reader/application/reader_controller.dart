@@ -35,18 +35,20 @@ class ReaderState {
 /// Controller for managing RSVP reader state and navigation.
 class ReaderController extends StateNotifier<ReaderState> {
   ReaderController({required List<String> words, int initialWpm = 300})
-      : super(ReaderState(
+    : super(
+        ReaderState(
           words: WordTokenizer.tokenize(words.join(' ')),
           currentIndex: 0,
           isPlaying: false,
           wpm: initialWpm,
-        )) {
+        ),
+      ) {
     _timingEngine = TimingEngine(wpm: initialWpm);
     _setupEventSubscription();
   }
 
   late TimingEngine _timingEngine;
-  
+
   void _setupEventSubscription() {
     _timingEngine.eventStream.listen((event) {
       state = state.copyWith(currentIndex: event.wordIndex);
@@ -84,7 +86,9 @@ class ReaderController extends StateNotifier<ReaderState> {
       final newIndex = state.currentIndex + 1;
       state = state.copyWith(currentIndex: newIndex);
       _timingEngine.stop();
-      _timingEngine.startWithTokenizedWords(words: state.words.skip(newIndex).toList());
+      _timingEngine.startWithTokenizedWords(
+        words: state.words.skip(newIndex).toList(),
+      );
       if (state.isPlaying) {
         _timingEngine.resume();
       }
@@ -97,7 +101,9 @@ class ReaderController extends StateNotifier<ReaderState> {
       final newIndex = state.currentIndex - 1;
       state = state.copyWith(currentIndex: newIndex);
       _timingEngine.stop();
-      _timingEngine.startWithTokenizedWords(words: state.words.skip(newIndex).toList());
+      _timingEngine.startWithTokenizedWords(
+        words: state.words.skip(newIndex).toList(),
+      );
       if (state.isPlaying) {
         _timingEngine.resume();
       }
@@ -106,10 +112,15 @@ class ReaderController extends StateNotifier<ReaderState> {
 
   /// Skip forward by N words (default: 10)
   void skipForward([int words = 10]) {
-    final newIndex = (state.currentIndex + words).clamp(0, state.words.length - 1);
+    final newIndex = (state.currentIndex + words).clamp(
+      0,
+      state.words.length - 1,
+    );
     state = state.copyWith(currentIndex: newIndex);
     _timingEngine.stop();
-    _timingEngine.startWithTokenizedWords(words: state.words.skip(newIndex).toList());
+    _timingEngine.startWithTokenizedWords(
+      words: state.words.skip(newIndex).toList(),
+    );
     if (state.isPlaying) {
       _timingEngine.resume();
     }
@@ -117,10 +128,15 @@ class ReaderController extends StateNotifier<ReaderState> {
 
   /// Skip backward by N words (default: 10)
   void skipBackward([int words = 10]) {
-    final newIndex = (state.currentIndex - words).clamp(0, state.words.length - 1);
+    final newIndex = (state.currentIndex - words).clamp(
+      0,
+      state.words.length - 1,
+    );
     state = state.copyWith(currentIndex: newIndex);
     _timingEngine.stop();
-    _timingEngine.startWithTokenizedWords(words: state.words.skip(newIndex).toList());
+    _timingEngine.startWithTokenizedWords(
+      words: state.words.skip(newIndex).toList(),
+    );
     if (state.isPlaying) {
       _timingEngine.resume();
     }
@@ -150,6 +166,7 @@ class ReaderController extends StateNotifier<ReaderState> {
 }
 
 /// Provider for the reader controller.
-final readerControllerProvider = StateNotifierProvider.family<ReaderController, ReaderState, List<String>>(
-  (ref, words) => ReaderController(words: words),
-);
+final readerControllerProvider =
+    StateNotifierProvider.family<ReaderController, ReaderState, List<String>>(
+      (ref, words) => ReaderController(words: words),
+    );

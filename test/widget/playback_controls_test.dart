@@ -11,19 +11,17 @@ void main() {
           home: RsvpReaderScreen(sampleWords: ['Hello', 'world', 'test']),
         ),
       );
-      
+
       // Should have skip forward/backward buttons
       expect(find.byIcon(Icons.skip_next), findsOneWidget);
       expect(find.byIcon(Icons.skip_previous), findsOneWidget);
     });
-    
+
     testWidgets('has restart button', (tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: RsvpReaderScreen(sampleWords: ['Hello', 'world']),
-        ),
+        MaterialApp(home: RsvpReaderScreen(sampleWords: ['Hello', 'world'])),
       );
-      
+
       // Should have restart button
       expect(find.byIcon(Icons.replay), findsOneWidget);
     });

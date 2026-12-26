@@ -5,7 +5,7 @@ import 'dart:typed_data';
 import '../../platform/document_storage.dart';
 
 /// Local file system implementation of DocumentStorage.
-/// 
+///
 /// Stores documents in the app's documents directory with unique keys.
 /// Works correctly within iOS and Android sandbox restrictions.
 class LocalDocumentStorage implements DocumentStorage {
@@ -41,7 +41,7 @@ class LocalDocumentStorage implements DocumentStorage {
   Future<Uint8List?> loadDocument(String storageKey) async {
     // Try to find the file with any extension
     final files = _storageDirectory.listSync();
-    
+
     for (final entity in files) {
       if (entity is File) {
         final name = entity.path.split('/').last;
@@ -58,7 +58,7 @@ class LocalDocumentStorage implements DocumentStorage {
   Future<void> deleteDocument(String storageKey) async {
     // Try to find and delete the file with any extension
     final files = _storageDirectory.listSync();
-    
+
     for (final entity in files) {
       if (entity is File) {
         final name = entity.path.split('/').last;

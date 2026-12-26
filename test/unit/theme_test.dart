@@ -9,7 +9,7 @@ void main() {
       final theme = AppTheme.light();
       expect(theme.brightness, Brightness.light);
     });
-    
+
     test('dark theme uses dark color scheme', () {
       final theme = AppTheme.dark();
       expect(theme.brightness, Brightness.dark);

@@ -10,7 +10,7 @@ import 'screen_awake_service.dart';
 import 'implementations/native_document_picker.dart';
 
 /// Default no-op implementation of DocumentStorage for development.
-/// 
+///
 /// TODO: Replace with real implementation using path_provider in Phase 3.
 class _NoOpDocumentStorage implements DocumentStorage {
   @override
@@ -32,11 +32,11 @@ class _NoOpDocumentStorage implements DocumentStorage {
 }
 
 /// Default implementation of ApplicationLifecycle using Flutter's WidgetsBindingObserver.
-/// 
+///
 /// TODO: Enhance with platform-specific lifecycle handling in Phase 5.
 class _DefaultApplicationLifecycle implements ApplicationLifecycle {
   final _controller = StreamController<AppLifecycleState>.broadcast();
-  
+
   @override
   Stream<AppLifecycleState> get stateChanges => _controller.stream;
 
@@ -45,7 +45,7 @@ class _DefaultApplicationLifecycle implements ApplicationLifecycle {
 }
 
 /// Default no-op implementation of ScreenAwakeService for development.
-/// 
+///
 /// TODO: Replace with platform-specific implementations using wakelock plugin in Phase 4.
 class _NoOpScreenAwakeService implements ScreenAwakeService {
   @override
@@ -60,28 +60,28 @@ class _NoOpScreenAwakeService implements ScreenAwakeService {
 }
 
 /// Riverpod provider for DocumentPicker.
-/// 
+///
 /// Uses native implementation that works on Android, iOS, and desktop.
 final documentPickerProvider = Provider<DocumentPicker>((ref) {
   return NativeDocumentPicker();
 });
 
 /// Riverpod provider for DocumentStorage.
-/// 
+///
 /// Override this provider with real implementation using path_provider.
 final documentStorageProvider = Provider<DocumentStorage>((ref) {
   return _NoOpDocumentStorage();
 });
 
 /// Riverpod provider for ApplicationLifecycle.
-/// 
+///
 /// Override this provider with platform-specific lifecycle handling.
 final applicationLifecycleProvider = Provider<ApplicationLifecycle>((ref) {
   return _DefaultApplicationLifecycle();
 });
 
 /// Riverpod provider for ScreenAwakeService.
-/// 
+///
 /// Override this provider with platform-specific wakelock implementation.
 final screenAwakeServiceProvider = Provider<ScreenAwakeService>((ref) {
   return _NoOpScreenAwakeService();

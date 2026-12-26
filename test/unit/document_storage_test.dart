@@ -13,9 +13,11 @@ void main() {
     setUp(() async {
       // Create a temporary directory for testing using system temp
       final tempDir = Directory.systemTemp;
-      testDir = Directory('${tempDir.path}/rsvp_test_storage_${DateTime.now().millisecondsSinceEpoch}');
+      testDir = Directory(
+        '${tempDir.path}/rsvp_test_storage_${DateTime.now().millisecondsSinceEpoch}',
+      );
       await testDir.create(recursive: true);
-      
+
       storage = LocalDocumentStorage(testDir);
     });
 
@@ -29,9 +31,9 @@ void main() {
     test('saves document and returns storage key', () async {
       final bytes = Uint8List.fromList([1, 2, 3, 4]);
       final key = await storage.saveDocument(bytes, 'test.epub');
-      
+
       expect(key, isNotEmpty);
-      
+
       final loaded = await storage.loadDocument(key);
       expect(loaded, equals(bytes));
     });
@@ -39,13 +41,13 @@ void main() {
     test('deletes document from storage', () async {
       final bytes = Uint8List.fromList([1, 2, 3, 4]);
       final key = await storage.saveDocument(bytes, 'test.epub');
-      
+
       // Verify it exists
       expect(await storage.loadDocument(key), isNotNull);
-      
+
       // Delete it
       await storage.deleteDocument(key);
-      
+
       // Verify it's gone
       expect(await storage.loadDocument(key), isNull);
     });
@@ -53,15 +55,15 @@ void main() {
     test('handles multiple documents with unique keys', () async {
       final bytes1 = Uint8List.fromList([1, 2, 3]);
       final bytes2 = Uint8List.fromList([4, 5, 6]);
-      
+
       final key1 = await storage.saveDocument(bytes1, 'doc1.epub');
       final key2 = await storage.saveDocument(bytes2, 'doc2.epub');
-      
+
       expect(key1, isNot(equals(key2)));
-      
+
       final loaded1 = await storage.loadDocument(key1);
       final loaded2 = await storage.loadDocument(key2);
-      
+
       expect(loaded1, equals(bytes1));
       expect(loaded2, equals(bytes2));
     });

@@ -85,14 +85,18 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
   /// Get all bookmarks for a specific book.
   Future<List<Bookmark>> getBookmarksForBook(int bookId) async {
     final data = await _db.getBookmarks(bookId);
-    return data.map((b) => Bookmark(
-      id: b.id,
-      bookId: b.bookId,
-      chapterIndex: b.chapterIndex,
-      wordIndex: b.wordIndex,
-      description: b.description,
-      createdAt: b.createdAt,
-    )).toList();
+    return data
+        .map(
+          (b) => Bookmark(
+            id: b.id,
+            bookId: b.bookId,
+            chapterIndex: b.chapterIndex,
+            wordIndex: b.wordIndex,
+            description: b.description,
+            createdAt: b.createdAt,
+          ),
+        )
+        .toList();
   }
 
   /// Delete a bookmark by ID.
@@ -102,7 +106,10 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
   }
 
   /// Update a bookmark's description.
-  Future<void> updateBookmarkDescription(int bookmarkId, String? description) async {
+  Future<void> updateBookmarkDescription(
+    int bookmarkId,
+    String? description,
+  ) async {
     // We need an update method in AppDatabase
     // For now, we'll use the StateNotifier state to keep UI responsive
     state = state.map((bookmark) {
@@ -127,7 +134,7 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
     // First check in state
     final fromState = getBookmark(bookmarkId);
     if (fromState != null) return fromState;
-    
+
     // If not in state, we could query the database here
     // For now, return null as bookmarks are loaded per-book
     return null;
@@ -137,6 +144,6 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
 /// Provider for the bookmark controller.
 final bookmarkControllerProvider =
     StateNotifierProvider<BookmarkController, List<Bookmark>>((ref) {
-  final db = ref.watch(databaseProvider);
-  return BookmarkController(db);
-});
+      final db = ref.watch(databaseProvider);
+      return BookmarkController(db);
+    });

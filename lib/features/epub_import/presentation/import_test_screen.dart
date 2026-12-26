@@ -5,7 +5,7 @@ import '../../../core/platform/document_picker.dart';
 import '../../../core/platform/providers.dart';
 
 /// Test screen for exercising the document picker functionality.
-/// 
+///
 /// This is a development/test screen to verify file picking works correctly.
 class ImportTestScreen extends ConsumerStatefulWidget {
   const ImportTestScreen({super.key});
@@ -26,7 +26,7 @@ class _ImportTestScreenState extends ConsumerState<ImportTestScreen> {
     try {
       final picker = ref.read(documentPickerProvider);
       final file = await picker.pickEpub();
-      
+
       if (file == null) {
         setState(() {
           _status = 'No file selected';
@@ -37,7 +37,8 @@ class _ImportTestScreenState extends ConsumerState<ImportTestScreen> {
 
       setState(() {
         _pickedFile = file;
-        _status = 'Selected: ${file.name}\nSize: ${(file.bytes.length / 1024).toStringAsFixed(1)} KB';
+        _status =
+            'Selected: ${file.name}\nSize: ${(file.bytes.length / 1024).toStringAsFixed(1)} KB';
       });
     } catch (e) {
       setState(() {
@@ -49,9 +50,7 @@ class _ImportTestScreenState extends ConsumerState<ImportTestScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Import Test'),
-      ),
+      appBar: AppBar(title: const Text('Import Test')),
       body: Padding(
         padding: const EdgeInsets.all(24.0),
         child: Column(
@@ -62,7 +61,10 @@ class _ImportTestScreenState extends ConsumerState<ImportTestScreen> {
               icon: const Icon(Icons.folder_open),
               label: const Text('Pick EPUB File'),
               style: ElevatedButton.styleFrom(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 32,
+                  vertical: 16,
+                ),
               ),
             ),
             const SizedBox(height: 24),
@@ -84,7 +86,11 @@ class _ImportTestScreenState extends ConsumerState<ImportTestScreen> {
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
-                      const Icon(Icons.check_circle, color: Colors.green, size: 48),
+                      const Icon(
+                        Icons.check_circle,
+                        color: Colors.green,
+                        size: 48,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         'File loaded successfully!',

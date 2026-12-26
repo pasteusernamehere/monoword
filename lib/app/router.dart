@@ -13,7 +13,7 @@ class RouteNames {
 }
 
 /// Creates the app's GoRouter configuration.
-/// 
+///
 /// Routes:
 /// - `/` - Library (home screen)
 /// - `/reader/:bookId` - RSVP Reader for a specific book

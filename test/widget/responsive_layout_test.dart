@@ -39,14 +39,16 @@ void main() {
       expect(calculateColumns(1200), equals(4));
     });
 
-    testWidgets('can create responsive grid with LayoutBuilder', (tester) async {
+    testWidgets('can create responsive grid with LayoutBuilder', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: Scaffold(
             body: LayoutBuilder(
               builder: (context, constraints) {
                 final columns = constraints.maxWidth >= 840 ? 4 : 3;
-                
+
                 return GridView.count(
                   crossAxisCount: columns,
                   children: List.generate(12, (index) => Card()),

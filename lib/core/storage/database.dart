@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:path/path.dart' as p;
+
 import 'dart:io';
 
 part 'database.g.dart';
@@ -53,13 +54,18 @@ class Settings extends Table {
 }
 
 /// Main application database using Drift (SQLite).
-@DriftDatabase(tables: [Books, ReadingProgress, Bookmarks, ReadingSessions, Settings])
+@DriftDatabase(
+  tables: [Books, ReadingProgress, Bookmarks, ReadingSessions, Settings],
+)
 class AppDatabase extends _$AppDatabase {
-  AppDatabase() : super(LazyDatabase(() async {
-    final dbFolder = await getApplicationDocumentsDirectory();
-    final file = File(p.join(dbFolder.path, 'db.sqlite'));
-    return NativeDatabase(file);
-  }));
+  AppDatabase()
+    : super(
+        LazyDatabase(() async {
+          final dbFolder = await getApplicationDocumentsDirectory();
+          final file = File(p.join(dbFolder.path, 'db.sqlite'));
+          return NativeDatabase(file);
+        }),
+      );
 
   /// Create an in-memory database for testing.
   AppDatabase.forTesting() : super(NativeDatabase.memory());
@@ -69,30 +75,39 @@ class AppDatabase extends _$AppDatabase {
   // Books
   Future<List<Book>> getAllBooks() => select(books).get();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
-  
+
   // Progress
-  Future<ReadingProgressData?> getProgress(int bookId) => 
-      (select(readingProgress)..where((t) => t.bookId.equals(bookId))).getSingleOrNull();
-  Future<int> saveProgress(ReadingProgressCompanion progress) => 
+  Future<ReadingProgressData?> getProgress(int bookId) => (select(
+    readingProgress,
+  )..where((t) => t.bookId.equals(bookId))).getSingleOrNull();
+  Future<int> saveProgress(ReadingProgressCompanion progress) =>
       into(readingProgress).insert(progress, mode: InsertMode.insertOrReplace);
 
   // Bookmarks
-  Future<List<Bookmark>> getBookmarks(int bookId) => 
+  Future<List<Bookmark>> getBookmarks(int bookId) =>
       (select(bookmarks)..where((t) => t.bookId.equals(bookId))).get();
-  Future<int> addBookmark(BookmarksCompanion bookmark) => into(bookmarks).insert(bookmark);
-  Future<void> deleteBookmark(int id) => (delete(bookmarks)..where((t) => t.id.equals(id))).go();
+  Future<int> addBookmark(BookmarksCompanion bookmark) =>
+      into(bookmarks).insert(bookmark);
+  Future<void> deleteBookmark(int id) =>
+      (delete(bookmarks)..where((t) => t.id.equals(id))).go();
 
   // Sessions
-  Future<int> recordSession(ReadingSessionsCompanion session) => into(readingSessions).insert(session);
+  Future<int> recordSession(ReadingSessionsCompanion session) =>
+      into(readingSessions).insert(session);
   Future<List<ReadingSession>> getSessions() => select(readingSessions).get();
 
   // Settings
   Future<String?> getSetting(String key) async {
-    final setting = await (select(settings)..where((t) => t.key.equals(key))).getSingleOrNull();
+    final setting = await (select(
+      settings,
+    )..where((t) => t.key.equals(key))).getSingleOrNull();
     return setting?.value;
   }
-  Future<void> setSetting(String key, String value) => 
-      into(settings).insert(SettingsCompanion(key: Value(key), value: Value(value)), mode: InsertMode.insertOrReplace);
+
+  Future<void> setSetting(String key, String value) => into(settings).insert(
+    SettingsCompanion(key: Value(key), value: Value(value)),
+    mode: InsertMode.insertOrReplace,
+  );
 
   @override
   int get schemaVersion => 1;

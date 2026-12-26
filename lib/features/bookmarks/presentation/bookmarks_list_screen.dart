@@ -18,17 +18,15 @@ class BookmarksListScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final bookmarks = ref.watch(bookmarkControllerProvider);
     final controller = ref.read(bookmarkControllerProvider.notifier);
-    
+
     // Filter bookmarks for this book
     final bookBookmarks = bookmarks.where((b) => b.bookId == bookId).toList();
-    
+
     // Sort by creation date (newest first)
     bookBookmarks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Bookmarks'),
-      ),
+      appBar: AppBar(title: const Text('Bookmarks')),
       body: bookBookmarks.isEmpty
           ? _buildEmptyState(context)
           : _buildBookmarksList(context, bookBookmarks, controller),
@@ -40,24 +38,18 @@ class BookmarksListScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(
-            Icons.bookmark_border,
-            size: 64,
-            color: Colors.grey.shade400,
-          ),
+          Icon(Icons.bookmark_border, size: 64, color: Colors.grey.shade400),
           const SizedBox(height: 16),
           Text(
             'No bookmarks yet',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  color: Colors.grey.shade600,
-                ),
+            style: Theme.of(context).textTheme.titleLarge
+                ?.copyWith(color: Colors.grey.shade600),
           ),
           const SizedBox(height: 8),
           Text(
             'Bookmark positions while reading to save them here',
-            style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  color: Colors.grey.shade500,
-                ),
+            style: Theme.of(context).textTheme.bodyMedium
+                ?.copyWith(color: Colors.grey.shade500),
             textAlign: TextAlign.center,
           ),
         ],
@@ -109,7 +101,8 @@ class _BookmarkCard extends StatelessWidget {
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (bookmark.description != null && bookmark.description!.isNotEmpty)
+            if (bookmark.description != null &&
+                bookmark.description!.isNotEmpty)
               Text(
                 bookmark.description!,
                 style: Theme.of(context).textTheme.bodyMedium,
@@ -117,9 +110,8 @@ class _BookmarkCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               _formatTimestamp(bookmark.createdAt),
-              style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: Colors.grey.shade600,
-                  ),
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: Colors.grey.shade600),
             ),
           ],
         ),
