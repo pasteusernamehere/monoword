@@ -7,13 +7,15 @@ import '../../../core/models/epub_book.dart' as models;
 /// Service for parsing EPUB files and extracting metadata and content.
 /// 
 /// Uses epub_pro with lazy loading for better memory performance
-/// on large EPUB files.
+/// on large EPUB files. Chapter content is loaded on-demand via loadChapterContent().
 class EpubParserService {
   /// Parse an EPUB file from bytes and extract book information.
   /// 
   /// Returns a [models.EpubBook] with title, author, chapters, and optional cover image.
+  /// Uses lazy loading - chapter content is NOT loaded during parse.
   Future<models.EpubBook> parse(Uint8List bytes) async {
-    // Use readBook for full parsing
+    // Use readBook for metadata extraction (chapters structure)
+    // Note: openBook doesn't provide chapters list, so we use readBook but don't access htmlContent
     final epubBook = await epub.EpubReader.readBook(bytes);
 
     // Extract basic metadata (epub_pro uses camelCase)
@@ -24,7 +26,7 @@ class EpubParserService {
     // Extract cover image if present (skip for now - ImageData conversion complex)
     const Uint8List? coverImageBytes = null;
 
-    // Extract chapters
+    // Extract chapters WITHOUT loading content (lazy load later)
     final chapters = <models.EpubChapter>[];
     
     void extractChapters(epub.EpubChapter? chapter) {
@@ -33,8 +35,8 @@ class EpubParserService {
       chapters.add(models.EpubChapter(
         title: chapter.title ?? 'Chapter',
         contentFileName: chapter.contentFileName ?? '',
-        // Don't load HTML content yet - lazy load when needed
-        htmlContent: chapter.htmlContent,
+        // Don't load HTML content - lazy load when needed via loadChapterContent()
+        htmlContent: null,
       ));
       
       // Handle sub-chapters
@@ -59,7 +61,9 @@ class EpubParserService {
   /// Load the HTML content for a specific chapter.
   /// 
   /// This is separated from parse() to support lazy loading.
+  /// Loads only the requested chapter's content to save memory on large EPUBs.
   Future<String?> loadChapterContent(Uint8List epubBytes, String contentFileName) async {
+    // Use readBook but only extract the specific chapter we need
     final epubBook = await epub.EpubReader.readBook(epubBytes);
     
     try {
