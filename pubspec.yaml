@@ -39,6 +39,8 @@ dev_dependencies:
     sdk: flutter
   integration_test:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   build_runner: ^2.4.0
   drift_dev: ^2.18.0
   
