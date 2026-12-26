@@ -56,7 +56,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             onPressed: () {
               // TODO: Show bookmarks list in Task 2.5
               ScaffoldMessenger.of(context).showSnackBar(
-                Text('You have ${bookmarks.length} bookmarks'),
+                SnackBar(content: Text('You have ${bookmarks.length} bookmarks')),
               );
             },
             tooltip: 'View Bookmarks',
@@ -70,16 +70,13 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               child: OrpWordDisplay(
                 word: _getCurrentWord(readerState),
                 fontSize: settings.fontSize,
-                fontFamily: settings.fontFamily,
-                backgroundColor: _parseColor(settings.backgroundColor),
-                textColor: _parseColor(settings.textColor),
-                orpHighlightingEnabled: settings.orpHighlightingEnabled,
+                showOrpHighlight: settings.orpHighlightingEnabled,
               ),
             ),
           ),
           PlaybackControls(
             isPlaying: readerState.isReading,
-            currentWpm: settings.defaultWpm,
+            wpm: settings.defaultWpm,
             onPlayPause: () {
               final controller = ref.read(epubReaderControllerProvider.notifier);
               if (readerState.isReading) {
@@ -90,13 +87,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             },
             onWpmChanged: (wpm) {
               // TODO: Update timing engine WPM
-              ref.read(settingsControllerProvider.notifier).setDefaultWpm(wpm);
-            },
-            onPreviousChapter: () {
-              ref.read(epubReaderControllerProvider.notifier).previousChapter();
-            },
-            onNextChapter: () {
-              ref.read(epubReaderControllerProvider.notifier).nextChapter();
+              ref.read(settingsControllerProvider.notifier).setDefaultWpm(wpm.round());
             },
           ),
         ],
