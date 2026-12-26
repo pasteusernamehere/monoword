@@ -1,7 +1,10 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 
 import 'application_lifecycle.dart';
 import 'document_picker.dart';
@@ -9,25 +12,54 @@ import 'document_storage.dart';
 import 'screen_awake_service.dart';
 import 'implementations/native_document_picker.dart';
 
-/// Default no-op implementation of DocumentStorage for development.
-///
-/// TODO: Replace with real implementation using path_provider in Phase 3.
-class _NoOpDocumentStorage implements DocumentStorage {
+/// Real implementation of DocumentStorage using the file system.
+class FileSystemDocumentStorage implements DocumentStorage {
+  late final Directory _storageDir;
+
+  FileSystemDocumentStorage() {
+    _initializeStorage();
+  }
+
+  Future<void> _initializeStorage() async {
+    final appDir = await getApplicationDocumentsDirectory();
+    _storageDir = Directory(p.join(appDir.path, 'epubs'));
+    if (!await _storageDir.exists()) {
+      await _storageDir.create(recursive: true);
+    }
+  }
+
   @override
   Future<String> saveDocument(Uint8List bytes, String filename) async {
-    // No-op for now - will be implemented in Phase 3
-    return 'noop_${DateTime.now().millisecondsSinceEpoch}';
+    await _initializeStorage();
+    
+    // Generate unique storage key
+    final storageKey = '${DateTime.now().millisecondsSinceEpoch}_$filename';
+    final file = File(p.join(_storageDir.path, storageKey));
+    
+    await file.writeAsBytes(bytes);
+    return storageKey;
   }
 
   @override
   Future<Uint8List?> loadDocument(String storageKey) async {
-    // No-op for now - will be implemented in Phase 3
-    return null;
+    await _initializeStorage();
+    
+    final file = File(p.join(_storageDir.path, storageKey));
+    if (!await file.exists()) {
+      return null;
+    }
+    
+    return await file.readAsBytes();
   }
 
   @override
   Future<void> deleteDocument(String storageKey) async {
-    // No-op for now - will be implemented in Phase 3
+    await _initializeStorage();
+    
+    final file = File(p.join(_storageDir.path, storageKey));
+    if (await file.exists()) {
+      await file.delete();
+    }
   }
 }
 
@@ -67,10 +99,10 @@ final documentPickerProvider = Provider<DocumentPicker>((ref) {
 });
 
 /// Riverpod provider for DocumentStorage.
-///
-/// Override this provider with real implementation using path_provider.
+/// 
+/// Uses real file system storage implementation.
 final documentStorageProvider = Provider<DocumentStorage>((ref) {
-  return _NoOpDocumentStorage();
+  return FileSystemDocumentStorage();
 });
 
 /// Riverpod provider for ApplicationLifecycle.
