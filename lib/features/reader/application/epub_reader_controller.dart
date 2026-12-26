@@ -310,10 +310,22 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   bool _isCoverChapter(EpubChapter chapter) {
     final title = chapter.title?.toLowerCase() ?? '';
     final fileName = chapter.contentFileName.toLowerCase();
-    return title.contains('cover') || 
-           title == 'cover' ||
-           title.contains('front cover') ||
-           fileName.contains('cov');
+    
+    // Check for explicit cover indicators
+    if (title.contains('cover') || 
+        title == 'cover' ||
+        title.contains('front cover') ||
+        fileName.contains('cov')) {
+      return true;
+    }
+    
+    // Check for generic wrapper pages (often used for covers)
+    // Examples: "wrap0000", "wrap_001", etc.
+    if (title.startsWith('wrap') && title.length <= 10) {
+      return true;
+    }
+    
+    return false;
   }
 
   /// Check if a chapter is front matter (cover, TOC, title page, etc.).

@@ -46,10 +46,14 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         final bookData = await db.getBook(bookIdInt);
         if (bookData == null) return;
         
-        // Load cover image if available
+        // Load cover image if available - with timing instrumentation
         if (bookData.coverImagePath != null) {
           try {
+            final stopwatch = Stopwatch()..start();
             _coverImageBytes = await storage.loadDocument(bookData.coverImagePath!);
+            stopwatch.stop();
+            // ignore: avoid_print
+            print('⏱️  Cover image loaded in ${stopwatch.elapsedMilliseconds}ms');
           } catch (e) {
             // Cover load failed, continue without cover
             // ignore: avoid_print
@@ -57,26 +61,38 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           }
         }
         
-        // Load the EPUB bytes from storage
+        // Load the EPUB bytes from storage - with timing instrumentation
+        final epubStopwatch = Stopwatch()..start();
         final epubBytes = await storage.loadDocument(bookData.storageKey);
         if (epubBytes == null) {
           // ignore: avoid_print
           print('Error: Could not load EPUB file for book ${bookData.title}');
           return;
         }
+        epubStopwatch.stop();
+        // ignore: avoid_print
+        print('⏱️  EPUB bytes loaded in ${epubStopwatch.elapsedMilliseconds}ms');
         
-        // Parse the EPUB
+        // Parse the EPUB - with timing instrumentation
+        final parseStopwatch = Stopwatch()..start();
         final parser = EpubParserService();
         final epubBook = await parser.parse(epubBytes);
+        parseStopwatch.stop();
+        // ignore: avoid_print
+        print('⏱️  EPUB parsed in ${parseStopwatch.elapsedMilliseconds}ms');
         
         // Load the book into the controller with its storage key so
         // lazy chapter loading can find the EPUB bytes, and with the
         // real database ID for progress/bookmark/session tracking.
+        final loadBookStopwatch = Stopwatch()..start();
         await controller.loadBook(
           epubBook,
           storageKey: bookData.storageKey,
           databaseBookId: bookData.id,
         );
+        loadBookStopwatch.stop();
+        // ignore: avoid_print
+        print('⏱️  Book loaded in ${loadBookStopwatch.elapsedMilliseconds}ms');
         
         // Check if there's saved progress - if so, skip cover art page
         final savedProgress = await ref.read(progressRepositoryProvider).loadProgress(bookData.id);

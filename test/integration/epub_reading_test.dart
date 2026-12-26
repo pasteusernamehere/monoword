@@ -1,5 +1,4 @@
 import 'dart:io';
-import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -141,14 +140,6 @@ void main() {
       expect(controller.state.currentChapterIndex, greaterThanOrEqualTo(0));
       expect(controller.state.isReading, isFalse);
 
-      // Debug: check if text was loaded
-      print('Current chapter index: ${controller.state.currentChapterIndex}');
-      print('Current text length: ${controller.state.currentText.length}');
-
-      expect(controller.state.book, isNotNull);
-      expect(controller.state.currentChapterIndex, greaterThanOrEqualTo(0));
-      expect(controller.state.isReading, isFalse);
-
       // Start reading - this should work now that content can be loaded
       controller.startReading();
       
@@ -162,8 +153,6 @@ void main() {
         // Pause
         controller.pauseReading();
         expect(controller.state.isReading, isFalse);
-      } else {
-        print('Warning: No content loaded in current chapter, skipping reading state assertions');
       }
 
       controller.dispose();
