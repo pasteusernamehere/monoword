@@ -77,6 +77,14 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(readerState.book?.title ?? 'Reader'),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () {
+            // Navigate back to the library
+            context.go('/');
+          },
+          tooltip: 'Back to Library',
+        ),
         actions: [
           IconButton(
             icon: const Icon(Icons.bookmark_add),
