@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -72,6 +73,19 @@ void main() {
       final file = File(_join(storageDir.path, book.storageKey));
       if (file.existsSync()) file.deleteSync();
     }
+    
+    // Clear all tables to ensure a clean state.
+    await db.delete(db.readingProgress).go();
+    await db.delete(db.bookmarks).go();
+    await db.delete(db.readingSessions).go();
+  });
+
+  tearDown(() async {
+    // Clean up database after each test to prevent state pollution.
+    await db.delete(db.books).go();
+    await db.delete(db.readingProgress).go();
+    await db.delete(db.bookmarks).go();
+    await db.delete(db.readingSessions).go();
   });
 
   tearDownAll(() async {
@@ -216,8 +230,45 @@ void main() {
     testWidgets('Bookmark creation shows snackbar', (tester) async {
       await seedBook();
 
+      // Verify the book was actually inserted into the database.
+      final books = await db.getAllBooks();
+      expect(books.length, greaterThan(0), reason: 'No books in database after seeding');
+      expect(books.any((b) => b.title == 'Alice in Wonderland'), isTrue);
+
       await tester.pumpWidget(buildApp());
+      
+      // Wait for initial render and let the library controller load books.
       await tester.pumpAndSettle();
+      
+      // If we're not on the library screen, navigate there.
+      if (find.text('Library').evaluate().isEmpty) {
+        final router = GoRouter.of(tester.element(find.byType(Scaffold)));
+        router.go('/');
+        await tester.pumpAndSettle();
+      }
+      
+      // Debug: check what error state we're in
+      final hasError = find.text('Error loading library').evaluate().isNotEmpty;
+      if (hasError) {
+        final errorText = find.byType(Text).evaluate()
+            .map((e) => (e.widget as Text).data)
+            .where((t) => t != null && t.contains('Bad state'))
+            .first;
+        fail('Library error: $errorText');
+      }
+      
+      // Wait for books to load and render.
+      int attempts = 0;
+      while (find.text('Alice in Wonderland').evaluate().isEmpty && attempts < 30) {
+        await tester.pump(const Duration(milliseconds: 100));
+        attempts++;
+      }
+      
+      expect(
+        find.text('Alice in Wonderland'),
+        findsWidgets,
+        reason: 'Book card not rendered after waiting',
+      );
 
       // Open the book.
       await tester.tap(find.text('Alice in Wonderland').first);
@@ -247,7 +298,29 @@ void main() {
       await seedBook();
 
       await tester.pumpWidget(buildApp());
+      
+      // Wait for initial render and let the library controller load books.
       await tester.pumpAndSettle();
+      
+      // If we're not on the library screen, navigate there.
+      if (find.text('Library').evaluate().isEmpty) {
+        final router = GoRouter.of(tester.element(find.byType(Scaffold)));
+        router.go('/');
+        await tester.pumpAndSettle();
+      }
+      
+      // Wait for books to load and render.
+      int attempts = 0;
+      while (find.text('Alice in Wonderland').evaluate().isEmpty && attempts < 30) {
+        await tester.pump(const Duration(milliseconds: 100));
+        attempts++;
+      }
+      
+      expect(
+        find.text('Alice in Wonderland'),
+        findsWidgets,
+        reason: 'Book card not rendered after waiting',
+      );
 
       // Open the book.
       await tester.tap(find.text('Alice in Wonderland').first);
