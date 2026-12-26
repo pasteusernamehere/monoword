@@ -154,12 +154,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
   }
 
   String _getCurrentWord(EpubReaderState state) {
-    if (state.currentText.isEmpty) return '';
-
-    // Split text into words and get the current one
-    final words = state.currentText.split(RegExp(r'\s+'));
-    if (state.currentWordIndex >= words.length) return '';
-
-    return words[state.currentWordIndex];
+    if (state.tokenizedWords.isEmpty) return '';
+    
+    // Use the tokenized words from state (matches timing engine's word list)
+    if (state.currentWordIndex >= state.tokenizedWords.length) return '';
+    
+    return state.tokenizedWords[state.currentWordIndex].text;
   }
 }

@@ -22,6 +22,7 @@ class EpubReaderState {
     this.currentText = '',
     this.storageKey,
     this.databaseBookId,
+    this.tokenizedWords = const [],
   });
 
   final EpubBook? book;
@@ -36,6 +37,9 @@ class EpubReaderState {
   /// The actual database row ID of the book (used for progress, bookmarks, sessions).
   final int? databaseBookId;
 
+  /// Tokenized words for the current chapter (matches timing engine's word list).
+  final List<TokenizedWord> tokenizedWords;
+
   EpubReaderState copyWith({
     EpubBook? book,
     int? currentChapterIndex,
@@ -44,6 +48,7 @@ class EpubReaderState {
     String? currentText,
     String? storageKey,
     int? databaseBookId,
+    List<TokenizedWord>? tokenizedWords,
   }) {
     return EpubReaderState(
       book: book ?? this.book,
@@ -53,6 +58,7 @@ class EpubReaderState {
       currentText: currentText ?? this.currentText,
       storageKey: storageKey ?? this.storageKey,
       databaseBookId: databaseBookId ?? this.databaseBookId,
+      tokenizedWords: tokenizedWords ?? this.tokenizedWords,
     );
   }
 }
@@ -153,10 +159,14 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     // Convert HTML to plain text
     final text = _htmlToText(htmlContent);
 
+    // Tokenize the text so we can display the first word immediately
+    final tokens = WordTokenizer.tokenize(text);
+
     state = state.copyWith(
       currentChapterIndex: chapterIndex,
       currentWordIndex: 0,
       currentText: text,
+      tokenizedWords: tokens,
     );
   }
 
@@ -171,6 +181,9 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     // Tokenize the text (static method)
     final tokens = WordTokenizer.tokenize(state.currentText);
     if (tokens.isEmpty) return;
+
+    // Store tokenized words in state so UI can display them correctly
+    state = state.copyWith(tokenizedWords: tokens);
 
     // Listen to timing events
     _timingSubscription?.cancel();
