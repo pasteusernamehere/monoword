@@ -366,8 +366,11 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   String _htmlToText(String html) {
     if (html.isEmpty) return '';
 
-    // Simple tag stripping (for basic EPUB content)
     String text = html;
+
+    // Remove <head> section entirely (contains <title>, <meta>, etc.)
+    // This prevents duplicate titles from appearing in the output
+    text = text.replaceAll(RegExp(r'<head[^>]*>.*?</head>', dotAll: true), ' ');
 
     // Remove HTML tags
     text = text.replaceAll(RegExp(r'<[^>]*>'), ' ');
