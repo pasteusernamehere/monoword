@@ -78,9 +78,13 @@ class AppDatabase extends _$AppDatabase {
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
 
   // Progress
-  Future<ReadingProgressData?> getProgress(int bookId) => (select(
-    readingProgress,
-  )..where((t) => t.bookId.equals(bookId))).getSingleOrNull();
+  Future<ReadingProgressData?> getProgress(int bookId) async {
+    final results = await (select(readingProgress)
+          ..where((t) => t.bookId.equals(bookId)))
+        .get();
+    return results.isEmpty ? null : results.first;
+  }
+  
   Future<int> saveProgress(ReadingProgressCompanion progress) =>
       into(readingProgress).insert(progress, mode: InsertMode.insertOrReplace);
 
