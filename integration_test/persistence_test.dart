@@ -19,23 +19,31 @@ void main() {
     final dbPath = '${docsDir.path}/db.sqlite';
     final epubsDir = '${docsDir.path}/epubs';
 
+    // ignore: avoid_print
     print('\n=== PERSISTENCE TEST ===');
+    // ignore: avoid_print
     print('Documents directory: ${docsDir.path}');
+    // ignore: avoid_print
     print('Database path: $dbPath');
+    // ignore: avoid_print
     print('EPUBs directory: $epubsDir');
 
     // Check if database file exists
     final dbFile = File(dbPath);
+    // ignore: avoid_print
     print('Database file exists: ${dbFile.existsSync()}');
 
     // Check if EPUBs directory exists
     final epubsDirectory = Directory(epubsDir);
+    // ignore: avoid_print
     print('EPUBs directory exists: ${epubsDirectory.existsSync()}');
 
     if (epubsDirectory.existsSync()) {
       final files = epubsDirectory.listSync();
+    // ignore: avoid_print
       print('Files in EPUBs directory: ${files.length}');
       for (final file in files.take(5)) {
+    // ignore: avoid_print
         print('  - ${file.path}');
       }
     }
@@ -45,17 +53,21 @@ void main() {
     
     try {
       final books = await db.getAllBooks();
+    // ignore: avoid_print
       print('\nBooks in database: ${books.length}');
       
       for (final book in books) {
+    // ignore: avoid_print
         print('  - ID: ${book.id}, Title: ${book.title}, StorageKey: ${book.storageKey}');
         
         // Verify the EPUB file exists
         final epubFile = File('$epubsDir/${book.storageKey}');
+    // ignore: avoid_print
         print('    EPUB file exists: ${epubFile.existsSync()}');
         
         if (epubFile.existsSync()) {
           final size = await epubFile.length();
+    // ignore: avoid_print
           print('    EPUB file size: $size bytes');
         }
       }
@@ -65,6 +77,7 @@ void main() {
       await db.closeDatabase();
     }
 
+    // ignore: avoid_print
     print('\n=== TEST PASSED ===');
   });
 
@@ -87,8 +100,10 @@ void main() {
       final testFilename = 'test_book.epub';
       
       // Save it
+    // ignore: avoid_print
       print('\n=== SAVE TEST ===');
       final storageKey = await storage.saveDocument(testBytes, testFilename);
+    // ignore: avoid_print
       print('Saved with storage key: $storageKey');
       
       // Insert into database
@@ -99,10 +114,12 @@ void main() {
           storageKey: storageKey,
         ),
       );
+    // ignore: avoid_print
       print('Inserted book with ID: $bookId');
       
       // Retrieve it
       final retrievedBytes = await storage.loadDocument(storageKey);
+    // ignore: avoid_print
       print('Retrieved bytes length: ${retrievedBytes?.length}');
       
       expect(retrievedBytes, isNotNull);
@@ -114,6 +131,7 @@ void main() {
       expect(testBook.title, equals('Test Book'));
       expect(testBook.storageKey, equals(storageKey));
       
+    // ignore: avoid_print
       print('=== SAVE TEST PASSED ===');
       
       // Clean up

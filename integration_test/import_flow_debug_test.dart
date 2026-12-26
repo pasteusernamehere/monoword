@@ -17,8 +17,11 @@ void main() {
     final docsDir = await getApplicationDocumentsDirectory();
     final epubsDir = Directory('${docsDir.path}/epubs');
 
+    // ignore: avoid_print
     print('\n=== IMPORT CONTROLLER TEST ===');
+    // ignore: avoid_print
     print('EPUBs directory: ${epubsDir.path}');
+    // ignore: avoid_print
     print('EPUBs directory exists: ${epubsDir.existsSync()}');
 
     // Create a minimal test EPUB (just some bytes)
@@ -32,18 +35,23 @@ void main() {
 
     try {
       // Manually save a file and insert into database (simulating what import does)
+    // ignore: avoid_print
       print('\nStep 1: Save file to storage');
       final storageKey = await storage.saveDocument(testEpubBytes, 'test.epub');
+    // ignore: avoid_print
       print('Saved with key: $storageKey');
 
       // Verify file exists
       final savedFile = File('${epubsDir.path}/$storageKey');
+    // ignore: avoid_print
       print('File exists: ${savedFile.existsSync()}');
       if (savedFile.existsSync()) {
         final size = await savedFile.length();
+    // ignore: avoid_print
         print('File size: $size bytes');
       }
 
+    // ignore: avoid_print
       print('\nStep 2: Insert into database');
       final bookId = await db.insertBook(
         BooksCompanion.insert(
@@ -52,24 +60,31 @@ void main() {
           storageKey: storageKey,
         ),
       );
+    // ignore: avoid_print
       print('Inserted book with ID: $bookId');
 
+    // ignore: avoid_print
       print('\nStep 3: Verify in database');
       final books = await db.getAllBooks();
+    // ignore: avoid_print
       print('Books in database: ${books.length}');
 
       for (final book in books) {
+    // ignore: avoid_print
         print('  - ID: ${book.id}, Title: ${book.title}');
+    // ignore: avoid_print
         print('    StorageKey: ${book.storageKey}');
 
         // Check if file exists
         final epubFile = File('${epubsDir.path}/${book.storageKey}');
+    // ignore: avoid_print
         print('    File exists: ${epubFile.existsSync()}');
       }
 
       expect(books.length, greaterThan(0));
       expect(savedFile.existsSync(), isTrue);
 
+    // ignore: avoid_print
       print('\n✅ Import simulation passed');
 
       // Clean up
@@ -85,15 +100,20 @@ void main() {
     final docsDir = await getApplicationDocumentsDirectory();
     final dbPath = '${docsDir.path}/db.sqlite';
 
+    // ignore: avoid_print
     print('\n=== DATABASE FILE CHECK ===');
 
     final dbFile = File(dbPath);
+    // ignore: avoid_print
     print('Database path: $dbPath');
+    // ignore: avoid_print
     print('Database exists: ${dbFile.existsSync()}');
 
     if (dbFile.existsSync()) {
       final stat = dbFile.statSync();
+    // ignore: avoid_print
       print('Database size: ${stat.size} bytes');
+    // ignore: avoid_print
       print('Last modified: ${stat.modified}');
     }
 
@@ -103,10 +123,13 @@ void main() {
     try {
       // Try to query the books table
       final books = await db.getAllBooks();
+    // ignore: avoid_print
       print('\nQuery successful - books table exists');
+    // ignore: avoid_print
       print('Books count: ${books.length}');
 
     } catch (e) {
+    // ignore: avoid_print
       print('\n❌ Error querying database: $e');
       rethrow;
     } finally {
