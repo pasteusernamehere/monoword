@@ -118,6 +118,10 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       ),
       body: Column(
         children: [
+          // Chapter navigation bar
+          if (readerState.book != null && readerState.book!.chapters.isNotEmpty)
+            _buildChapterNavigation(readerState),
+          
           Expanded(
             child: Center(
               child: OrpWordDisplay(
@@ -160,5 +164,64 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     if (state.currentWordIndex >= state.tokenizedWords.length) return '';
     
     return state.tokenizedWords[state.currentWordIndex].text;
+  }
+
+  /// Build chapter navigation bar with previous/next buttons and chapter indicator.
+  Widget _buildChapterNavigation(EpubReaderState readerState) {
+    final book = readerState.book!;
+    final currentChapter = readerState.currentChapterIndex;
+    final totalChapters = book.chapters.length;
+    
+    if (totalChapters == 0) return const SizedBox.shrink();
+    
+    final chapterTitle = book.chapters[currentChapter].title ?? 'Chapter ${currentChapter + 1}';
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
+        border: Border(
+          bottom: BorderSide(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          // Previous chapter button
+          IconButton(
+            icon: const Icon(Icons.skip_previous),
+            onPressed: currentChapter > 0
+                ? () {
+                    ref.read(epubReaderControllerProvider.notifier).previousChapter();
+                  }
+                : null,
+            tooltip: 'Previous chapter',
+          ),
+          
+          // Chapter indicator
+          Expanded(
+            child: Text(
+              '${currentChapter + 1} / $totalChapters: $chapterTitle',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          
+          // Next chapter button
+          IconButton(
+            icon: const Icon(Icons.skip_next),
+            onPressed: currentChapter < totalChapters - 1
+                ? () {
+                    ref.read(epubReaderControllerProvider.notifier).nextChapter();
+                  }
+                : null,
+            tooltip: 'Next chapter',
+          ),
+        ],
+      ),
+    );
   }
 }
