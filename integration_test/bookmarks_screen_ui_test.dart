@@ -5,12 +5,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/app/router.dart';
+import 'package:rsvp_reader/features/bookmarks/presentation/bookmarks_list_screen.dart';
 import 'package:rsvp_reader/features/bookmarks/application/bookmark_controller.dart';
 
 // ignore_for_file: avoid_print
 
 /// UI automation tests for Bookmarks List Screen.
+/// 
+/// These tests actually render the BookmarksListScreen widget and interact
+/// with it through the UI, proving the feature works end-to-end.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -24,35 +27,29 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(db),
         ],
-        child: MaterialApp.router(
-          routerConfig: createRouter(),
+        child: MaterialApp(
+          home: BookmarksListScreen(bookId: '1'),
         ),
       ),
     );
 
     await tester.pumpAndSettle();
 
-    // Navigate to bookmarks (assuming route exists)
-    // For now, we'll test the controller directly
-    
-    final container = ProviderContainer(
-      overrides: [
-        databaseProvider.overrideWithValue(db),
-      ],
-    );
-    addTearDown(container.dispose);
+    // Verify the screen renders with app bar
+    expect(find.text('Bookmarks'), findsOneWidget);
+    print('✅ Screen renders with "Bookmarks" title');
 
-    // Verify no bookmarks initially
-    final bookmarks = container.read(bookmarkControllerProvider);
-    expect(bookmarks, isEmpty);
-    print('✅ No bookmarks initially');
+    // Verify empty state is shown
+    expect(find.text('No bookmarks yet'), findsOneWidget);
+    expect(find.text('Bookmark positions while reading to save them here'), findsOneWidget);
+    print('✅ Empty state displays correctly');
 
     await db.closeDatabase();
 
     print('\n=== BOOKMARKS SCREEN EMPTY STATE TEST PASSED ===');
   });
 
-  testWidgets('Can create and display bookmark', (WidgetTester tester) async {
+  testWidgets('Can create and display bookmark in UI', (WidgetTester tester) async {
     print('\n=== BOOKMARK CREATION AND DISPLAY TEST ===');
 
     final db = AppDatabase.forTesting();
@@ -72,36 +69,53 @@ void main() {
     );
     addTearDown(container.dispose);
 
+    // Create a bookmark through the controller
     final controller = container.read(bookmarkControllerProvider.notifier);
-
-    // Create a bookmark
     await controller.addBookmark(
       bookId: bookId,
       chapterIndex: 1,
       wordIndex: 100,
-      description: 'Test bookmark',
+      description: 'Important passage',
+    );
+
+    // Render the screen with the bookmark
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: BookmarksListScreen(bookId: bookId.toString()),
+        ),
+      ),
     );
 
     await tester.pumpAndSettle();
 
-    // Verify bookmark was created
-    final bookmarks = container.read(bookmarkControllerProvider);
-    expect(bookmarks.length, equals(1));
-    expect(bookmarks.first.bookId, equals(bookId));
-    expect(bookmarks.first.chapterIndex, equals(1));
-    expect(bookmarks.first.wordIndex, equals(100));
-    print('✅ Bookmark created successfully');
+    // Verify the bookmark appears in the UI
+    expect(find.text('Bookmarks'), findsOneWidget);
+    print('✅ Screen renders');
+
+    // Verify bookmark card is displayed with correct information
+    expect(find.text('Chapter 2, Word 100'), findsOneWidget);
+    print('✅ Bookmark displays "Chapter 2, Word 100"');
+
+    expect(find.text('Important passage'), findsOneWidget);
+    print('✅ Bookmark description displays');
+
+    // Verify empty state is NOT shown
+    expect(find.text('No bookmarks yet'), findsNothing);
+    print('✅ Empty state is not shown when bookmark exists');
 
     await db.closeDatabase();
 
     print('\n=== BOOKMARK CREATION AND DISPLAY TEST PASSED ===');
   });
 
-  testWidgets('Can delete bookmark', (WidgetTester tester) async {
+  testWidgets('Can delete bookmark from UI', (WidgetTester tester) async {
     print('\n=== BOOKMARK DELETION TEST ===');
 
     final db = AppDatabase.forTesting();
     
+    // Insert a test book
     final bookId = await db.insertBook(
       BooksCompanion.insert(
         title: 'Test Book',
@@ -116,37 +130,50 @@ void main() {
     );
     addTearDown(container.dispose);
 
+    // Create a bookmark through the controller
     final controller = container.read(bookmarkControllerProvider.notifier);
-
-    // Create a bookmark
     await controller.addBookmark(
       bookId: bookId,
-      chapterIndex: 1,
+      chapterIndex: 0,
       wordIndex: 50,
       description: 'To be deleted',
     );
 
-    var bookmarks = container.read(bookmarkControllerProvider);
-    expect(bookmarks.length, equals(1));
-    print('✅ Bookmark created');
-
-    // Delete the bookmark
-    final bookmarkId = bookmarks.first.id;
-    await controller.deleteBookmark(bookmarkId);
+    // Render the screen with the bookmark
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: BookmarksListScreen(bookId: bookId.toString()),
+        ),
+      ),
+    );
 
     await tester.pumpAndSettle();
 
-    // Verify bookmark was deleted
-    bookmarks = container.read(bookmarkControllerProvider);
-    expect(bookmarks, isEmpty);
-    print('✅ Bookmark deleted successfully');
+    // Verify bookmark is displayed
+    expect(find.text('Chapter 1, Word 50'), findsOneWidget);
+    print('✅ Bookmark initially displayed');
+
+    // Tap the delete button
+    final deleteButton = find.byIcon(Icons.delete_outline);
+    expect(deleteButton, findsOneWidget);
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
+
+    // Verify bookmark is removed and empty state appears
+    expect(find.text('Chapter 1, Word 50'), findsNothing);
+    print('✅ Bookmark removed from UI');
+
+    expect(find.text('No bookmarks yet'), findsOneWidget);
+    print('✅ Empty state shown after deletion');
 
     await db.closeDatabase();
 
     print('\n=== BOOKMARK DELETION TEST PASSED ===');
   });
 
-  testWidgets('Bookmarks are filtered by book ID', (WidgetTester tester) async {
+  testWidgets('Bookmarks are filtered by book ID in UI', (WidgetTester tester) async {
     print('\n=== BOOKMARK FILTERING TEST ===');
 
     final db = AppDatabase.forTesting();
@@ -178,30 +205,39 @@ void main() {
     // Create bookmarks for both books
     await controller.addBookmark(
       bookId: bookId1,
-      chapterIndex: 1,
+      chapterIndex: 0,
       wordIndex: 10,
       description: 'Book 1 bookmark',
     );
     
     await controller.addBookmark(
       bookId: bookId2,
-      chapterIndex: 2,
+      chapterIndex: 1,
       wordIndex: 20,
       description: 'Book 2 bookmark',
     );
 
+    // Render screen for Book 1 only
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: MaterialApp(
+          home: BookmarksListScreen(bookId: bookId1.toString()),
+        ),
+      ),
+    );
+
     await tester.pumpAndSettle();
 
-    // Verify both bookmarks exist
-    final bookmarks = container.read(bookmarkControllerProvider);
-    expect(bookmarks.length, equals(2));
-    print('✅ Created bookmarks for both books');
+    // Verify only Book 1's bookmark is shown
+    expect(find.text('Chapter 1, Word 10'), findsOneWidget);
+    print('✅ Book 1 bookmark displayed');
 
-    // Filter by bookId1
-    final book1Bookmarks = bookmarks.where((b) => b.bookId == bookId1).toList();
-    expect(book1Bookmarks.length, equals(1));
-    expect(book1Bookmarks.first.chapterIndex, equals(1));
-    print('✅ Bookmarks filtered correctly by book ID');
+    expect(find.text('Book 1 bookmark'), findsOneWidget);
+    print('✅ Book 1 description shown');
+
+    expect(find.text('Chapter 2, Word 20'), findsNothing);
+    print('✅ Book 2 bookmark NOT shown (correctly filtered)');
 
     await db.closeDatabase();
 
