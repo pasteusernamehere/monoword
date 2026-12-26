@@ -1,9 +1,6 @@
-import 'dart:typed_data';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/platform/providers.dart';
 import '../application/library_controller.dart';
 
 /// Card widget displaying a book in the library grid.
@@ -18,41 +15,6 @@ class BookCard extends ConsumerStatefulWidget {
 }
 
 class _BookCardState extends ConsumerState<BookCard> {
-  Uint8List? _coverBytes;
-  bool _isLoadingCover = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _loadCoverImage();
-  }
-
-  Future<void> _loadCoverImage() async {
-    if (widget.book.coverImagePath == null) return;
-    
-    setState(() {
-      _isLoadingCover = true;
-    });
-    
-    try {
-      final storage = ref.read(documentStorageProvider);
-      final bytes = await storage.loadDocument(widget.book.coverImagePath!);
-      
-      if (mounted) {
-        setState(() {
-          _coverBytes = bytes;
-          _isLoadingCover = false;
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() {
-          _isLoadingCover = false;
-        });
-      }
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return Card(
@@ -63,7 +25,7 @@ class _BookCardState extends ConsumerState<BookCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Cover image or placeholder - give it more space
+            // Cover image or placeholder - use bytes from database for instant loading
             Expanded(
               flex: 3,
               child: Container(
@@ -104,26 +66,13 @@ class _BookCardState extends ConsumerState<BookCard> {
   }
 
   Widget _buildCoverImage(BuildContext context) {
-    // Show loading indicator while loading
-    if (_isLoadingCover) {
-      return Center(
-        child: SizedBox(
-          width: 24,
-          height: 24,
-          child: CircularProgressIndicator(
-            strokeWidth: 2,
-            valueColor: AlwaysStoppedAnimation<Color>(
-              Theme.of(context).colorScheme.onPrimaryContainer,
-            ),
-          ),
-        ),
-      );
-    }
+    // Use cover image bytes from database for instant loading (no disk I/O)
+    final coverBytes = widget.book.coverImageBytes;
     
-    // Show cover image if loaded
-    if (_coverBytes != null && _coverBytes!.isNotEmpty) {
+    // Show cover image if available in database
+    if (coverBytes != null && coverBytes.isNotEmpty) {
       return Image.memory(
-        _coverBytes!,
+        coverBytes,
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,
@@ -133,7 +82,7 @@ class _BookCardState extends ConsumerState<BookCard> {
       );
     }
     
-    // Show placeholder if no cover or failed to load
+    // Show placeholder if no cover in database
     return _buildPlaceholder(context);
   }
 

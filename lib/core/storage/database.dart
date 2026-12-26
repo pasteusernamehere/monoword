@@ -14,6 +14,7 @@ class Books extends Table {
   TextColumn get author => text().nullable()();
   TextColumn get storageKey => text().withLength(min: 1)();
   TextColumn get coverImagePath => text().nullable()();
+  BlobColumn get coverImageBytes => blob().nullable()(); // Store cover image directly in DB for instant loading
   DateTimeColumn get importedAt => dateTime().withDefault(currentDate)();
 }
 

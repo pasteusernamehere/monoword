@@ -150,7 +150,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               child: IconButton(
                 icon: const Icon(Icons.arrow_back),
                 onPressed: () {
-                  context.go('/');
+                  // Use Navigator.pop for reliable back navigation
+                  Navigator.of(context).pop();
                 },
                 tooltip: 'Back to Library',
                 style: IconButton.styleFrom(
@@ -232,7 +233,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            // Navigate back to the library
+            // Save progress before navigating back (pauseReading saves progress)
+            ref.read(epubReaderControllerProvider.notifier).pauseReading();
             context.go('/');
           },
           tooltip: 'Back to Library',

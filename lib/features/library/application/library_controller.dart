@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/database.dart';
@@ -37,6 +39,7 @@ class LibraryBook {
     required this.title,
     required this.author,
     this.coverImagePath,
+    this.coverImageBytes,
     this.lastOpenedAt,
     this.progressPercent,
   });
@@ -45,6 +48,7 @@ class LibraryBook {
   final String title;
   final String author;
   final String? coverImagePath;
+  final Uint8List? coverImageBytes; // Stored directly in DB for instant loading
   final DateTime? lastOpenedAt;
   final double? progressPercent;
 }
@@ -74,6 +78,7 @@ class LibraryController extends StateNotifier<LibraryState> {
             title: book.title,
             author: book.author ?? 'Unknown Author',
             coverImagePath: book.coverImagePath,
+            coverImageBytes: book.coverImageBytes,
             lastOpenedAt: progress?.updatedAt,
             progressPercent: _calculateProgress(progress),
           );

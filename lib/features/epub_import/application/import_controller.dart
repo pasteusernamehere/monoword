@@ -87,7 +87,7 @@ class ImportController {
         }
       }
 
-      // Step 5: Insert into database
+      // Step 5: Insert into database (store cover image bytes directly for instant loading)
       onProgress?.call(0.8);
       await _database.insertBook(
         BooksCompanion.insert(
@@ -95,6 +95,7 @@ class ImportController {
           author: Value(book.author),
           storageKey: storageKey,
           coverImagePath: Value(coverImagePath),
+          coverImageBytes: Value(book.coverImageBytes),
         ),
       );
 

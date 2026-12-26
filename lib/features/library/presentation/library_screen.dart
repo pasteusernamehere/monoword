@@ -50,11 +50,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           final importController = ref.read(importControllerProvider);
           
           try {
-            // Show loading indicator
-            ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Select an EPUB file to import...')),
-            );
-            
             final result = await importController.importBook();
             
             if (!context.mounted) return;

@@ -357,38 +357,13 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     return false;
   }
 
-  /// Check if a chapter is front matter (cover, TOC, title page, etc.).
+  /// Check if a chapter is front matter that should be skipped on initial load.
+  /// 
+  /// Only skips the cover page, not the table of contents or other front matter.
+  /// Users expect to see the TOC after the cover art page.
   bool _isFrontMatterChapter(EpubChapter chapter) {
-    final title = chapter.title?.toLowerCase() ?? '';
-    final fileName = chapter.contentFileName.toLowerCase();
-    
-    // Skip cover
-    if (_isCoverChapter(chapter)) return true;
-    
-    // Skip table of contents
-    if (title.contains('table of contents') || 
-        title.contains('contents') ||
-        fileName.contains('toc')) {
-      return true;
-    }
-    
-    // Skip other front matter
-    if (title.contains('title page') ||
-        title.contains('copyright') ||
-        title.contains('dedication') ||
-        title.contains('acknowledg') ||
-        title.contains('epigraph') ||
-        title.contains('foreword') ||
-        title.contains('preface') ||
-        fileName.contains('_tp_') ||  // title page
-        fileName.contains('_cop_') || // copyright
-        fileName.contains('_ded_') || // dedication
-        fileName.contains('_ack_') || // acknowledgements
-        fileName.contains('_epi_')) { // epigraph
-      return true;
-    }
-    
-    return false;
+    // Only skip the actual cover page
+    return _isCoverChapter(chapter);
   }
 
   /// Skip forward within current chapter.

@@ -63,6 +63,18 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _coverImageBytesMeta = const VerificationMeta(
+    'coverImageBytes',
+  );
+  @override
+  late final GeneratedColumn<Uint8List> coverImageBytes =
+      GeneratedColumn<Uint8List>(
+        'cover_image_bytes',
+        aliasedName,
+        true,
+        type: DriftSqlType.blob,
+        requiredDuringInsert: false,
+      );
   static const VerificationMeta _importedAtMeta = const VerificationMeta(
     'importedAt',
   );
@@ -82,6 +94,7 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     author,
     storageKey,
     coverImagePath,
+    coverImageBytes,
     importedAt,
   ];
   @override
@@ -130,6 +143,15 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
         ),
       );
     }
+    if (data.containsKey('cover_image_bytes')) {
+      context.handle(
+        _coverImageBytesMeta,
+        coverImageBytes.isAcceptableOrUnknown(
+          data['cover_image_bytes']!,
+          _coverImageBytesMeta,
+        ),
+      );
+    }
     if (data.containsKey('imported_at')) {
       context.handle(
         _importedAtMeta,
@@ -165,6 +187,10 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
         DriftSqlType.string,
         data['${effectivePrefix}cover_image_path'],
       ),
+      coverImageBytes: attachedDatabase.typeMapping.read(
+        DriftSqlType.blob,
+        data['${effectivePrefix}cover_image_bytes'],
+      ),
       importedAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}imported_at'],
@@ -184,6 +210,7 @@ class Book extends DataClass implements Insertable<Book> {
   final String? author;
   final String storageKey;
   final String? coverImagePath;
+  final Uint8List? coverImageBytes;
   final DateTime importedAt;
   const Book({
     required this.id,
@@ -191,6 +218,7 @@ class Book extends DataClass implements Insertable<Book> {
     this.author,
     required this.storageKey,
     this.coverImagePath,
+    this.coverImageBytes,
     required this.importedAt,
   });
   @override
@@ -204,6 +232,9 @@ class Book extends DataClass implements Insertable<Book> {
     map['storage_key'] = Variable<String>(storageKey);
     if (!nullToAbsent || coverImagePath != null) {
       map['cover_image_path'] = Variable<String>(coverImagePath);
+    }
+    if (!nullToAbsent || coverImageBytes != null) {
+      map['cover_image_bytes'] = Variable<Uint8List>(coverImageBytes);
     }
     map['imported_at'] = Variable<DateTime>(importedAt);
     return map;
@@ -220,6 +251,9 @@ class Book extends DataClass implements Insertable<Book> {
       coverImagePath: coverImagePath == null && nullToAbsent
           ? const Value.absent()
           : Value(coverImagePath),
+      coverImageBytes: coverImageBytes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(coverImageBytes),
       importedAt: Value(importedAt),
     );
   }
@@ -235,6 +269,7 @@ class Book extends DataClass implements Insertable<Book> {
       author: serializer.fromJson<String?>(json['author']),
       storageKey: serializer.fromJson<String>(json['storageKey']),
       coverImagePath: serializer.fromJson<String?>(json['coverImagePath']),
+      coverImageBytes: serializer.fromJson<Uint8List?>(json['coverImageBytes']),
       importedAt: serializer.fromJson<DateTime>(json['importedAt']),
     );
   }
@@ -247,6 +282,7 @@ class Book extends DataClass implements Insertable<Book> {
       'author': serializer.toJson<String?>(author),
       'storageKey': serializer.toJson<String>(storageKey),
       'coverImagePath': serializer.toJson<String?>(coverImagePath),
+      'coverImageBytes': serializer.toJson<Uint8List?>(coverImageBytes),
       'importedAt': serializer.toJson<DateTime>(importedAt),
     };
   }
@@ -257,6 +293,7 @@ class Book extends DataClass implements Insertable<Book> {
     Value<String?> author = const Value.absent(),
     String? storageKey,
     Value<String?> coverImagePath = const Value.absent(),
+    Value<Uint8List?> coverImageBytes = const Value.absent(),
     DateTime? importedAt,
   }) => Book(
     id: id ?? this.id,
@@ -266,6 +303,9 @@ class Book extends DataClass implements Insertable<Book> {
     coverImagePath: coverImagePath.present
         ? coverImagePath.value
         : this.coverImagePath,
+    coverImageBytes: coverImageBytes.present
+        ? coverImageBytes.value
+        : this.coverImageBytes,
     importedAt: importedAt ?? this.importedAt,
   );
   Book copyWithCompanion(BooksCompanion data) {
@@ -279,6 +319,9 @@ class Book extends DataClass implements Insertable<Book> {
       coverImagePath: data.coverImagePath.present
           ? data.coverImagePath.value
           : this.coverImagePath,
+      coverImageBytes: data.coverImageBytes.present
+          ? data.coverImageBytes.value
+          : this.coverImageBytes,
       importedAt: data.importedAt.present
           ? data.importedAt.value
           : this.importedAt,
@@ -293,14 +336,22 @@ class Book extends DataClass implements Insertable<Book> {
           ..write('author: $author, ')
           ..write('storageKey: $storageKey, ')
           ..write('coverImagePath: $coverImagePath, ')
+          ..write('coverImageBytes: $coverImageBytes, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, title, author, storageKey, coverImagePath, importedAt);
+  int get hashCode => Object.hash(
+    id,
+    title,
+    author,
+    storageKey,
+    coverImagePath,
+    $driftBlobEquality.hash(coverImageBytes),
+    importedAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -310,6 +361,10 @@ class Book extends DataClass implements Insertable<Book> {
           other.author == this.author &&
           other.storageKey == this.storageKey &&
           other.coverImagePath == this.coverImagePath &&
+          $driftBlobEquality.equals(
+            other.coverImageBytes,
+            this.coverImageBytes,
+          ) &&
           other.importedAt == this.importedAt);
 }
 
@@ -319,6 +374,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
   final Value<String?> author;
   final Value<String> storageKey;
   final Value<String?> coverImagePath;
+  final Value<Uint8List?> coverImageBytes;
   final Value<DateTime> importedAt;
   const BooksCompanion({
     this.id = const Value.absent(),
@@ -326,6 +382,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     this.author = const Value.absent(),
     this.storageKey = const Value.absent(),
     this.coverImagePath = const Value.absent(),
+    this.coverImageBytes = const Value.absent(),
     this.importedAt = const Value.absent(),
   });
   BooksCompanion.insert({
@@ -334,6 +391,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     this.author = const Value.absent(),
     required String storageKey,
     this.coverImagePath = const Value.absent(),
+    this.coverImageBytes = const Value.absent(),
     this.importedAt = const Value.absent(),
   }) : title = Value(title),
        storageKey = Value(storageKey);
@@ -343,6 +401,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     Expression<String>? author,
     Expression<String>? storageKey,
     Expression<String>? coverImagePath,
+    Expression<Uint8List>? coverImageBytes,
     Expression<DateTime>? importedAt,
   }) {
     return RawValuesInsertable({
@@ -351,6 +410,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
       if (author != null) 'author': author,
       if (storageKey != null) 'storage_key': storageKey,
       if (coverImagePath != null) 'cover_image_path': coverImagePath,
+      if (coverImageBytes != null) 'cover_image_bytes': coverImageBytes,
       if (importedAt != null) 'imported_at': importedAt,
     });
   }
@@ -361,6 +421,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
     Value<String?>? author,
     Value<String>? storageKey,
     Value<String?>? coverImagePath,
+    Value<Uint8List?>? coverImageBytes,
     Value<DateTime>? importedAt,
   }) {
     return BooksCompanion(
@@ -369,6 +430,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
       author: author ?? this.author,
       storageKey: storageKey ?? this.storageKey,
       coverImagePath: coverImagePath ?? this.coverImagePath,
+      coverImageBytes: coverImageBytes ?? this.coverImageBytes,
       importedAt: importedAt ?? this.importedAt,
     );
   }
@@ -391,6 +453,9 @@ class BooksCompanion extends UpdateCompanion<Book> {
     if (coverImagePath.present) {
       map['cover_image_path'] = Variable<String>(coverImagePath.value);
     }
+    if (coverImageBytes.present) {
+      map['cover_image_bytes'] = Variable<Uint8List>(coverImageBytes.value);
+    }
     if (importedAt.present) {
       map['imported_at'] = Variable<DateTime>(importedAt.value);
     }
@@ -405,6 +470,7 @@ class BooksCompanion extends UpdateCompanion<Book> {
           ..write('author: $author, ')
           ..write('storageKey: $storageKey, ')
           ..write('coverImagePath: $coverImagePath, ')
+          ..write('coverImageBytes: $coverImageBytes, ')
           ..write('importedAt: $importedAt')
           ..write(')'))
         .toString();
@@ -1819,6 +1885,7 @@ typedef $$BooksTableCreateCompanionBuilder = BooksCompanion Function({
   Value<String?> author,
   required String storageKey,
   Value<String?> coverImagePath,
+  Value<Uint8List?> coverImageBytes,
   Value<DateTime> importedAt,
 });
 typedef $$BooksTableUpdateCompanionBuilder = BooksCompanion Function({
@@ -1827,6 +1894,7 @@ typedef $$BooksTableUpdateCompanionBuilder = BooksCompanion Function({
   Value<String?> author,
   Value<String> storageKey,
   Value<String?> coverImagePath,
+  Value<Uint8List?> coverImageBytes,
   Value<DateTime> importedAt,
 });
 
@@ -1923,6 +1991,11 @@ class $$BooksTableFilterComposer extends Composer<_$AppDatabase, $BooksTable> {
 
   ColumnFilters<String> get coverImagePath => $composableBuilder(
     column: $table.coverImagePath,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<Uint8List> get coverImageBytes => $composableBuilder(
+    column: $table.coverImageBytes,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -2041,6 +2114,11 @@ class $$BooksTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<Uint8List> get coverImageBytes => $composableBuilder(
+    column: $table.coverImageBytes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get importedAt => $composableBuilder(
     column: $table.importedAt,
     builder: (column) => ColumnOrderings(column),
@@ -2072,6 +2150,11 @@ class $$BooksTableAnnotationComposer
 
   GeneratedColumn<String> get coverImagePath => $composableBuilder(
     column: $table.coverImagePath,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<Uint8List> get coverImageBytes => $composableBuilder(
+    column: $table.coverImageBytes,
     builder: (column) => column,
   );
 
@@ -2193,6 +2276,7 @@ class $$BooksTableTableManager
                 Value<String?> author = const Value.absent(),
                 Value<String> storageKey = const Value.absent(),
                 Value<String?> coverImagePath = const Value.absent(),
+                Value<Uint8List?> coverImageBytes = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
               }) => BooksCompanion(
                 id: id,
@@ -2200,6 +2284,7 @@ class $$BooksTableTableManager
                 author: author,
                 storageKey: storageKey,
                 coverImagePath: coverImagePath,
+                coverImageBytes: coverImageBytes,
                 importedAt: importedAt,
               ),
           createCompanionCallback:
@@ -2209,6 +2294,7 @@ class $$BooksTableTableManager
                 Value<String?> author = const Value.absent(),
                 required String storageKey,
                 Value<String?> coverImagePath = const Value.absent(),
+                Value<Uint8List?> coverImageBytes = const Value.absent(),
                 Value<DateTime> importedAt = const Value.absent(),
               }) => BooksCompanion.insert(
                 id: id,
@@ -2216,6 +2302,7 @@ class $$BooksTableTableManager
                 author: author,
                 storageKey: storageKey,
                 coverImagePath: coverImagePath,
+                coverImageBytes: coverImageBytes,
                 importedAt: importedAt,
               ),
           withReferenceMapper: (p0) => p0
