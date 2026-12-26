@@ -121,9 +121,17 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         currentWordIndex: savedProgress.wordIndex,
       );
     } else {
-      // No saved progress - start from the beginning (TOC/first chapter)
-      // User expects to start from the table of contents, not skip ahead
-      state = state.copyWith(currentChapterIndex: 0);
+      // No saved progress - find first non-cover, non-front-matter chapter
+      // Skip cover, table of contents, and other front matter
+      int startIndex = 0;
+      for (int i = 0; i < book.chapters.length; i++) {
+        final chapter = book.chapters[i];
+        if (!_isFrontMatterChapter(chapter)) {
+          startIndex = i;
+          break;
+        }
+      }
+      state = state.copyWith(currentChapterIndex: startIndex);
     }
 
     // Load the first chapter
@@ -301,9 +309,45 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   /// Check if a chapter is a cover page.
   bool _isCoverChapter(EpubChapter chapter) {
     final title = chapter.title?.toLowerCase() ?? '';
+    final fileName = chapter.contentFileName.toLowerCase();
     return title.contains('cover') || 
            title == 'cover' ||
-           title.contains('front cover');
+           title.contains('front cover') ||
+           fileName.contains('cov');
+  }
+
+  /// Check if a chapter is front matter (cover, TOC, title page, etc.).
+  bool _isFrontMatterChapter(EpubChapter chapter) {
+    final title = chapter.title?.toLowerCase() ?? '';
+    final fileName = chapter.contentFileName.toLowerCase();
+    
+    // Skip cover
+    if (_isCoverChapter(chapter)) return true;
+    
+    // Skip table of contents
+    if (title.contains('table of contents') || 
+        title.contains('contents') ||
+        fileName.contains('toc')) {
+      return true;
+    }
+    
+    // Skip other front matter
+    if (title.contains('title page') ||
+        title.contains('copyright') ||
+        title.contains('dedication') ||
+        title.contains('acknowledg') ||
+        title.contains('epigraph') ||
+        title.contains('foreword') ||
+        title.contains('preface') ||
+        fileName.contains('_tp_') ||  // title page
+        fileName.contains('_cop_') || // copyright
+        fileName.contains('_ded_') || // dedication
+        fileName.contains('_ack_') || // acknowledgements
+        fileName.contains('_epi_')) { // epigraph
+      return true;
+    }
+    
+    return false;
   }
 
   /// Skip forward within current chapter.

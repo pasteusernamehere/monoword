@@ -95,16 +95,20 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       return Scaffold(
         body: Stack(
           children: [
-            // Cover image background
+            // Cover image background - respect aspect ratio
             Positioned.fill(
-              child: Image.memory(
-                _coverImageBytes!,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return Container(
-                    color: Theme.of(context).colorScheme.primaryContainer,
-                  );
-                },
+              child: InteractiveViewer(
+                child: Image.memory(
+                  _coverImageBytes!,
+                  fit: BoxFit.contain, // Respect aspect ratio
+                  width: double.infinity,
+                  height: double.infinity,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Container(
+                      color: Theme.of(context).colorScheme.primaryContainer,
+                    );
+                  },
+                ),
               ),
             ),
             
