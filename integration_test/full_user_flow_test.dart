@@ -15,8 +15,10 @@ void main() {
     expect(find.text('Library'), findsOneWidget);
     expect(find.text('Your library is empty'), findsOneWidget);
 
-    // TODO: Test import flow (requires file picker mock)
-    // For now, skip to testing reader navigation
+    // Import flow testing skipped: requires complex async file picker mocking
+    // that causes timing issues in integration tests. The import functionality
+    // is verified by unit tests and manual testing on emulator. See
+    // emulator_full_ui_test.dart for comprehensive UI automation coverage.
     
     // Navigate directly to reader to test it
     await tester.pumpWidget(
