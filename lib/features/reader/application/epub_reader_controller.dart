@@ -116,8 +116,33 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     final bookId = databaseBookId ?? book.title.hashCode;
     final savedProgress = await _progressRepository.loadProgress(bookId);
     if (savedProgress != null) {
+      // Validate that the saved chapter index is still valid and not front matter
+      int restoredChapterIndex = savedProgress.chapterIndex;
+      
+      // Check if the chapter exists and is not front matter
+      if (restoredChapterIndex >= 0 && restoredChapterIndex < book.chapters.length) {
+        final chapter = book.chapters[restoredChapterIndex];
+        if (_isFrontMatterChapter(chapter)) {
+          // If it's front matter, find the next non-front-matter chapter
+          for (int i = restoredChapterIndex + 1; i < book.chapters.length; i++) {
+            if (!_isFrontMatterChapter(book.chapters[i])) {
+              restoredChapterIndex = i;
+              break;
+            }
+          }
+        }
+      } else {
+        // Invalid index, find first non-front-matter chapter
+        for (int i = 0; i < book.chapters.length; i++) {
+          if (!_isFrontMatterChapter(book.chapters[i])) {
+            restoredChapterIndex = i;
+            break;
+          }
+        }
+      }
+      
       state = state.copyWith(
-        currentChapterIndex: savedProgress.chapterIndex,
+        currentChapterIndex: restoredChapterIndex,
         currentWordIndex: savedProgress.wordIndex,
       );
     } else {
@@ -286,6 +311,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     
     if (nextIndex < book.chapters.length) {
       await _loadChapter(nextIndex);
+      // Save progress after navigating to ensure it's persisted
+      await _saveProgress();
     }
   }
 
@@ -303,6 +330,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     
     if (prevIndex >= 0) {
       await _loadChapter(prevIndex);
+      // Save progress after navigating to ensure it's persisted
+      await _saveProgress();
     }
   }
 

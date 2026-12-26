@@ -81,13 +81,19 @@ class AppDatabase extends _$AppDatabase {
   // Progress
   Future<ReadingProgressData?> getProgress(int bookId) async {
     final results = await (select(readingProgress)
-          ..where((t) => t.bookId.equals(bookId)))
+          ..where((t) => t.bookId.equals(bookId))
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
         .get();
     return results.isEmpty ? null : results.first;
   }
   
-  Future<int> saveProgress(ReadingProgressCompanion progress) =>
-      into(readingProgress).insert(progress, mode: InsertMode.insertOrReplace);
+  Future<int> saveProgress(ReadingProgressCompanion progress) async {
+    // Delete any existing progress for this book to ensure only one entry per book
+    await (delete(readingProgress)..where((t) => t.bookId.equals(progress.bookId.value))).go();
+    
+    // Insert the new progress
+    return into(readingProgress).insert(progress);
+  }
 
   // Bookmarks
   Future<List<Bookmark>> getBookmarks(int bookId) =>
