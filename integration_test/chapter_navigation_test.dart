@@ -15,6 +15,8 @@ import 'package:rsvp_reader/core/platform/providers.dart';
 import 'package:rsvp_reader/app/router.dart';
 import 'package:rsvp_reader/core/platform/document_picker.dart';
 
+// ignore_for_file: avoid_print
+
 /// Test that verifies chapter navigation works correctly.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
