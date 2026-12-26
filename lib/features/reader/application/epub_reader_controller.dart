@@ -238,8 +238,11 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
       }
     });
 
-    // Start timing engine with pre-tokenized words
-    _timingEngine.startWithTokenizedWords(words: tokens);
+    // Start timing engine from the current word index (resume support)
+    _timingEngine.startWithTokenizedWordsFromIndex(
+      words: tokens,
+      startIndex: state.currentWordIndex,
+    );
     state = state.copyWith(isReading: true);
   }
 

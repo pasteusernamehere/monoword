@@ -78,6 +78,19 @@ class TimingEngine {
     _scheduleNextWord();
   }
 
+  /// Start presenting pre-tokenized words from a specific index
+  void startWithTokenizedWordsFromIndex({
+    required List<TokenizedWord> words,
+    required int startIndex,
+  }) {
+    _words = words;
+    _currentIndex = startIndex.clamp(0, words.length - 1);
+    _isRunning = true;
+    _isPaused = false;
+
+    _scheduleNextWord();
+  }
+
   /// Pause word presentation
   void pause() {
     if (!_isRunning || _isPaused) return;
