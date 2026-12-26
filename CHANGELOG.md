@@ -7,17 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [1.0.0] - 2026-12-25
 
+Initial Release
+
 ### Added
 - **EPUB Import**: Import EPUB files from device storage with progress tracking
 - **RSVP Reading Engine**: Rapid Serial Visual Presentation with ORP (Optimal Recognition Point) highlighting
 - **Library Management**: View and manage imported books with reading progress
 - **Reading Progress Persistence**: Automatic saving and restoration of reading position
-- **Bookmark System**: Create and manage bookmarks at any position in a book
+- **Bookmarks**: Create and manage bookmarks at any position in a book
 - **User Settings**: Customize WPM, font size, ORP highlighting, and more
 - **Database Backend**: Persistent SQLite database via Drift for all user data
 - **Lazy Loading**: Efficient memory usage for large EPUB files (50MB+)
 - **Cross-Platform Support**: Android (primary) and iOS support
 - **Comprehensive Testing**: 210+ unit, widget, integration, and performance tests
+- **Accessibility**: Screen Reader support and semantic labels
 
 ### Technical Features
 - Feature-oriented modular architecture
@@ -33,10 +36,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Smooth 60fps reading experience
 - Memory usage optimized for large files
 
-### Security
+### Privacy & Security
 - All data stored locally (no cloud dependencies)
 - No network permissions required
 - Offline-first design
+- No data collection - we do not collect any user data
+- Privacy focused by design
 
 ## [Unreleased]
 

@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/platform/document_storage.dart';
+import '../../../core/platform/providers.dart';
 import '../../../core/storage/database_provider.dart';
 import '../../bookmarks/application/bookmark_controller.dart';
+import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
 import 'orp_word_display.dart';
@@ -27,6 +30,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     // Load the book when screen initializes
     Future.microtask(() async {
       final db = ref.read(databaseProvider);
+      final storage = ref.read(documentStorageProvider);
+      final controller = ref.read(epubReaderControllerProvider.notifier);
       
       try {
         // Get book from database
@@ -37,11 +42,21 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         if (bookData == null) return;
         
         // Load the EPUB bytes from storage
-        // TODO: This requires DocumentStorage to actually work
-        // For now, we'll skip loading the actual content
+        final epubBytes = await storage.loadDocument(bookData.storageKey);
+        if (epubBytes == null) {
+          print('Error: Could not load EPUB file for book ${bookData.title}');
+          return;
+        }
+        
+        // Parse the EPUB
+        final parser = EpubParserService();
+        final epubBook = await parser.parse(epubBytes);
+        
+        // Load the book into the controller
+        await controller.loadBook(epubBook);
         
       } catch (e) {
-        // Ignore errors for now
+        print('Error loading book: $e');
       }
     });
   }
