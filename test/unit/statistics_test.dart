@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/features/reading_statistics/application/statistics_controller.dart';
 
 void main() {
@@ -7,7 +8,7 @@ void main() {
     late StatisticsController controller;
 
     setUp(() {
-      controller = StatisticsController();
+      controller = StatisticsController(AppDatabase.forTesting());
     });
 
     test('records a reading session', () async {

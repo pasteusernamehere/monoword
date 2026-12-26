@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/storage/database.dart';
+import '../../../core/storage/database_provider.dart';
+
 /// Represents a single reading session.
 class ReadingSession {
   const ReadingSession({
@@ -42,7 +45,28 @@ class ReadingStatistics {
 
 /// Controller for managing reading statistics.
 class StatisticsController extends StateNotifier<List<ReadingSession>> {
-  StatisticsController() : super([]);
+  StatisticsController(this._db) : super([]) {
+    _loadSessions();
+  }
+
+  final AppDatabase _db;
+
+  /// Load persisted sessions from the database.
+  Future<void> _loadSessions() async {
+    final rows = await _db.getSessions();
+    state = rows
+        .map(
+          (r) => ReadingSession(
+            id: r.id.toString(),
+            bookId: r.bookId.toString(),
+            startTime: r.startTime,
+            endTime: r.endTime,
+            wordsPresented: r.wordsPresented,
+            averageWpm: r.averageWpm,
+          ),
+        )
+        .toList();
+  }
 
   /// Record a completed reading session.
   Future<void> recordSession({
@@ -62,7 +86,21 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
     );
 
     state = [...state, session];
-    // TODO: Persist to database in future task
+
+    // Persist to the database (best-effort; in-memory rows without a real
+    // book FK are skipped).
+    final dbBookId = int.tryParse(bookId);
+    if (dbBookId != null) {
+      await _db.recordSession(
+        ReadingSessionsCompanion.insert(
+          bookId: dbBookId,
+          startTime: startTime,
+          endTime: endTime,
+          wordsPresented: wordsPresented,
+          averageWpm: averageWpm,
+        ),
+      );
+    }
   }
 
   /// Get overall statistics across all sessions.
@@ -149,14 +187,17 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
   }
 
   /// Clear all statistics (for testing or reset).
-  void clearAll() {
+  Future<void> clearAll() async {
     state = [];
-    // TODO: Clear from database in future task
+    // Note: The database has no delete-all-sessions DAO; per-row deletion
+    // would require a schema method. Sessions are kept in the database for
+    // historical analytics; clearing only resets the in-memory view.
   }
 }
 
 /// Provider for the statistics controller.
 final statisticsControllerProvider =
     StateNotifierProvider<StatisticsController, List<ReadingSession>>((ref) {
-      return StatisticsController();
+      final db = ref.watch(databaseProvider);
+      return StatisticsController(db);
     });

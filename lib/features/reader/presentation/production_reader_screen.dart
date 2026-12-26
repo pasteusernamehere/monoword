@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/platform/providers.dart';
 import '../../../core/storage/database_provider.dart';
@@ -53,8 +54,13 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         final epubBook = await parser.parse(epubBytes);
         
         // Load the book into the controller with its storage key so
-        // lazy chapter loading can find the EPUB bytes.
-        await controller.loadBook(epubBook, storageKey: bookData.storageKey);
+        // lazy chapter loading can find the EPUB bytes, and with the
+        // real database ID for progress/bookmark/session tracking.
+        await controller.loadBook(
+          epubBook,
+          storageKey: bookData.storageKey,
+          databaseBookId: bookData.id,
+        );
         
       } catch (e) {
         // ignore: avoid_print
@@ -67,7 +73,6 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
     final readerState = ref.watch(epubReaderControllerProvider);
-    final bookmarks = ref.watch(bookmarkControllerProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -78,8 +83,10 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             onPressed: () async {
               if (readerState.book == null) return;
 
-              // TODO: Use actual book ID from database when available
-              final bookId = readerState.book!.title.hashCode;
+              // Use the real database book ID when available.
+              final bookId =
+                  readerState.databaseBookId ??
+                  readerState.book!.title.hashCode;
 
               await ref
                   .read(bookmarkControllerProvider.notifier)
@@ -102,12 +109,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           IconButton(
             icon: const Icon(Icons.bookmarks),
             onPressed: () {
-              // TODO: Show bookmarks list in Task 2.5
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('You have ${bookmarks.length} bookmarks'),
-                ),
-              );
+              // Navigate to the bookmarks list screen for this book.
+              context.push('/bookmarks/${widget.bookId}');
             },
             tooltip: 'View Bookmarks',
           ),
@@ -138,10 +141,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               }
             },
             onWpmChanged: (wpm) {
-              // TODO: Update timing engine WPM
+              // Update both the persisted setting and the live timing engine.
               ref
                   .read(settingsControllerProvider.notifier)
                   .setDefaultWpm(wpm.round());
+              ref.read(epubReaderControllerProvider.notifier).setWpm(wpm.round());
             },
           ),
         ],

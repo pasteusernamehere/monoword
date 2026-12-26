@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:rsvp_reader/core/services/timing_engine.dart';
 import 'package:rsvp_reader/core/services/word_tokenizer.dart';
 import 'package:rsvp_reader/core/platform/document_storage.dart';
+import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
 import 'package:rsvp_reader/features/reader/application/epub_reader_controller.dart';
 import 'package:rsvp_reader/features/reader/application/progress_repository.dart';
@@ -123,6 +124,7 @@ void main() {
         timingEngine: TimingEngine(wpm: 300),
         progressRepository: ProgressRepository.inMemory(),
         documentStorage: mockStorage,
+        db: AppDatabase.forTesting(),
       );
 
       // Load the book

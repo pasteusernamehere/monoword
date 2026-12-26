@@ -7,6 +7,7 @@ import '../../../core/services/timing_engine.dart';
 import '../../../core/services/word_tokenizer.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import 'progress_repository.dart';
+import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
 import '../../../core/platform/document_storage.dart';
 import '../../../core/platform/providers.dart';
@@ -20,6 +21,7 @@ class EpubReaderState {
     required this.isReading,
     this.currentText = '',
     this.storageKey,
+    this.databaseBookId,
   });
 
   final EpubBook? book;
@@ -31,6 +33,9 @@ class EpubReaderState {
   /// Storage key for loading EPUB bytes (needed for lazy chapter loading)
   final String? storageKey;
 
+  /// The actual database row ID of the book (used for progress, bookmarks, sessions).
+  final int? databaseBookId;
+
   EpubReaderState copyWith({
     EpubBook? book,
     int? currentChapterIndex,
@@ -38,6 +43,7 @@ class EpubReaderState {
     bool? isReading,
     String? currentText,
     String? storageKey,
+    int? databaseBookId,
   }) {
     return EpubReaderState(
       book: book ?? this.book,
@@ -46,6 +52,7 @@ class EpubReaderState {
       isReading: isReading ?? this.isReading,
       currentText: currentText ?? this.currentText,
       storageKey: storageKey ?? this.storageKey,
+      databaseBookId: databaseBookId ?? this.databaseBookId,
     );
   }
 }
@@ -59,6 +66,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     required this._timingEngine,
     required this._progressRepository,
     required this._documentStorage,
+    required this._db,
   }) : super(
          const EpubReaderState(
            book: null,
@@ -72,6 +80,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   final TimingEngine _timingEngine;
   final ProgressRepository _progressRepository;
   final DocumentStorage _documentStorage;
+  final AppDatabase _db;
 
   StreamSubscription<TimingEvent>? _timingSubscription;
 
@@ -83,16 +92,22 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   ///
   /// [storageKey] is the key under which the EPUB bytes are stored in
   /// [DocumentStorage]; it is required for lazy chapter content loading.
-  Future<void> loadBook(EpubBook book, {String? storageKey}) async {
+  /// [databaseBookId] is the actual database row ID used for progress,
+  /// bookmarks, and session tracking.
+  Future<void> loadBook(
+    EpubBook book, {
+    String? storageKey,
+    int? databaseBookId,
+  }) async {
     state = state.copyWith(
       book: book,
       currentChapterIndex: 0,
       storageKey: storageKey,
+      databaseBookId: databaseBookId,
     );
 
-    // Try to restore progress using title hash as a temporary ID
-    // TODO: Use actual database book ID when available
-    final bookId = book.title.hashCode;
+    // Restore progress using the real database book ID when available.
+    final bookId = databaseBookId ?? book.title.hashCode;
     final savedProgress = await _progressRepository.loadProgress(bookId);
     if (savedProgress != null) {
       state = state.copyWith(
@@ -186,6 +201,13 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     _recordSessionIfComplete();
   }
 
+  /// Update the words-per-minute rate of the timing engine.
+  ///
+  /// Takes effect at the next word boundary.
+  void setWpm(int newWpm) {
+    _timingEngine.setWpm(newWpm);
+  }
+
   /// Record a reading session if one was in progress.
   Future<void> _recordSessionIfComplete() async {
     if (_sessionStartTime == null || _wordsInSession == 0) return;
@@ -193,8 +215,28 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     final book = state.book;
     if (book == null) return;
 
-    // TODO: Record session to database in a future task
-    // For now, just reset the tracking
+    // Record the session to the database when we have a real book ID.
+    final bookId = state.databaseBookId;
+    if (bookId != null) {
+      final endTime = DateTime.now();
+      final durationMinutes =
+          endTime.difference(_sessionStartTime!).inMilliseconds / 1000 / 60;
+      final averageWpm = durationMinutes > 0
+          ? _wordsInSession / durationMinutes
+          : 0.0;
+
+      await _db.recordSession(
+        ReadingSessionsCompanion.insert(
+          bookId: bookId,
+          startTime: _sessionStartTime!,
+          endTime: endTime,
+          wordsPresented: _wordsInSession,
+          averageWpm: averageWpm,
+        ),
+      );
+    }
+
+    // Reset the tracking
     _sessionStartTime = null;
     _wordsInSession = 0;
   }
@@ -248,8 +290,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     final book = state.book;
     if (book == null) return;
 
-    // TODO: Use actual database book ID when available
-    final bookId = book.title.hashCode;
+    // Use the real database book ID when available.
+    final bookId = state.databaseBookId ?? book.title.hashCode;
     await _progressRepository.saveProgress(
       bookId: bookId,
       chapterIndex: state.currentChapterIndex,
@@ -302,5 +344,6 @@ final epubReaderControllerProvider =
         timingEngine: TimingEngine(wpm: 300),
         progressRepository: DatabaseProgressRepository(db),
         documentStorage: documentStorage,
+        db: db,
       );
     });
