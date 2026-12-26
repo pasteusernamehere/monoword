@@ -26,10 +26,32 @@ class EpubParserService {
     // Extract cover image if present
     Uint8List? coverImageBytes;
     try {
-      // Try to get cover from the book's cover data
-      // Note: epub_pro's coverImage might be in different formats
-      // For now, we'll skip cover extraction as it requires complex ImageData conversion
-      // This will be implemented in a future update
+      // Try to get cover from the book's content images
+      // The cover is typically referenced in the OPF manifest or can be found by convention
+      final content = epubBook.content;
+      if (content != null) {
+        final images = content.images;
+        // Look for common cover image filenames
+        const coverNames = ['cover', 'Cover', 'cover_image', 'cover-image'];
+        
+        for (final entry in images.entries) {
+          final fileName = entry.key.toLowerCase();
+          final isCoverImage = coverNames.any((name) => fileName.contains(name.toLowerCase()));
+          
+          if (isCoverImage && entry.value.content != null) {
+            coverImageBytes = Uint8List.fromList(entry.value.content!);
+            break;
+          }
+        }
+        
+        // If no cover found by name, try to use the first image as a fallback
+        if (coverImageBytes == null && images.isNotEmpty) {
+          final firstImage = images.values.first;
+          if (firstImage.content != null) {
+            coverImageBytes = Uint8List.fromList(firstImage.content!);
+          }
+        }
+      }
     } catch (e) {
       // Cover extraction failed, continue without cover
       // ignore: avoid_print
