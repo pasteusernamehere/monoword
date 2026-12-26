@@ -7,18 +7,58 @@ import '../../../core/platform/providers.dart';
 import '../application/library_controller.dart';
 
 /// Card widget displaying a book in the library grid.
-class BookCard extends ConsumerWidget {
+class BookCard extends ConsumerStatefulWidget {
   const BookCard({super.key, required this.book, required this.onTap});
 
   final LibraryBook book;
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BookCard> createState() => _BookCardState();
+}
+
+class _BookCardState extends ConsumerState<BookCard> {
+  Uint8List? _coverBytes;
+  bool _isLoadingCover = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCoverImage();
+  }
+
+  Future<void> _loadCoverImage() async {
+    if (widget.book.coverImagePath == null) return;
+    
+    setState(() {
+      _isLoadingCover = true;
+    });
+    
+    try {
+      final storage = ref.read(documentStorageProvider);
+      final bytes = await storage.loadDocument(widget.book.coverImagePath!);
+      
+      if (mounted) {
+        setState(() {
+          _coverBytes = bytes;
+          _isLoadingCover = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _isLoadingCover = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: onTap,
+        onTap: widget.onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -27,31 +67,7 @@ class BookCard extends ConsumerWidget {
               flex: 4,
               child: Container(
                 color: Theme.of(context).colorScheme.primaryContainer,
-                child: book.coverImagePath != null
-                    ? FutureBuilder<Uint8List?>(
-                        future: _loadCoverImage(ref),
-                        builder: (context, snapshot) {
-                          if (snapshot.connectionState == ConnectionState.waiting) {
-                            return _buildPlaceholder(context);
-                          }
-                          
-                          final coverBytes = snapshot.data;
-                          if (coverBytes != null && coverBytes.isNotEmpty) {
-                            return Image.memory(
-                              coverBytes,
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                              errorBuilder: (context, error, stackTrace) {
-                                return _buildPlaceholder(context);
-                              },
-                            );
-                          }
-                          
-                          return _buildPlaceholder(context);
-                        },
-                      )
-                    : _buildPlaceholder(context),
+                child: _buildCoverImage(context),
               ),
             ),
 
@@ -65,14 +81,14 @@ class BookCard extends ConsumerWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      book.title,
+                      widget.book.title,
                       style: Theme.of(context).textTheme.titleSmall,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      book.author,
+                      widget.book.author,
                       style: Theme.of(context).textTheme.bodySmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -87,16 +103,38 @@ class BookCard extends ConsumerWidget {
     );
   }
 
-  Future<Uint8List?> _loadCoverImage(WidgetRef ref) async {
-    if (book.coverImagePath == null) return null;
-    
-    try {
-      final storage = ref.read(documentStorageProvider);
-      return await storage.loadDocument(book.coverImagePath!);
-    } catch (e) {
-      // Cover load failed, return null to show placeholder
-      return null;
+  Widget _buildCoverImage(BuildContext context) {
+    // Show loading indicator while loading
+    if (_isLoadingCover) {
+      return Center(
+        child: SizedBox(
+          width: 24,
+          height: 24,
+          child: CircularProgressIndicator(
+            strokeWidth: 2,
+            valueColor: AlwaysStoppedAnimation<Color>(
+              Theme.of(context).colorScheme.onPrimaryContainer,
+            ),
+          ),
+        ),
+      );
     }
+    
+    // Show cover image if loaded
+    if (_coverBytes != null && _coverBytes!.isNotEmpty) {
+      return Image.memory(
+        _coverBytes!,
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+        errorBuilder: (context, error, stackTrace) {
+          return _buildPlaceholder(context);
+        },
+      );
+    }
+    
+    // Show placeholder if no cover or failed to load
+    return _buildPlaceholder(context);
   }
 
   Widget _buildPlaceholder(BuildContext context) {

@@ -270,18 +270,40 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     final book = state.book;
     if (book == null) return;
 
-    if (state.currentChapterIndex < book.chapters.length - 1) {
-      await _loadChapter(state.currentChapterIndex + 1);
+    // Find next non-cover chapter
+    int nextIndex = state.currentChapterIndex + 1;
+    while (nextIndex < book.chapters.length && _isCoverChapter(book.chapters[nextIndex])) {
+      nextIndex++;
+    }
+    
+    if (nextIndex < book.chapters.length) {
+      await _loadChapter(nextIndex);
     }
   }
 
   /// Navigate to the previous chapter.
   Future<void> previousChapter() async {
     pauseReading();
+    final book = state.book;
+    if (book == null) return;
 
-    if (state.currentChapterIndex > 0) {
-      await _loadChapter(state.currentChapterIndex - 1);
+    // Find previous non-cover chapter
+    int prevIndex = state.currentChapterIndex - 1;
+    while (prevIndex >= 0 && _isCoverChapter(book.chapters[prevIndex])) {
+      prevIndex--;
     }
+    
+    if (prevIndex >= 0) {
+      await _loadChapter(prevIndex);
+    }
+  }
+
+  /// Check if a chapter is a cover page.
+  bool _isCoverChapter(EpubChapter chapter) {
+    final title = chapter.title?.toLowerCase() ?? '';
+    return title.contains('cover') || 
+           title == 'cover' ||
+           title.contains('front cover');
   }
 
   /// Skip forward within current chapter.

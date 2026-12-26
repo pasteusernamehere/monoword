@@ -16,6 +16,9 @@ import 'implementations/native_document_picker.dart';
 /// Real implementation of DocumentStorage using the file system.
 class FileSystemDocumentStorage implements DocumentStorage {
   Directory? _storageDir;
+  
+  // Cache for loaded cover images to avoid repeated file reads
+  final Map<String, Uint8List> _coverCache = {};
 
   Future<Directory> _getStorageDir() async {
     if (_storageDir != null) return _storageDir!;
@@ -42,6 +45,14 @@ class FileSystemDocumentStorage implements DocumentStorage {
 
   @override
   Future<Uint8List?> loadDocument(String storageKey) async {
+    // Check cache first for cover images
+    if (storageKey.startsWith('cover_')) {
+      final cached = _coverCache[storageKey];
+      if (cached != null) {
+        return cached;
+      }
+    }
+    
     final storageDir = await _getStorageDir();
     
     final file = File(p.join(storageDir.path, storageKey));
@@ -49,7 +60,14 @@ class FileSystemDocumentStorage implements DocumentStorage {
       return null;
     }
     
-    return await file.readAsBytes();
+    final bytes = await file.readAsBytes();
+    
+    // Cache cover images for faster subsequent loads
+    if (storageKey.startsWith('cover_')) {
+      _coverCache[storageKey] = bytes;
+    }
+    
+    return bytes;
   }
 
   @override
@@ -60,6 +78,14 @@ class FileSystemDocumentStorage implements DocumentStorage {
     if (await file.exists()) {
       await file.delete();
     }
+    
+    // Remove from cache
+    _coverCache.remove(storageKey);
+  }
+  
+  /// Clear the cover image cache.
+  void clearCache() {
+    _coverCache.clear();
   }
 }
 
