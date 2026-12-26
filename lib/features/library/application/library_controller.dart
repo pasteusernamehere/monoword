@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
+import '../../../core/platform/providers.dart';
+import '../../../core/platform/document_storage.dart';
 
 /// State for the library controller.
 class LibraryState {
@@ -49,10 +51,11 @@ class LibraryBook {
 
 /// Controller for managing the library state.
 class LibraryController extends StateNotifier<LibraryState> {
-  LibraryController(this._db)
+  LibraryController(this._db, this._documentStorage)
     : super(const LibraryState(books: [], isLoading: false));
 
   final AppDatabase _db;
+  final DocumentStorage _documentStorage;
 
   /// Load all books from the database.
   Future<void> loadBooks() async {
@@ -113,8 +116,30 @@ class LibraryController extends StateNotifier<LibraryState> {
     final id = int.tryParse(bookId);
     if (id == null) return;
 
-    // Note: We'd need to add delete methods to the database
-    // For now, just reload
+    // Get the book to find its storage keys
+    final book = await _db.getBook(id);
+    if (book == null) return;
+
+    // Delete the book from database (this also deletes related progress, bookmarks, sessions)
+    await _db.deleteBook(id);
+
+    // Delete the EPUB file and cover image from storage
+    try {
+      // Delete EPUB file
+      await _documentStorage.deleteDocument(book.storageKey);
+      
+      // Delete cover image if it exists
+      if (book.coverImagePath != null) {
+        await _documentStorage.deleteDocument(book.coverImagePath!);
+      }
+    } catch (e) {
+      // Log error but continue - database deletion is more important
+      // Note: Using print here is acceptable for error logging in this context
+      // ignore: avoid_print
+      print('Error deleting files for book $id: $e');
+    }
+
+    // Reload the library to reflect the deletion
     await loadBooks();
   }
 }
@@ -123,5 +148,6 @@ class LibraryController extends StateNotifier<LibraryState> {
 final libraryControllerProvider =
     StateNotifierProvider<LibraryController, LibraryState>((ref) {
       final db = ref.watch(databaseProvider);
-      return LibraryController(db);
+      final documentStorage = ref.watch(documentStorageProvider);
+      return LibraryController(db, documentStorage);
     });

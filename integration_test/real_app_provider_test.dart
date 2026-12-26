@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/features/library/application/library_controller.dart';
+import 'package:rsvp_reader/core/platform/providers.dart';
 
 /// Test that uses the actual app providers to simulate real app behavior.
 void main() {
@@ -103,7 +104,8 @@ void main() {
     // ignore: avoid_print
     // ignore: avoid_print
       print('\nTesting LibraryController...');
-      final libraryController = LibraryController(db);
+      final documentStorage = FileSystemDocumentStorage();
+      final libraryController = LibraryController(db, documentStorage);
       
       await libraryController.loadBooks();
       

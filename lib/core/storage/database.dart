@@ -77,6 +77,16 @@ class AppDatabase extends _$AppDatabase {
   Future<List<Book>> getAllBooks() => select(books).get();
   Future<Book?> getBook(int id) => (select(books)..where((t) => t.id.equals(id))).getSingleOrNull();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
+  
+  Future<void> deleteBook(int id) async {
+    // Delete related progress, bookmarks, and sessions first (foreign key constraints)
+    await (delete(readingProgress)..where((t) => t.bookId.equals(id))).go();
+    await (delete(bookmarks)..where((t) => t.bookId.equals(id))).go();
+    await (delete(readingSessions)..where((t) => t.bookId.equals(id))).go();
+    
+    // Delete the book
+    await (delete(books)..where((t) => t.id.equals(id))).go();
+  }
 
   // Progress
   Future<ReadingProgressData?> getProgress(int bookId) async {
