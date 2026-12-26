@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/storage/database_provider.dart';
 import '../../bookmarks/application/bookmark_controller.dart';
-import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
 import 'orp_word_display.dart';
@@ -28,7 +27,6 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     // Load the book when screen initializes
     Future.microtask(() async {
       final db = ref.read(databaseProvider);
-      final controller = ref.read(epubReaderControllerProvider.notifier);
       
       try {
         // Get book from database
@@ -43,7 +41,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         // For now, we'll skip loading the actual content
         
       } catch (e) {
-        print('Error loading book: $e');
+        // Ignore errors for now
       }
     });
   }
