@@ -232,10 +232,12 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         title: Text(readerState.book?.title ?? 'Reader'),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
-          onPressed: () {
+          onPressed: () async {
             // Save progress before navigating back (pauseReading saves progress)
-            ref.read(epubReaderControllerProvider.notifier).pauseReading();
-            context.go('/');
+            await ref.read(epubReaderControllerProvider.notifier).pauseReading();
+            if (context.mounted) {
+              context.go('/');
+            }
           },
           tooltip: 'Back to Library',
         ),

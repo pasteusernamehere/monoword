@@ -244,11 +244,11 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   }
 
   /// Pause reading.
-  void pauseReading() {
+  Future<void> pauseReading() async {
     _timingEngine.pause();
     state = state.copyWith(isReading: false);
-    _saveProgress();
-    _recordSessionIfComplete();
+    await _saveProgress();
+    await _recordSessionIfComplete();
   }
 
   /// Update the words-per-minute rate of the timing engine.
@@ -373,6 +373,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
       state.currentText.length,
     );
     state = state.copyWith(currentWordIndex: newIndex);
+    // Save progress after skipping to ensure position is persisted
+    _saveProgress();
   }
 
   /// Skip backward within current chapter.
@@ -382,6 +384,8 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
       state.currentText.length,
     );
     state = state.copyWith(currentWordIndex: newIndex);
+    // Save progress after skipping to ensure position is persisted
+    _saveProgress();
   }
 
   /// Save reading progress to repository.

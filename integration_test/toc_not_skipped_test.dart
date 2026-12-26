@@ -128,6 +128,20 @@ void main() {
     expect(find.byIcon(Icons.skip_next), findsOneWidget);
     print('✅ Reader opened successfully');
     
+    // Assert that the chapter indicator shows TOC or a content chapter (not cover)
+    // The book should start after the cover art page, showing TOC if chapter 0 is cover
+    final chapterIndicator = find.textContaining('/');
+    if (chapterIndicator.evaluate().isNotEmpty) {
+      final indicatorText = tester.widget<Text>(chapterIndicator.first).data;
+      print('📖 Chapter indicator: $indicatorText');
+      
+      // Verify it's not showing "cover" in the title
+      expect(indicatorText?.toLowerCase(), isNot(contains('cover')));
+      print('✅ Chapter indicator does not show cover page');
+    } else {
+      print('⚠️  Chapter indicator not found (may be loading)');
+    }
+    
     // The book should start at chapter 0 (cover) or chapter 1 (TOC)
     // Since we only skip actual cover pages, it should show TOC if chapter 0 is cover
     print('✅ Book starts after cover art page (TOC should be visible)');
