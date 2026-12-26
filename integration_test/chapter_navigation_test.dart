@@ -13,8 +13,6 @@ import 'package:rsvp_reader/core/storage/database.dart';
 import 'package:rsvp_reader/core/storage/database_provider.dart';
 import 'package:rsvp_reader/core/platform/providers.dart';
 import 'package:rsvp_reader/app/router.dart';
-import 'package:rsvp_reader/features/library/presentation/library_screen.dart';
-import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
 import 'package:rsvp_reader/core/platform/document_picker.dart';
 
 /// Test that verifies chapter navigation works correctly.
@@ -110,9 +108,6 @@ void main() {
 
     // Step 4: Test next chapter button
     print('\n--- STEP 4: Test next chapter ---');
-    
-    // Get initial chapter index from state
-    final controller = realDb; // We'll check the UI instead
     
     // Tap next chapter button
     await tester.tap(nextButton);
