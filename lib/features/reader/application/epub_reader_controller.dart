@@ -120,10 +120,58 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         currentChapterIndex: savedProgress.chapterIndex,
         currentWordIndex: savedProgress.wordIndex,
       );
+    } else {
+      // No saved progress - find the first chapter with substantial content
+      // (skip cover pages, title pages, etc.)
+      final startIndex = await _findFirstSubstantialChapter(book);
+      state = state.copyWith(currentChapterIndex: startIndex);
     }
 
     // Load the first chapter
     await _loadChapter(state.currentChapterIndex);
+  }
+
+  /// Find the first chapter with substantial content (>50 words).
+  ///
+  /// This skips cover pages, title pages, and other front matter that
+  /// typically have very little text content.
+  Future<int> _findFirstSubstantialChapter(EpubBook book) async {
+    for (int i = 0; i < book.chapters.length; i++) {
+      final chapter = book.chapters[i];
+      
+      // Try to load the chapter content
+      String htmlContent = chapter.htmlContent ?? '';
+      
+      if (htmlContent.isEmpty && chapter.contentFileName.isNotEmpty) {
+        try {
+          final key = state.storageKey ?? book.title;
+          final epubBytes = await _documentStorage.loadDocument(key);
+          if (epubBytes != null) {
+            htmlContent =
+                await parserService.loadChapterContent(
+                  epubBytes,
+                  chapter.contentFileName,
+                ) ??
+                '';
+          }
+        } catch (e) {
+          // If loading fails, skip this chapter
+          continue;
+        }
+      }
+      
+      // Convert to text and count words
+      final text = _htmlToText(htmlContent);
+      final wordCount = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+      
+      // If this chapter has more than 50 words, use it
+      if (wordCount > 50) {
+        return i;
+      }
+    }
+    
+    // If no substantial chapter found, default to chapter 0
+    return 0;
   }
 
   /// Load a specific chapter and prepare it for RSVP reading.
