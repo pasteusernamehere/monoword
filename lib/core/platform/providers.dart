@@ -14,27 +14,26 @@ import 'implementations/native_document_picker.dart';
 
 /// Real implementation of DocumentStorage using the file system.
 class FileSystemDocumentStorage implements DocumentStorage {
-  late final Directory _storageDir;
+  Directory? _storageDir;
 
-  FileSystemDocumentStorage() {
-    _initializeStorage();
-  }
-
-  Future<void> _initializeStorage() async {
+  Future<Directory> _getStorageDir() async {
+    if (_storageDir != null) return _storageDir!;
+    
     final appDir = await getApplicationDocumentsDirectory();
     _storageDir = Directory(p.join(appDir.path, 'epubs'));
-    if (!await _storageDir.exists()) {
-      await _storageDir.create(recursive: true);
+    if (!await _storageDir!.exists()) {
+      await _storageDir!.create(recursive: true);
     }
+    return _storageDir!;
   }
 
   @override
   Future<String> saveDocument(Uint8List bytes, String filename) async {
-    await _initializeStorage();
+    final storageDir = await _getStorageDir();
     
     // Generate unique storage key
     final storageKey = '${DateTime.now().millisecondsSinceEpoch}_$filename';
-    final file = File(p.join(_storageDir.path, storageKey));
+    final file = File(p.join(storageDir.path, storageKey));
     
     await file.writeAsBytes(bytes);
     return storageKey;
@@ -42,9 +41,9 @@ class FileSystemDocumentStorage implements DocumentStorage {
 
   @override
   Future<Uint8List?> loadDocument(String storageKey) async {
-    await _initializeStorage();
+    final storageDir = await _getStorageDir();
     
-    final file = File(p.join(_storageDir.path, storageKey));
+    final file = File(p.join(storageDir.path, storageKey));
     if (!await file.exists()) {
       return null;
     }
@@ -54,9 +53,9 @@ class FileSystemDocumentStorage implements DocumentStorage {
 
   @override
   Future<void> deleteDocument(String storageKey) async {
-    await _initializeStorage();
+    final storageDir = await _getStorageDir();
     
-    final file = File(p.join(_storageDir.path, storageKey));
+    final file = File(p.join(storageDir.path, storageKey));
     if (await file.exists()) {
       await file.delete();
     }
