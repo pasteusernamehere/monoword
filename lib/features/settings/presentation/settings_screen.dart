@@ -283,12 +283,85 @@ class SettingsScreen extends ConsumerWidget {
     UserSettings settings,
     SettingsController controller,
   ) {
-    return ListTile(
-      title: const Text('Colors'),
-      subtitle: const Text(
-        'Background and text color customization coming soon',
-      ),
+    return Column(
+      children: [
+        ListTile(
+          title: const Text('Background Color'),
+          subtitle: Text(settings.backgroundColor),
+          trailing: _ColorPreview(colorString: settings.backgroundColor),
+          onTap: () => _showColorPickerDialog(
+            context,
+            'Background Color',
+            settings.backgroundColor,
+            controller.setBackgroundColor,
+          ),
+        ),
+        ListTile(
+          title: const Text('Text Color'),
+          subtitle: Text(settings.textColor),
+          trailing: _ColorPreview(colorString: settings.textColor),
+          onTap: () => _showColorPickerDialog(
+            context,
+            'Text Color',
+            settings.textColor,
+            controller.setTextColor,
+          ),
+        ),
+      ],
     );
+  }
+
+  Future<void> _showColorPickerDialog(
+    BuildContext context,
+    String title,
+    String currentColor,
+    ValueChanged<String> onColorSelected,
+  ) async {
+    final textController = TextEditingController(text: currentColor);
+    
+    final color = await showDialog<String>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: Text(title),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('Enter a hex color code (e.g., #FFFFFF)'),
+              const SizedBox(height: 16),
+              TextField(
+                controller: textController,
+                decoration: const InputDecoration(
+                  hintText: '#RRGGBB',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () {
+                textController.dispose();
+                Navigator.of(context).pop(null);
+              },
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () {
+                final value = textController.text.trim();
+                textController.dispose();
+                Navigator.of(context).pop(value);
+              },
+              child: const Text('OK'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (color != null && context.mounted) {
+      onColorSelected(color);
+    }
   }
 
   Widget _buildMultiplierSliders(
@@ -397,6 +470,41 @@ class SettingsScreen extends ConsumerWidget {
         onChanged: (value) {
           if (value != null) controller.setScreenOrientation(value);
         },
+      ),
+    );
+  }
+}
+
+/// Simple color preview widget that displays a colored square.
+class _ColorPreview extends StatelessWidget {
+  const _ColorPreview({required this.colorString});
+
+  final String colorString;
+
+  @override
+  Widget build(BuildContext context) {
+    Color? color;
+    
+    // Parse the hex color string.
+    try {
+      final hex = colorString.replaceAll('#', '');
+      if (hex.length == 6 || hex.length == 8) {
+        final value = int.tryParse(hex, radix: 16);
+        if (value != null) {
+          color = Color(hex.length == 8 ? value : 0xFF000000 | value);
+        }
+      }
+    } catch (e) {
+      // Invalid color string, use default.
+    }
+
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        color: color ?? Colors.grey,
+        border: Border.all(color: Colors.grey.shade400, width: 1),
+        borderRadius: BorderRadius.circular(4),
       ),
     );
   }
