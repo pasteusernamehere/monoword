@@ -35,12 +35,16 @@ class TimingEvent {
 /// cumulative timing errors during extended reading sessions.
 class TimingEngine {
   TimingEngine({required this.wpm, PauseConfig? pauseConfig})
-    : _pauseConfig = pauseConfig ?? PauseConfig.defaultConfig();
+    : pauseConfig = pauseConfig ?? PauseConfig.defaultConfig();
 
   /// Words per minute (reading speed)
   int wpm;
 
-  final PauseConfig _pauseConfig;
+  /// Current punctuation pause configuration.
+  ///
+  /// Mutable so settings changes can take effect mid-session without
+  /// recreating the engine (see [setPauseConfig]).
+  PauseConfig pauseConfig;
   final _eventController = StreamController<TimingEvent>.broadcast();
   Timer? _timer;
 
@@ -125,6 +129,14 @@ class TimingEngine {
     wpm = newWpm;
   }
 
+  /// Change the punctuation pause configuration mid-session.
+  ///
+  /// Takes effect at the next word boundary, since duration is calculated
+  /// per-word in [_calculateDuration]. No timer rescheduling is needed.
+  void setPauseConfig(PauseConfig newConfig) {
+    pauseConfig = newConfig;
+  }
+
   /// Schedule the next word presentation using absolute time calculations
   void _scheduleNextWord() {
     if (!_isRunning || _isPaused || _currentIndex >= _words.length) {
@@ -168,7 +180,7 @@ class TimingEngine {
     final word = _words[_currentIndex];
 
     // Apply pause config multipliers
-    return _pauseConfig.applyMultiplier(baseDuration, word);
+    return pauseConfig.applyMultiplier(baseDuration, word);
   }
 
   /// Clean up resources

@@ -114,6 +114,17 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     final settings = ref.watch(settingsControllerProvider);
     final readerState = ref.watch(epubReaderControllerProvider);
 
+    // Push punctuation pause multiplier changes into the live timing engine
+    // so slider adjustments take effect at the next word boundary, even
+    // mid-session. (WPM changes are handled directly in onWpmChanged.)
+    ref.listen<UserSettings>(settingsControllerProvider, (previous, next) {
+      if (previous == null || previous.toPauseConfig() != next.toPauseConfig()) {
+        ref.read(epubReaderControllerProvider.notifier).setPauseConfig(
+              next.toPauseConfig(),
+            );
+      }
+    });
+
     // Show loading state while determining whether to show cover or reader
     if (_showCover == null) {
       return const Scaffold(

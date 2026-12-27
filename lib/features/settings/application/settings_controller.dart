@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/models/pause_config.dart';
 import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
 
@@ -300,3 +301,24 @@ final settingsControllerProvider =
       final db = ref.watch(databaseProvider);
       return SettingsController(db);
     });
+
+/// Extension to map [UserSettings] punctuation multiplier values onto a
+/// [PauseConfig] used by the timing engine.
+///
+/// The settings model keeps question mark and exclamation multipliers
+/// separate, while the engine's PauseConfig combines them into a single
+/// value; we use their average so either slider still has an effect.
+extension UserSettingsPauseConfigMapper on UserSettings {
+  /// Build a [PauseConfig] from these user settings.
+  PauseConfig toPauseConfig() {
+    return PauseConfig(
+      commaMultiplier: commaMultiplier,
+      periodMultiplier: periodMultiplier,
+      questionExclamationMultiplier:
+          (questionMarkMultiplier + exclamationMultiplier) / 2,
+      paragraphMultiplier: paragraphMultiplier,
+      semicolonMultiplier: semicolonMultiplier,
+      colonMultiplier: colonMultiplier,
+    );
+  }
+}

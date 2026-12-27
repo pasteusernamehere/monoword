@@ -3,9 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/models/epub_book.dart';
+import '../../../core/models/pause_config.dart';
 import '../../../core/services/timing_engine.dart';
 import '../../../core/services/word_tokenizer.dart';
 import '../../epub_import/application/epub_parser_service.dart';
+import '../../settings/application/settings_controller.dart';
 import 'progress_repository.dart';
 import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
@@ -261,6 +263,14 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     _timingEngine.setWpm(newWpm);
   }
 
+  /// Update the punctuation pause configuration of the timing engine.
+  ///
+  /// Takes effect at the next word boundary, so multiplier slider changes
+  /// apply mid-session without restarting playback.
+  void setPauseConfig(PauseConfig config) {
+    _timingEngine.setPauseConfig(config);
+  }
+
   /// Record a reading session if one was in progress.
   Future<void> _recordSessionIfComplete() async {
     if (_sessionStartTime == null || _wordsInSession == 0) return;
@@ -447,10 +457,16 @@ final epubReaderControllerProvider =
     StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
       final db = ref.watch(databaseProvider);
       final documentStorage = ref.watch(documentStorageProvider);
+      // Watch settings so the engine starts with the user's configured WPM
+      // and punctuation pause multipliers instead of hardcoded defaults.
+      final settings = ref.watch(settingsControllerProvider);
 
       return EpubReaderController(
         parserService: EpubParserService(),
-        timingEngine: TimingEngine(wpm: 300),
+        timingEngine: TimingEngine(
+          wpm: settings.defaultWpm,
+          pauseConfig: settings.toPauseConfig(),
+        ),
         progressRepository: DatabaseProgressRepository(db),
         documentStorage: documentStorage,
         db: db,
