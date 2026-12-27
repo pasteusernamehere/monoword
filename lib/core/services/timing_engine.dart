@@ -137,23 +137,54 @@ class TimingEngine {
     pauseConfig = newConfig;
   }
 
-  /// Schedule the next word presentation using absolute time calculations
+  /// Schedule the next word presentation using absolute time calculations.
+  ///
+  /// Scheduling contract (important for perceived pause placement):
+  /// - The timer waits the CURRENT word's base duration, then presents it.
+  /// - It then holds for the presented word's punctuation pause (the extra
+  ///   time from ITS trailing punctuation) before presenting the next word.
+  ///
+  /// Net effect: word W is on screen for base + pause(W). A period on word N
+  /// keeps word N on screen longer; the pause is never applied to the
+  /// following word's own display time.
   void _scheduleNextWord() {
     if (!_isRunning || _isPaused || _currentIndex >= _words.length) {
       return;
     }
 
-    final durationMs = _calculateDuration();
+    // Wait for the current word's base duration, then present it.
+    final baseDuration = _baseDurationMs();
 
-    _timer = Timer(Duration(milliseconds: durationMs), () {
+    _timer = Timer(Duration(milliseconds: baseDuration), () {
+      if (!_isRunning || _isPaused) return;
+
       _presentCurrentWord();
+      final presentedIndex = _currentIndex;
       _currentIndex++;
 
       if (_currentIndex < _words.length) {
-        _scheduleNextWord();
+        // Hold for the presented word's punctuation pause only (its full
+        // duration minus the base already waited above). This keeps the
+        // punctuated word on screen longer instead of delaying the next
+        // word's own display time.
+        final fullDuration = _calculateDurationForIndex(presentedIndex);
+        final pauseMs = fullDuration - baseDuration;
+
+        if (pauseMs > 0) {
+          _timer = Timer(Duration(milliseconds: pauseMs), () {
+            if (_isRunning && !_isPaused) {
+              _scheduleNextWord();
+            }
+          });
+        } else {
+          _scheduleNextWord();
+        }
       }
     });
   }
+
+  /// Base duration in milliseconds for one word at the current WPM.
+  int _baseDurationMs() => ((60 * 1000) / wpm).round();
 
   /// Present the current word and emit timing event
   void _presentCurrentWord() {
@@ -170,14 +201,17 @@ class TimingEngine {
     _eventController.add(event);
   }
 
-  /// Calculate duration for the current word based on WPM and punctuation
-  int _calculateDuration() {
-    // Base duration: (60 * 1000) / wpm milliseconds per word
-    final baseDuration = ((60 * 1000) / wpm).round();
+  /// Calculate duration for the current word based on WPM and punctuation.
+  int _calculateDuration() => _calculateDurationForIndex(_currentIndex);
 
-    if (_currentIndex >= _words.length) return baseDuration;
+  /// Calculate the full presentation duration (base + punctuation pause)
+  /// for the word at [index].
+  int _calculateDurationForIndex(int index) {
+    final baseDuration = _baseDurationMs();
 
-    final word = _words[_currentIndex];
+    if (index < 0 || index >= _words.length) return baseDuration;
+
+    final word = _words[index];
 
     // Apply pause config multipliers
     return pauseConfig.applyMultiplier(baseDuration, word);
