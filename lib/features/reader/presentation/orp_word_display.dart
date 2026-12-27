@@ -13,6 +13,8 @@ import '../../../core/services/orp_calculator.dart';
 /// Language-aware: [LanguageProfile] determines the ORP placement strategy
 /// (Latin percentage vs centered for CJK/Thai) and the text direction
 /// (RTL for Arabic). Pass [profile] to enable; defaults to English.
+///
+/// Supports configurable highlighting, font, alignment, and display width.
 class OrpWordDisplay extends StatelessWidget {
   const OrpWordDisplay({
     super.key,
@@ -21,6 +23,9 @@ class OrpWordDisplay extends StatelessWidget {
     this.showOrpHighlight = false,
     this.orpColor,
     this.profile,
+    this.config,
+    this.alignment = WordAlignment.center,
+    this.displayWidthFactor = 1.0,
   });
 
   /// The word to display
@@ -39,6 +44,15 @@ class OrpWordDisplay extends StatelessWidget {
   /// Defaults to English when null.
   final LanguageProfile? profile;
 
+  /// Full ORP configuration (overrides individual properties if provided).
+  final OrpConfig? config;
+
+  /// Word alignment within the display area.
+  final WordAlignment alignment;
+
+  /// Display width as a factor of available space (0.1-1.0).
+  final double displayWidthFactor;
+
   @override
   Widget build(BuildContext context) {
     if (word.isEmpty) {
@@ -46,9 +60,26 @@ class OrpWordDisplay extends StatelessWidget {
     }
 
     final languageProfile = profile ?? LanguageProfiles.english;
+    final effectiveConfig = config ?? OrpConfig.defaultConfig();
+    
+    // Use config values if provided, otherwise use individual parameters.
+    final effectiveFontSize = config?.fontSize ?? fontSize;
+    final effectiveHighlight = config?.highlightEnabled ?? showOrpHighlight;
+    final effectiveAlignment = config?.alignment ?? alignment;
+    final effectiveWidthFactor = config?.displayWidthFactor ?? displayWidthFactor;
+
     final orpIndex = OrpCalculator.calculateForProfile(word, languageProfile);
     final theme = Theme.of(context);
-    final highlightColor = orpColor ?? theme.colorScheme.primary;
+    
+    // Determine highlight color.
+    Color highlightColor;
+    if (orpColor != null) {
+      highlightColor = orpColor!;
+    } else if (effectiveConfig.highlightColor != null) {
+      highlightColor = Color(effectiveConfig.highlightColor!);
+    } else {
+      highlightColor = theme.colorScheme.primary;
+    }
 
     // Split word into parts: before ORP, ORP character, and after ORP.
     // Use runes so RTL scripts and combining marks are not split mid-cluster.
@@ -67,38 +98,72 @@ class OrpWordDisplay extends StatelessWidget {
         ? ui.TextDirection.rtl
         : ui.TextDirection.ltr;
 
+    // Determine font family.
+    final fontFamily = effectiveConfig.fontFamily != 'System'
+        ? effectiveConfig.fontFamily
+        : null;
+
+    // Build the text widget with proper alignment.
+    final textWidget = RichText(
+      text: TextSpan(
+        style: theme.textTheme.displayMedium?.copyWith(
+          fontSize: effectiveFontSize,
+          fontWeight: FontWeight.w500,
+          color: theme.colorScheme.onSurface,
+          fontFamily: fontFamily,
+        ),
+        children: [
+          // Text before ORP
+          TextSpan(text: beforeOrp),
+
+          // ORP character (optionally highlighted with color)
+          TextSpan(
+            text: orpChar,
+            style: effectiveHighlight
+                ? TextStyle(
+                    color: highlightColor,
+                    fontWeight: FontWeight.w700,
+                  )
+                : null,
+          ),
+
+          // Text after ORP
+          TextSpan(text: afterOrp),
+        ],
+      ),
+    );
+
+    // Apply alignment and width constraints.
+    Widget alignedWidget;
+    switch (effectiveAlignment) {
+      case WordAlignment.center:
+        alignedWidget = Center(child: textWidget);
+        break;
+      case WordAlignment.left:
+        alignedWidget = Align(alignment: Alignment.centerLeft, child: textWidget);
+        break;
+      case WordAlignment.right:
+        alignedWidget = Align(alignment: Alignment.centerRight, child: textWidget);
+        break;
+      case WordAlignment.orpFixed:
+        // For ORP-fixed alignment, we'd need to measure text width and position
+        // accordingly. For now, fall back to center.
+        alignedWidget = Center(child: textWidget);
+        break;
+    }
+
     return Directionality(
       textDirection: direction,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: RichText(
-            text: TextSpan(
-              style: theme.textTheme.displayMedium?.copyWith(
-                fontSize: fontSize,
-                fontWeight: FontWeight.w500,
-                color: theme.colorScheme.onSurface,
-              ),
-              children: [
-                // Text before ORP
-                TextSpan(text: beforeOrp),
-
-                // ORP character (optionally highlighted with color)
-                TextSpan(
-                  text: orpChar,
-                  style: showOrpHighlight
-                      ? TextStyle(
-                          color: highlightColor,
-                          fontWeight: FontWeight.w700,
-                        )
-                      : null,
-                ),
-
-                // Text after ORP
-                TextSpan(text: afterOrp),
-              ],
-            ),
-          ),
+      child: Padding(
+        padding: const EdgeInsets.all(24.0),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final maxWidth = constraints.maxWidth * effectiveWidthFactor;
+            return ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: maxWidth),
+              child: alignedWidget,
+            );
+          },
         ),
       ),
     );

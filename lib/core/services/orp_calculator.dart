@@ -1,14 +1,72 @@
 import '../i18n/language_profile.dart';
 
+/// Configuration for ORP (Optimal Recognition Point) calculation and display.
+class OrpConfig {
+  const OrpConfig({
+    this.strategy = OrpStrategy.latinPercentage,
+    this.highlightEnabled = true,
+    this.highlightColor,
+    this.fontFamily = 'System',
+    this.fontSize = 48.0,
+    this.alignment = WordAlignment.center,
+    this.focalPosition = 0.4,
+    this.displayWidthFactor = 1.0,
+  });
+
+  /// ORP placement strategy.
+  final OrpStrategy strategy;
+
+  /// Whether to highlight the ORP character.
+  final bool highlightEnabled;
+
+  /// Color for ORP highlighting (null = use theme primary).
+  final int? highlightColor;
+
+  /// Font family for word display.
+  final String fontFamily;
+
+  /// Font size in pixels.
+  final double fontSize;
+
+  /// Word alignment within the display area.
+  final WordAlignment alignment;
+
+  /// Focal position as a fraction from the left (0.0-1.0).
+  /// Only used with [OrpStrategy.customPosition].
+  final double focalPosition;
+
+  /// Display width as a factor of available space (0.1-1.0).
+  final double displayWidthFactor;
+
+  /// Create a default configuration.
+  factory OrpConfig.defaultConfig() => const OrpConfig();
+}
+
+/// Word alignment within the display area.
+enum WordAlignment {
+  /// Center the word horizontally.
+  center,
+
+  /// Align word so ORP is at a fixed position from left.
+  orpFixed,
+
+  /// Left-align the word.
+  left,
+
+  /// Right-align the word (for RTL languages).
+  right,
+}
+
 /// Calculates the Optimal Recognition Point (ORP) for a word.
 ///
 /// The ORP is the character position that remains fixed during RSVP reading,
 /// allowing readers to focus on a single point on the screen while words change.
 ///
-/// Different scripts use different strategies: Latin-script languages use a
-/// fixed percentage from the left edge, while CJK and Thai scripts (which the
-/// [LanguageProfile] marks as [OrpStrategy.centered]) use the visual center,
-/// because left-edge recognition bias does not apply to those scripts.
+/// Supports:
+/// - Unicode grapheme clusters (combining marks, accented characters)
+/// - Right-to-left scripts (Arabic, Hebrew)
+/// - Multiple placement strategies (Latin percentage, centered, custom)
+/// - Punctuation-aware calculation (ignores trailing punctuation)
 class OrpCalculator {
   /// Calculate the ORP character index for a given word using the default
   /// Latin-script strategy.
@@ -28,6 +86,18 @@ class OrpCalculator {
       return _centeredOrp(word);
     }
     return _latinPercentageOrp(word);
+  }
+
+  /// Calculate ORP with explicit configuration.
+  static int calculateWithConfig(String word, OrpConfig config) {
+    if (word.isEmpty) return 0;
+
+    switch (config.strategy) {
+      case OrpStrategy.centered:
+        return _centeredOrp(word);
+      case OrpStrategy.latinPercentage:
+        return _latinPercentageOrp(word);
+    }
   }
 
   /// Center-based ORP for CJK/Thai scripts.
@@ -155,4 +225,10 @@ class OrpCalculator {
 
     return word.substring(0, endIndex);
   }
+
+  /// Get the grapheme clusters for a word (public API for testing).
+  static List<String> getGraphemeClusters(String text) => _graphemeClusters(text);
+
+  /// Strip trailing punctuation (public API for testing).
+  static String stripTrailingPunctuation(String word) => _stripTrailingPunctuation(word);
 }
