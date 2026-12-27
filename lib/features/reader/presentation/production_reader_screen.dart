@@ -11,7 +11,6 @@ import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
 import 'orp_word_display.dart';
-import 'playback_controls.dart';
 
 /// Production RSVP reader screen that uses the EpubReaderController.
 ///
@@ -390,10 +389,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       ),
       body: Column(
         children: [
-          // Chapter navigation bar
-          if (readerState.book != null && readerState.book!.chapters.isNotEmpty)
-            _buildChapterNavigation(readerState),
-          
+          // Word display takes up most of the screen
           Expanded(
             child: Center(
               child: OrpWordDisplay(
@@ -404,32 +400,13 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               ),
             ),
           ),
-          // Show reader controls only when enabled AND when paused (distraction-free reading)
-          if (settings.showReaderControls && !readerState.isReading)
-            PlaybackControls(
-              isPlaying: readerState.isReading,
-              wpm: settings.defaultWpm,
-              onPlayPause: () {
-                final controller = ref.read(
-                  epubReaderControllerProvider.notifier,
-                );
-                if (readerState.isReading) {
-                  controller.pauseReading();
-                } else {
-                  controller.startReading();
-                }
-              },
-              onWpmChanged: (wpm) {
-                // Update both the persisted setting and the live timing engine.
-                ref
-                    .read(settingsControllerProvider.notifier)
-                    .setDefaultWpm(wpm.round());
-                ref.read(epubReaderControllerProvider.notifier).setWpm(wpm.round());
-              },
-            ),
-          // Show chapter info when paused (distraction-free during reading)
+          
+          // Chapter selector widget - only shown when paused, above play controls
           if (!readerState.isReading && readerState.book != null)
-            _buildPausedChapterInfo(readerState),
+            _buildChapterSelectorWidget(readerState),
+          
+          // Bottom control bar - always visible (play/pause button always on screen)
+          _buildBottomControlBar(readerState, settings),
         ],
       ),
     );
@@ -444,8 +421,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     return state.tokenizedWords[state.currentWordIndex].text;
   }
 
-  /// Build chapter info shown when paused (distraction-free during reading).
-  Widget _buildPausedChapterInfo(EpubReaderState readerState) {
+  /// Build chapter selector widget shown when paused (above play controls).
+  Widget _buildChapterSelectorWidget(EpubReaderState readerState) {
     final book = readerState.book!;
     final currentChapter = readerState.currentChapterIndex;
     
@@ -472,85 +449,25 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Chapter ${currentChapter + 1} of ${book.chapters.length}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  chapterTitle,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Build chapter navigation bar with previous/next buttons and chapter indicator.
-  Widget _buildChapterNavigation(EpubReaderState readerState) {
-    final book = readerState.book!;
-    final currentChapter = readerState.currentChapterIndex;
-    final totalChapters = book.chapters.length;
-    
-    if (totalChapters == 0) return const SizedBox.shrink();
-    
-    final chapterTitle = book.chapters[currentChapter].title ?? 'Chapter ${currentChapter + 1}';
-    
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.2),
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          // Previous chapter button
-          IconButton(
-            icon: const Icon(Icons.skip_previous),
-            onPressed: currentChapter > 0
-                ? () {
-                    ref.read(epubReaderControllerProvider.notifier).previousChapter();
-                  }
-                : null,
-            tooltip: 'Previous chapter',
-            visualDensity: VisualDensity.compact,
-          ),
-          
-          // Chapter indicator - tappable to show chapter selector
-          Expanded(
             child: InkWell(
               onTap: () => _showChapterSelector(readerState),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(vertical: 4),
                 child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      '${currentChapter + 1} / $totalChapters',
+                      'Chapter ${currentChapter + 1} of ${book.chapters.length}',
                       style: Theme.of(context).textTheme.labelSmall?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
                     ),
                     Text(
                       chapterTitle,
-                      style: Theme.of(context).textTheme.bodySmall,
-                      textAlign: TextAlign.center,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -559,17 +476,74 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               ),
             ),
           ),
+          Icon(
+            Icons.arrow_drop_down,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build bottom control bar with play/pause and chapter navigation.
+  /// Always visible - play/pause button is always on screen.
+  Widget _buildBottomControlBar(EpubReaderState readerState, UserSettings settings) {
+    final book = readerState.book;
+    final currentChapter = readerState.currentChapterIndex;
+    final totalChapters = book?.chapters.length ?? 0;
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          top: BorderSide(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
+          ),
+        ),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          // Previous chapter button
+          IconButton(
+            icon: const Icon(Icons.skip_previous, size: 32),
+            onPressed: (book != null && currentChapter > 0)
+                ? () {
+                    ref.read(epubReaderControllerProvider.notifier).previousChapter();
+                  }
+                : null,
+            tooltip: 'Previous chapter',
+            iconSize: 32,
+          ),
+          
+          // Play/Pause button - always visible and centered
+          FloatingActionButton(
+            onPressed: () {
+              final controller = ref.read(epubReaderControllerProvider.notifier);
+              if (readerState.isReading) {
+                controller.pauseReading();
+              } else {
+                controller.startReading();
+              }
+            },
+            tooltip: readerState.isReading ? 'Pause' : 'Play',
+            child: Icon(
+              readerState.isReading ? Icons.pause : Icons.play_arrow,
+              size: 32,
+            ),
+          ),
           
           // Next chapter button
           IconButton(
-            icon: const Icon(Icons.skip_next),
-            onPressed: currentChapter < totalChapters - 1
+            icon: const Icon(Icons.skip_next, size: 32),
+            onPressed: (book != null && currentChapter < totalChapters - 1)
                 ? () {
                     ref.read(epubReaderControllerProvider.notifier).nextChapter();
                   }
                 : null,
             tooltip: 'Next chapter',
-            visualDensity: VisualDensity.compact,
+            iconSize: 32,
           ),
         ],
       ),
