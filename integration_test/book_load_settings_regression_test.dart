@@ -52,7 +52,9 @@ void main() {
   setUpAll(() async {
     db = AppDatabase.forTesting();
     final dir = await getApplicationDocumentsDirectory();
-    storageDir = Directory(_join(dir.path, 'documents'));
+    // Must match FileSystemDocumentStorage._getStorageDir(), which stores
+    // EPUB files under 'epubs' (not 'documents').
+    storageDir = Directory(_join(dir.path, 'epubs'));
     if (!storageDir.existsSync()) {
       storageDir.createSync(recursive: true);
     }
@@ -247,32 +249,24 @@ void main() {
     // ignore: avoid_print
     print('\n=== MISSING BOOK ERROR UI TEST ===');
 
-    // Navigate directly to a reader route for a book that does not exist.
-    // Before the fix this showed an endless CircularProgressIndicator;
-    // now it must show a visible error with a way back.
+    // Seed a real book so the library has something tappable, then delete
+    // its DB row while keeping the app mounted. Tapping the stale card
+    // navigates to /reader/:id where the async load finds no book - the
+    // exact "endless spinner" scenario from the bug report.
+    await seedBook();
+
     await tester.pumpWidget(buildApp());
     await tester.pumpAndSettle();
 
-    // Simulate deep-linking to a nonexistent book by seeding then deleting
-    // the row after navigation starts is racy, so instead we tap a book and
-    // remove it from the DB before its load completes. Simplest deterministic
-    // approach: navigate via router to an id that was never inserted.
-    await db.insertBook(
-      BooksCompanion.insert(
-        title: 'Ghost Book',
-        author: const Value('Nobody'),
-        storageKey: 'ghost.epub',
-      ),
-    );
-    await tester.pumpAndSettle();
+    expect(find.text('Alice in Wonderland'), findsOneWidget);
 
-    await tester.tap(find.text('Ghost Book').first);
-    await tester.pumpAndSettle();
-
-    // Immediately delete the book row so the async load fails to find it.
+    // Delete the row directly; the library UI still shows the stale card.
     await db.delete(db.books).go();
 
-    // Let the load path run to completion.
+    await tester.tap(find.text('Alice in Wonderland').first);
+    await tester.pumpAndSettle();
+
+    // Let the load path run to completion (it must fail to find the book).
     await tester.runAsync(() async {
       await Future.delayed(const Duration(seconds: 2));
     });
