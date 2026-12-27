@@ -34,7 +34,8 @@ void main() {
       const settings = UserSettings();
       
       // This setting is fully implemented with setter.
-      expect(settings.orpHighlightingEnabled, isTrue);
+      // Updated to default to OFF per user request (distraction-free reading)
+      expect(settings.orpHighlightingEnabled, isFalse);
       
       // Verified: orpHighlightingEnabled is used in production_reader_screen.dart line 381
     });
@@ -87,9 +88,9 @@ void main() {
       
       expect(settings.autoResumeEnabled, isTrue);
       expect(settings.showReaderControls, isTrue);
-      // Updated to use proven reading-optimized colors
-      expect(settings.backgroundColor, equals('#FFF8E1')); // Warm cream (classic paper)
-      expect(settings.textColor, equals('#212121')); // Dark grey (WCAG AA compliant)
+      // Updated to use Kindle-like defaults: pure white background, pure black text
+      expect(settings.backgroundColor, equals('#FFFFFF')); // Pure white (Kindle default)
+      expect(settings.textColor, equals('#000000')); // Pure black (Kindle default)
       expect(settings.themeMode, equals('System'));
       expect(settings.screenOrientation, equals('System'));
       expect(settings.keepScreenAwake, isFalse);

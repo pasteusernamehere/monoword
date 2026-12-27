@@ -12,7 +12,8 @@ class UserSettings {
     this.maxWpm = 1000,
     this.fontSize = 24.0,
     this.fontFamily = 'System',
-    this.orpHighlightingEnabled = true,
+    // ORP highlighting defaults to OFF per user request
+    this.orpHighlightingEnabled = false,
     this.commaMultiplier = 1.5,
     this.periodMultiplier = 2.0,
     this.questionMarkMultiplier = 2.0,
@@ -24,9 +25,10 @@ class UserSettings {
     this.screenOrientation = 'System',
     this.keepScreenAwake = false,
     this.showReaderControls = true,
-    // Use proven reading-optimized colors from ColorSchemes
-    this.backgroundColor = ReadingPresets.classicPaper,
-    this.textColor = TextColors.darkText,
+    // Use standard Kindle-like colors: white background, black text
+    // This matches the "look before" that user preferred
+    this.backgroundColor = ReadingPresets.highContrastLight, // #FFFFFF (pure white)
+    this.textColor = TextColors.highContrastDark, // #000000 (pure black)
     this.themeMode = 'System',
   });
 

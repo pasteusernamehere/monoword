@@ -404,28 +404,32 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               ),
             ),
           ),
-          if (settings.showReaderControls)
+          // Show reader controls only when enabled AND when paused (distraction-free reading)
+          if (settings.showReaderControls && !readerState.isReading)
             PlaybackControls(
-            isPlaying: readerState.isReading,
-            wpm: settings.defaultWpm,
-            onPlayPause: () {
-              final controller = ref.read(
-                epubReaderControllerProvider.notifier,
-              );
-              if (readerState.isReading) {
-                controller.pauseReading();
-              } else {
-                controller.startReading();
-              }
-            },
-            onWpmChanged: (wpm) {
-              // Update both the persisted setting and the live timing engine.
-              ref
-                  .read(settingsControllerProvider.notifier)
-                  .setDefaultWpm(wpm.round());
-              ref.read(epubReaderControllerProvider.notifier).setWpm(wpm.round());
-            },
-          ),
+              isPlaying: readerState.isReading,
+              wpm: settings.defaultWpm,
+              onPlayPause: () {
+                final controller = ref.read(
+                  epubReaderControllerProvider.notifier,
+                );
+                if (readerState.isReading) {
+                  controller.pauseReading();
+                } else {
+                  controller.startReading();
+                }
+              },
+              onWpmChanged: (wpm) {
+                // Update both the persisted setting and the live timing engine.
+                ref
+                    .read(settingsControllerProvider.notifier)
+                    .setDefaultWpm(wpm.round());
+                ref.read(epubReaderControllerProvider.notifier).setWpm(wpm.round());
+              },
+            ),
+          // Show chapter info when paused (distraction-free during reading)
+          if (!readerState.isReading && readerState.book != null)
+            _buildPausedChapterInfo(readerState),
         ],
       ),
     );
@@ -440,6 +444,60 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     return state.tokenizedWords[state.currentWordIndex].text;
   }
 
+  /// Build chapter info shown when paused (distraction-free during reading).
+  Widget _buildPausedChapterInfo(EpubReaderState readerState) {
+    final book = readerState.book!;
+    final currentChapter = readerState.currentChapterIndex;
+    
+    if (book.chapters.isEmpty) return const SizedBox.shrink();
+    
+    final chapterTitle = book.chapters[currentChapter].title ?? 'Chapter ${currentChapter + 1}';
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
+        border: Border(
+          top: BorderSide(
+            color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
+          ),
+        ),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.menu_book,
+            size: 20,
+            color: Theme.of(context).colorScheme.onSurfaceVariant,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Chapter ${currentChapter + 1} of ${book.chapters.length}',
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  chapterTitle,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Build chapter navigation bar with previous/next buttons and chapter indicator.
   Widget _buildChapterNavigation(EpubReaderState readerState) {
     final book = readerState.book!;
@@ -451,7 +509,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     final chapterTitle = book.chapters[currentChapter].title ?? 'Chapter ${currentChapter + 1}';
     
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
         border: Border(
@@ -471,16 +529,34 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                   }
                 : null,
             tooltip: 'Previous chapter',
+            visualDensity: VisualDensity.compact,
           ),
           
-          // Chapter indicator
+          // Chapter indicator - tappable to show chapter selector
           Expanded(
-            child: Text(
-              '${currentChapter + 1} / $totalChapters: $chapterTitle',
-              style: Theme.of(context).textTheme.bodyMedium,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: InkWell(
+              onTap: () => _showChapterSelector(readerState),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '${currentChapter + 1} / $totalChapters',
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      chapterTitle,
+                      style: Theme.of(context).textTheme.bodySmall,
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           
@@ -493,9 +569,59 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                   }
                 : null,
             tooltip: 'Next chapter',
+            visualDensity: VisualDensity.compact,
           ),
         ],
       ),
+    );
+  }
+
+  /// Show chapter selector dialog for quick navigation.
+  void _showChapterSelector(EpubReaderState readerState) {
+    final book = readerState.book!;
+    final currentChapter = readerState.currentChapterIndex;
+    
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Select Chapter'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: book.chapters.length,
+              itemBuilder: (context, index) {
+                final chapter = book.chapters[index];
+                final title = chapter.title ?? 'Chapter ${index + 1}';
+                final isCurrent = index == currentChapter;
+                
+                return ListTile(
+                  leading: isCurrent
+                      ? Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.primary)
+                      : null,
+                  title: Text(
+                    '${index + 1}. $title',
+                    style: isCurrent
+                        ? TextStyle(fontWeight: FontWeight.bold)
+                        : null,
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    ref.read(epubReaderControllerProvider.notifier).seekToChapter(index);
+                  },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
     );
   }
 

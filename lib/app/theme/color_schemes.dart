@@ -132,27 +132,27 @@ class ColorSchemes {
 /// Reading-optimized color presets for user customization.
 ///
 /// These are proven color combinations from successful e-reader applications
-/// and research on reading comfort.
+/// and research on reading comfort. Based on Kindle and Kobo defaults.
 class ReadingPresets {
+  /// Standard white background (Kindle default, maximum contrast)
+  /// Best for: Bright environments, users preferring standard reading experience
+  static const String highContrastLight = '#FFFFFF'; // Pure white (Kindle default)
+  
   /// Classic paper-like light theme (like physical books)
   /// Best for: Daytime reading, print-like experience
   static const String classicPaper = '#FFF8E1'; // Warm cream
-  
-  /// High contrast light theme (maximum readability)
-  /// Best for: Bright environments, users needing maximum contrast
-  static const String highContrastLight = '#FFFFFF'; // Pure white
   
   /// Soft sepia theme (reduces blue light)
   /// Best for: Extended reading sessions, sensitive eyes
   static const String softSepia = '#F4E8D6'; // Light sepia
   
-  /// Dark mode default (reduces eye strain in low light)
-  /// Best for: Night reading, dark environments
-  static const String darkMode = '#1A1A1A'; // Very dark grey
+  /// Kindle-style black background (dark mode default)
+  /// Best for: Night reading, dark environments, OLED screens
+  static const String trueBlack = '#000000'; // Pure black (Kindle dark mode)
   
-  /// True black dark mode (maximum contrast, OLED-friendly)
-  /// Best for: OLED screens, maximum battery savings
-  static const String trueBlack = '#000000'; // Pure black
+  /// Dark mode with slight grey (reduces halation)
+  /// Best for: Users who find pure black too harsh
+  static const String darkMode = '#1A1A1A'; // Very dark grey
   
   /// Dark sepia theme (warm dark mode)
   /// Best for: Users who prefer warm tones in dark mode
@@ -161,15 +161,15 @@ class ReadingPresets {
 
 /// Default text colors optimized for each background.
 class TextColors {
-  /// Dark text for light backgrounds (WCAG AA compliant)
-  static const String darkText = '#212121'; // Dark grey, not pure black
-  
-  /// Light text for dark backgrounds (reduces glare)
-  static const String lightText = '#E0E0E0'; // Light grey, not pure white
-  
-  /// High contrast dark text (maximum readability)
+  /// Pure black text for white backgrounds (Kindle default, maximum contrast)
   static const String highContrastDark = '#000000'; // Pure black
   
-  /// High contrast light text (maximum readability)
+  /// Dark grey text for light backgrounds (reduces glare slightly)
+  static const String darkText = '#212121'; // Dark grey
+  
+  /// Pure white text for black backgrounds (Kindle dark mode default)
   static const String highContrastLight = '#FFFFFF'; // Pure white
+  
+  /// Light grey text for dark backgrounds (reduces glare)
+  static const String lightText = '#E0E0E0'; // Light grey
 }

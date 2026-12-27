@@ -256,6 +256,28 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     await _recordSessionIfComplete();
   }
 
+  /// Seek to a specific chapter (for chapter selector navigation).
+  Future<void> seekToChapter(int chapterIndex) async {
+    if (chapterIndex < 0 || chapterIndex >= (state.book?.chapters.length ?? 0)) {
+      return;
+    }
+    
+    // Pause current reading if active
+    if (state.isReading) {
+      await pauseReading();
+    }
+    
+    // Load the new chapter
+    await _loadChapter(chapterIndex);
+    
+    // Update state to reflect the new chapter
+    state = state.copyWith(
+      currentChapterIndex: chapterIndex,
+      currentWordIndex: 0,
+      isReading: false,
+    );
+  }
+
   /// Update the words-per-minute rate of the timing engine.
   ///
   /// Takes effect at the next word boundary.

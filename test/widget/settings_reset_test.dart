@@ -112,7 +112,8 @@ void main() {
       state = container.read(settingsControllerProvider);
       expect(state.defaultWpm, equals(300));
       expect(state.fontSize, equals(24.0));
-      expect(state.orpHighlightingEnabled, equals(true));
+      // Updated to default to OFF per user request (distraction-free reading)
+      expect(state.orpHighlightingEnabled, equals(false));
 
       await db.closeDatabase();
     });
