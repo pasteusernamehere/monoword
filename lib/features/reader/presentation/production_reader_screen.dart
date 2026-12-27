@@ -28,6 +28,7 @@ class RsvpReaderScreen extends ConsumerStatefulWidget {
 class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
   bool? _showCover; // null = loading, true = show cover, false = go to reader
   Uint8List? _coverImageBytes;
+  String? _loadError; // non-null when the book failed to load
 
   @override
   void initState() {
@@ -41,10 +42,16 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       try {
         // Get book from database
         final bookIdInt = int.tryParse(widget.bookId);
-        if (bookIdInt == null) return;
+        if (bookIdInt == null) {
+          _failLoad('Invalid book ID: ${widget.bookId}');
+          return;
+        }
         
         final bookData = await db.getBook(bookIdInt);
-        if (bookData == null) return;
+        if (bookData == null) {
+          _failLoad('Book not found in database (id: $bookIdInt)');
+          return;
+        }
         
         // Load cover image if available - with timing instrumentation
         if (bookData.coverImagePath != null) {
@@ -65,8 +72,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         final epubStopwatch = Stopwatch()..start();
         final epubBytes = await storage.loadDocument(bookData.storageKey);
         if (epubBytes == null) {
-          // ignore: avoid_print
-          print('Error: Could not load EPUB file for book ${bookData.title}');
+          _failLoad('Could not load EPUB file for book ${bookData.title}');
           return;
         }
         epubStopwatch.stop();
@@ -105,8 +111,22 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       } catch (e) {
         // ignore: avoid_print
         print('Error loading book: $e');
+        _failLoad('Error loading book: $e');
       }
     });
+  }
+
+  /// Marks the load as failed so the UI shows an error instead of spinning
+  /// forever. Called on any early-return or exception path in initState.
+  void _failLoad(String message) {
+    // ignore: avoid_print
+    print('Book load failed: $message');
+    if (mounted) {
+      setState(() {
+        _showCover = false;
+        _loadError = message;
+      });
+    }
   }
 
   @override
@@ -114,21 +134,77 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     final settings = ref.watch(settingsControllerProvider);
     final readerState = ref.watch(epubReaderControllerProvider);
 
-    // Push punctuation pause multiplier changes into the live timing engine
-    // so slider adjustments take effect at the next word boundary, even
-    // mid-session. (WPM changes are handled directly in onWpmChanged.)
+    // Push the user's configured WPM and pause multipliers into the timing
+    // engine whenever settings change (including the async load from the
+    // database). The engine is never recreated, so an in-progress book load
+    // or playback session survives settings updates.
     ref.listen<UserSettings>(settingsControllerProvider, (previous, next) {
-      if (previous == null || previous.toPauseConfig() != next.toPauseConfig()) {
-        ref.read(epubReaderControllerProvider.notifier).setPauseConfig(
-              next.toPauseConfig(),
-            );
+      final controller = ref.read(epubReaderControllerProvider.notifier);
+      controller.setWpm(next.defaultWpm);
+      if (previous == null ||
+          previous.toPauseConfig() != next.toPauseConfig()) {
+        controller.setPauseConfig(next.toPauseConfig());
       }
     });
+
+    // Apply current settings once on first build too, in case the settings
+    // were loaded from the database before this screen was mounted (so no
+    // change event fires for it).
+    final controller = ref.read(epubReaderControllerProvider.notifier);
+    controller.setWpm(settings.defaultWpm);
+    controller.setPauseConfig(settings.toPauseConfig());
 
     // Show loading state while determining whether to show cover or reader
     if (_showCover == null) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    // Show a load error instead of spinning forever when the book failed.
+    if (_loadError != null) {
+      return Scaffold(
+        appBar: AppBar(
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back),
+            onPressed: () => context.go('/'),
+            tooltip: 'Back to Library',
+          ),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.error_outline,
+                  size: 64,
+                  color: Theme.of(context).colorScheme.error,
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Could not open this book',
+                  style: Theme.of(context).textTheme.titleLarge,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _loadError!,
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 24),
+                FilledButton(
+                  onPressed: () => context.go('/'),
+                  child: const Text('Back to Library'),
+                ),
+              ],
+            ),
+          ),
+        ),
       );
     }
 

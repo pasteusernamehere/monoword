@@ -457,9 +457,14 @@ final epubReaderControllerProvider =
     StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
       final db = ref.watch(databaseProvider);
       final documentStorage = ref.watch(documentStorageProvider);
-      // Watch settings so the engine starts with the user's configured WPM
-      // and punctuation pause multipliers instead of hardcoded defaults.
-      final settings = ref.watch(settingsControllerProvider);
+
+      // NOTE: Do not ref.watch(settingsControllerProvider) here. Its state
+      // loads asynchronously (constructor starts with defaults, then updates
+      // from the database), which would recreate this StateNotifier and wipe
+      // any loaded book - leaving the reader stuck on its spinner. Settings
+      // are read once at construction and pushed live via setWpm /
+      // setPauseConfig from the reader screen instead.
+      final settings = ref.read(settingsControllerProvider);
 
       return EpubReaderController(
         parserService: EpubParserService(),
