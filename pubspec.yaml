@@ -53,7 +53,6 @@ flutter:
   uses-material-design: true
   assets:
     - test/fixtures/epubs/alice_in_wonderland.epub
-    - test/fixtures/epubs/The Suspect - Michael Robotham.epub
     - assets/icu/
 
 # Use the lean ICU4X binary (~3MB) and load per-locale segmentation data
