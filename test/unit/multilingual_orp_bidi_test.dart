@@ -6,6 +6,7 @@ import 'package:rsvp_reader/core/i18n/language_profile.dart';
 import 'package:rsvp_reader/core/models/pause_config.dart';
 import 'package:rsvp_reader/core/services/orp_calculator.dart';
 import 'package:rsvp_reader/core/services/timing_engine.dart';
+import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
 
 /// Tests for language-aware ORP placement, bidirectional text handling,
 /// and engine wiring of language profiles.
@@ -243,7 +244,12 @@ void main() {
     });
 
     test('Spanish opening mark does not add pause to that word', () async {
-      final engine = TimingEngine(wpm: 300, locale: 'es');
+      // Disable complexity timing to isolate punctuation behavior.
+      final engine = TimingEngine(
+        wpm: 300,
+        locale: 'es',
+        timingConfig: const TimingConfig(enabled: false),
+      );
 
       final events = <TimingEvent>[];
       final sub = engine.eventStream.listen(events.add);

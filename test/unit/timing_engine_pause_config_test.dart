@@ -2,12 +2,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rsvp_reader/core/models/pause_config.dart';
 import 'package:rsvp_reader/core/services/timing_engine.dart';
+import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
 import 'package:rsvp_reader/core/services/word_tokenizer.dart';
 import 'package:rsvp_reader/features/settings/application/settings_controller.dart';
 
 /// Tests that punctuation pause multipliers from settings flow into the
 /// timing engine and change emitted word durations.
+///
+/// Complexity timing is disabled in these tests so we isolate punctuation
+/// behavior. Complexity integration is tested separately in
+/// [timing_engine_complexity_test.dart].
 void main() {
+  const noComplexity = TimingConfig(enabled: false);
+
   group('TimingEngine custom PauseConfig', () {
     test('custom commaMultiplier changes emitted expectedDurationMs',
         () async {
@@ -15,6 +22,7 @@ void main() {
       final timingEngine = TimingEngine(
         wpm: 300,
         pauseConfig: const PauseConfig(commaMultiplier: 3.0),
+        timingConfig: noComplexity,
       );
 
       final events = <TimingEvent>[];
@@ -42,7 +50,7 @@ void main() {
     });
 
     test('default config produces 1.5x comma duration', () async {
-      final timingEngine = TimingEngine(wpm: 300);
+      final timingEngine = TimingEngine(wpm: 300, timingConfig: noComplexity);
 
       final events = <TimingEvent>[];
       final subscription = timingEngine.eventStream.listen(events.add);
@@ -65,6 +73,7 @@ void main() {
       final timingEngine = TimingEngine(
         wpm: 300,
         pauseConfig: const PauseConfig(commaMultiplier: 1.5),
+        timingConfig: noComplexity,
       );
 
       final events = <TimingEvent>[];
@@ -127,6 +136,7 @@ void main() {
       final timingEngine = TimingEngine(
         wpm: 300,
         pauseConfig: settings.toPauseConfig(),
+        timingConfig: noComplexity,
       );
 
       final events = <TimingEvent>[];

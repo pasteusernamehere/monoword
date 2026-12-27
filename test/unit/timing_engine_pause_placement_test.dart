@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:rsvp_reader/core/models/pause_config.dart';
 import 'package:rsvp_reader/core/services/timing_engine.dart';
+import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
 import 'package:rsvp_reader/core/services/word_tokenizer.dart';
 
 /// Tests that punctuation pauses are applied to the CORRECT word:
@@ -14,13 +15,19 @@ import 'package:rsvp_reader/core/services/word_tokenizer.dart';
 /// it. The event timestamp marks when W appears; the NEXT event's timestamp
 /// marks when W is replaced. Therefore:
 ///   hold(W) = events[i+1].timestamp - events[i].timestamp == duration(W).
+///
+/// Complexity timing is disabled in these tests so we isolate punctuation
+/// placement behavior. Complexity integration is tested separately in
+/// [timing_engine_complexity_test.dart].
 void main() {
+  const noComplexity = TimingConfig(enabled: false);
+
   group('TimingEngine pause placement', () {
     test('period pause holds ON the period word, not the next word',
         () async {
       // 300 WPM => 200ms base per word. Default period multiplier 2.0
       // => "end." held for 400ms; following words get base only.
-      final engine = TimingEngine(wpm: 300);
+      final engine = TimingEngine(wpm: 300, timingConfig: noComplexity);
 
       final events = <TimingEvent>[];
       final subscription = engine.eventStream.listen(events.add);
@@ -74,7 +81,7 @@ void main() {
     });
 
     test('comma pause holds ON the comma word', () async {
-      final engine = TimingEngine(wpm: 300);
+      final engine = TimingEngine(wpm: 300, timingConfig: noComplexity);
 
       final events = <TimingEvent>[];
       final subscription = engine.eventStream.listen(events.add);
@@ -118,6 +125,7 @@ void main() {
       final engine = TimingEngine(
         wpm: 300,
         pauseConfig: const PauseConfig(periodMultiplier: 4.0),
+        timingConfig: noComplexity,
       );
 
       final events = <TimingEvent>[];
@@ -154,7 +162,7 @@ void main() {
 
     test('emitted expectedDurationMs matches the word carrying punctuation',
         () async {
-      final engine = TimingEngine(wpm: 300);
+      final engine = TimingEngine(wpm: 300, timingConfig: noComplexity);
 
       final events = <TimingEvent>[];
       final subscription = engine.eventStream.listen(events.add);

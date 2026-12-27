@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../i18n/language_profile.dart';
 import '../models/pause_config.dart';
+import 'word_complexity_analyzer.dart';
 import 'word_tokenizer.dart';
 
 /// Represents a timing event when a word is presented.
@@ -35,9 +36,16 @@ class TimingEvent {
 /// Uses absolute time calculations instead of chained delays to prevent
 /// cumulative timing errors during extended reading sessions.
 class TimingEngine {
-  TimingEngine({required this.wpm, PauseConfig? pauseConfig, String locale = 'en'})
-      : pauseConfig = pauseConfig ?? PauseConfig.defaultConfig(),
-        languageProfile = LanguageProfiles.forLocale(locale);
+  TimingEngine({
+    required this.wpm,
+    PauseConfig? pauseConfig,
+    String locale = 'en',
+    TimingConfig? timingConfig,
+  })  : pauseConfig = pauseConfig ?? PauseConfig.defaultConfig(),
+        languageProfile = LanguageProfiles.forLocale(locale),
+        complexityAnalyzer = WordComplexityAnalyzer(
+          config: timingConfig ?? TimingConfig.defaultConfig,
+        );
 
   /// Words per minute (reading speed)
   int wpm;
@@ -51,6 +59,13 @@ class TimingEngine {
   /// Active language profile governing tokenization, punctuation
   /// conventions and text direction.
   LanguageProfile languageProfile;
+
+  /// Word complexity analyzer for adaptive timing.
+  ///
+  /// Computes per-word duration adjustments based on length, syllables,
+  /// and content type. Punctuation pauses are added SEPARATELY so they
+  /// are never multiplied by word complexity.
+  WordComplexityAnalyzer complexityAnalyzer;
   final _eventController = StreamController<TimingEvent>.broadcast();
   Timer? _timer;
 
@@ -153,6 +168,14 @@ class TimingEngine {
     pauseConfig = config ?? PauseConfig.fromLanguageProfile(profile);
   }
 
+  /// Update the word complexity timing configuration mid-session.
+  ///
+  /// Takes effect at the next word boundary. Pass [TimingConfig] with
+  /// `enabled: false` to disable complexity-based timing entirely.
+  void setTimingConfig(TimingConfig newConfig) {
+    complexityAnalyzer = WordComplexityAnalyzer(config: newConfig);
+  }
+
   /// Tokenize [text] using the active language profile.
   ///
   /// Uses ICU word-break segmentation for scripts without whitespace
@@ -228,8 +251,15 @@ class TimingEngine {
   /// Calculate duration for the current word based on WPM and punctuation.
   int _calculateDuration() => _calculateDurationForIndex(_currentIndex);
 
-  /// Calculate the full presentation duration (base + punctuation pause)
-  /// for the word at [index].
+  /// Calculate the full presentation duration for the word at [index].
+  ///
+  /// Formula (per Phase 5 spec):
+  ///   WordDuration = BaseInterval × ComplexityMultiplier
+  ///   TotalPresentationCycle = WordDuration + PunctuationPause
+  ///
+  /// Punctuation pauses are NOT multiplied by word complexity — they are
+  /// added on top of the complexity-adjusted base duration. This prevents
+  /// a long word with a period from getting an excessive penalty.
   int _calculateDurationForIndex(int index) {
     final baseDuration = _baseDurationMs();
 
@@ -237,8 +267,30 @@ class TimingEngine {
 
     final word = _words[index];
 
-    // Apply pause config multipliers
-    return pauseConfig.applyMultiplier(baseDuration, word);
+    // Step 1: Apply word complexity to get the complexity-adjusted duration.
+    // This is BaseInterval × ComplexityMultiplier, clamped to min/max.
+    final complexityDuration = complexityAnalyzer.computeDuration(
+      word.text,
+      baseDuration,
+      locale: languageProfile.locale,
+    );
+
+    // Step 2: Determine the punctuation pause for this word.
+    // The pause is the EXTRA time beyond the base interval that punctuation
+    // adds. We compute it from the PauseConfig applied to the BASE duration
+    // (not the complexity-adjusted duration) so complexity and punctuation
+    // are independent.
+    final punctuationDuration = pauseConfig.applyMultiplier(baseDuration, word);
+    final punctuationPause = punctuationDuration - baseDuration;
+
+    // Step 3: Total = complexity-adjusted base + punctuation pause.
+    // If the word has no punctuation, pause is 0 and total = complexityDuration.
+    final total = complexityDuration + punctuationPause;
+
+    return total.clamp(
+      complexityAnalyzer.config.minDurationMs,
+      complexityAnalyzer.config.maxDurationMs,
+    );
   }
 
   /// Clean up resources
