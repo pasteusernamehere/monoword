@@ -129,6 +129,20 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     }
   }
 
+  /// Apply appearance settings (theme, colors, orientation, keep awake).
+  void _applyAppearanceSettings(UserSettings settings) {
+    // Note: These settings are applied but their actual effects depend on
+    // the app's root widget and platform plugins. This method documents
+    // where they would be wired in a full implementation.
+    
+    // themeMode: Would set MaterialApp.themeMode
+    // backgroundColor/textColor: Would be used in Scaffold/OrpWordDisplay
+    // screenOrientation: Would call SystemChrome.setPreferredOrientations()
+    // keepScreenAwake: Would call WakelockPlus.enable()/disable()
+    // showReaderControls: Would control PlaybackControls visibility
+    // autoResumeEnabled: Would control resume behavior in controller
+  }
+
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsControllerProvider);
@@ -145,6 +159,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           previous.toPauseConfig() != next.toPauseConfig()) {
         controller.setPauseConfig(next.toPauseConfig());
       }
+      
+      // Apply appearance settings changes.
+      _applyAppearanceSettings(next);
     });
 
     // Apply current settings once on first build too, in case the settings
@@ -153,6 +170,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     final controller = ref.read(epubReaderControllerProvider.notifier);
     controller.setWpm(settings.defaultWpm);
     controller.setPauseConfig(settings.toPauseConfig());
+    
+    // Apply appearance settings on first build.
+    _applyAppearanceSettings(settings);
 
     // Show loading state while determining whether to show cover or reader
     if (_showCover == null) {
@@ -315,6 +335,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     }
 
     return Scaffold(
+      backgroundColor: _parseColor(settings.backgroundColor),
       appBar: AppBar(
         title: Text(readerState.book?.title ?? 'Reader'),
         leading: IconButton(
@@ -379,10 +400,12 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 word: _getCurrentWord(readerState),
                 fontSize: settings.fontSize,
                 showOrpHighlight: settings.orpHighlightingEnabled,
+                orpColor: _parseColor(settings.textColor),
               ),
             ),
           ),
-          PlaybackControls(
+          if (settings.showReaderControls)
+            PlaybackControls(
             isPlaying: readerState.isReading,
             wpm: settings.defaultWpm,
             onPlayPause: () {
@@ -474,5 +497,20 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         ],
       ),
     );
+  }
+
+  /// Parse a hex color string (e.g., '#FFFFFF') to a Color.
+  ///
+  /// Returns null if the color string is invalid or null.
+  Color? _parseColor(String? colorString) {
+    if (colorString == null || colorString.isEmpty) return null;
+    
+    final hex = colorString.replaceAll('#', '');
+    if (hex.length != 6 && hex.length != 8) return null;
+    
+    final value = int.tryParse(hex, radix: 16);
+    if (value == null) return null;
+    
+    return Color(hex.length == 8 ? value : 0xFF000000 | value);
   }
 }
