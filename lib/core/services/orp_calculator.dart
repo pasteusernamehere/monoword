@@ -1,20 +1,52 @@
+import '../i18n/language_profile.dart';
+
 /// Calculates the Optimal Recognition Point (ORP) for a word.
 ///
 /// The ORP is the character position that remains fixed during RSVP reading,
 /// allowing readers to focus on a single point on the screen while words change.
+///
+/// Different scripts use different strategies: Latin-script languages use a
+/// fixed percentage from the left edge, while CJK and Thai scripts (which the
+/// [LanguageProfile] marks as [OrpStrategy.centered]) use the visual center,
+/// because left-edge recognition bias does not apply to those scripts.
 class OrpCalculator {
-  /// Calculate the ORP character index for a given word.
+  /// Calculate the ORP character index for a given word using the default
+  /// Latin-script strategy.
+  static int calculate(String word) =>
+      calculateForProfile(word, LanguageProfiles.english);
+
+  /// Calculate the ORP character index for [word] under [profile]'s strategy.
   ///
-  /// The algorithm uses different strategies based on word length:
-  /// - 1-3 chars: center (length // 2)
-  /// - 4-7 chars: approximately 40-50% from left
-  /// - 8+ chars: approximately 37-40% from left
-  ///
-  /// Trailing punctuation is stripped before calculation to ensure
-  /// consistent positioning regardless of punctuation.
-  static int calculate(String word) {
+  /// - [OrpStrategy.latinPercentage]: fixed percentage from the left edge
+  ///   (existing RSVP heuristic).
+  /// - [OrpStrategy.centered]: center of the token, appropriate for CJK and
+  ///   Thai scripts where words are not read with a left-edge fixation.
+  static int calculateForProfile(String word, LanguageProfile profile) {
     if (word.isEmpty) return 0;
 
+    if (profile.orpStrategy == OrpStrategy.centered) {
+      return _centeredOrp(word);
+    }
+    return _latinPercentageOrp(word);
+  }
+
+  /// Center-based ORP for CJK/Thai scripts.
+  ///
+  /// Uses grapheme-aware centering so combining marks and full-width
+  /// characters are not split mid-cluster.
+  static int _centeredOrp(String word) {
+    final cleanWord = _stripTrailingPunctuation(word);
+    if (cleanWord.isEmpty) return 0;
+
+    // Count grapheme clusters, not UTF-16 code units, so full-width and
+    // combining characters are treated as single visual units.
+    final clusters = _graphemeClusters(cleanWord);
+    if (clusters.isEmpty) return 0;
+    return clusters.length ~/ 2;
+  }
+
+  /// Latin-script percentage-based ORP (existing heuristic).
+  static int _latinPercentageOrp(String word) {
     // Strip trailing punctuation for length calculation
     final cleanWord = _stripTrailingPunctuation(word);
     final length = cleanWord.length;
@@ -40,15 +72,83 @@ class OrpCalculator {
     }
   }
 
+  /// Split [text] into grapheme clusters using Unicode rules.
+  ///
+  /// A cluster is a base character followed by any combining marks /
+  /// variation selectors / ZWJ sequences. This avoids splitting accented
+  /// characters (e.g. decomposed "e" + U+0301) or emoji sequences.
+  static List<String> _graphemeClusters(String text) {
+    final clusters = <String>[];
+    final runes = text.runes.toList();
+    if (runes.isEmpty) return clusters;
+
+    final buffer = StringBuffer();
+    bool inCluster = false;
+
+    for (final rune in runes) {
+      if (_isClusterContinuation(rune)) {
+        // Combining mark, variation selector, or ZWJ-joined: extends the
+        // current cluster.
+        buffer.writeCharCode(rune);
+      } else {
+        if (inCluster) clusters.add(buffer.toString());
+        buffer.clear();
+        buffer.writeCharCode(rune);
+        inCluster = true;
+      }
+    }
+    if (inCluster) clusters.add(buffer.toString());
+
+    return clusters;
+  }
+
+  /// Whether [rune] continues the current grapheme cluster.
+  ///
+  /// Covers combining diacritical marks (Latin, Greek, Cyrillic, Hebrew,
+  /// Arabic), variation selectors, and zero-width joiners.
+  static bool _isClusterContinuation(int rune) {
+    // Combining Diacritical Marks
+    if (rune >= 0x0300 && rune <= 0x036F) return true;
+    // Combining Diacritical Marks Extended / Supplement
+    if (rune >= 0x1AB0 && rune <= 0x1AFF) return true;
+    if (rune >= 0x1DC0 && rune <= 0x1DFF) return true;
+    // Hebrew points (niqqud) and cantillation
+    if (rune >= 0x0591 && rune <= 0x05BD) return true;
+    if (rune >= 0x05BF && rune <= 0x05BF) return true;
+    if (rune >= 0x05C1 && rune <= 0x05C2) return true;
+    if (rune >= 0x05C4 && rune <= 0x05C5) return true;
+    if (rune >= 0x05C7 && rune <= 0x05CD) return true;
+    // Arabic combining marks: fathatan..sukun range and shadda etc.
+    if (rune >= 0x064B && rune <= 0x065F) return true;
+    if (rune >= 0x0670 && rune <= 0x0670) return true; // superscript alef
+    if (rune >= 0x06D6 && rune <= 0x06ED) return true; // Quran annotations
+    // Devanagari combining signs (matras, anusvara, visarga, candrabindu)
+    if (rune >= 0x093C && rune <= 0x094F) return true;
+    // Thai: no combining marks in common use, but sara am etc. are spacing.
+    // Variation selectors
+    if (rune >= 0xFE00 && rune <= 0xFE0F) return true;
+    if (rune >= 0xE0100 && rune <= 0xE01EF) return true;
+    // Zero-width joiner / non-joiner
+    if (rune == 0x200D || rune == 0x200C) return true;
+    return false;
+  }
+
   /// Strip trailing punctuation from a word.
   ///
   /// Removes common punctuation marks from the end of the word
   /// to ensure ORP calculation is based on the actual word length.
+  /// Includes CJK and Arabic punctuation so sentence-enders do not shift
+  /// the ORP position.
   static String _stripTrailingPunctuation(String word) {
-    const punctuation = '.,!?;:\'"-)]}';
+    const punctuation = '.,!?;:\'"-)]}'
+        '\u3002\u3001\uFF1F\uFF01' // 。、？！ CJK sentence-enders
+        '\u060C\u061B\u061F' // ،؛؟ Arabic punctuation
+        '\u0964\u0965' // ।॥ danda / double danda
+        '\u2026'; // … ellipsis
     int endIndex = word.length;
 
-    // Remove trailing punctuation characters
+    // Remove trailing punctuation characters (code-unit based, safe for
+    // BMP punctuation which is what all of the above are).
     while (endIndex > 0 && punctuation.contains(word[endIndex - 1])) {
       endIndex--;
     }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../i18n/language_profile.dart';
 import '../models/pause_config.dart';
 import 'word_tokenizer.dart';
 
@@ -34,8 +35,9 @@ class TimingEvent {
 /// Uses absolute time calculations instead of chained delays to prevent
 /// cumulative timing errors during extended reading sessions.
 class TimingEngine {
-  TimingEngine({required this.wpm, PauseConfig? pauseConfig})
-    : pauseConfig = pauseConfig ?? PauseConfig.defaultConfig();
+  TimingEngine({required this.wpm, PauseConfig? pauseConfig, String locale = 'en'})
+      : pauseConfig = pauseConfig ?? PauseConfig.defaultConfig(),
+        languageProfile = LanguageProfiles.forLocale(locale);
 
   /// Words per minute (reading speed)
   int wpm;
@@ -45,6 +47,10 @@ class TimingEngine {
   /// Mutable so settings changes can take effect mid-session without
   /// recreating the engine (see [setPauseConfig]).
   PauseConfig pauseConfig;
+
+  /// Active language profile governing tokenization, punctuation
+  /// conventions and text direction.
+  LanguageProfile languageProfile;
   final _eventController = StreamController<TimingEvent>.broadcast();
   Timer? _timer;
 
@@ -136,6 +142,24 @@ class TimingEngine {
   void setPauseConfig(PauseConfig newConfig) {
     pauseConfig = newConfig;
   }
+
+  /// Switch the active language profile mid-session.
+  ///
+  /// Updates [languageProfile] and adopts its default multipliers unless a
+  /// caller-supplied config overrides them. Takes effect at the next word
+  /// boundary for timing; already-presented words are unaffected.
+  void setLanguageProfile(LanguageProfile profile, {PauseConfig? config}) {
+    languageProfile = profile;
+    pauseConfig = config ?? PauseConfig.fromLanguageProfile(profile);
+  }
+
+  /// Tokenize [text] using the active language profile.
+  ///
+  /// Uses ICU word-break segmentation for scripts without whitespace
+  /// (Japanese, Chinese, Thai) and attaches punctuation per the profile's
+  /// conventions (opening marks attach forward, sentence-enders stay put).
+  List<TokenizedWord> tokenize(String text) =>
+      MultilingualTokenizer.tokenize(text, languageProfile.locale);
 
   /// Schedule the next word presentation using absolute time calculations.
   ///

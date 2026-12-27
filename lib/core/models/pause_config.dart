@@ -1,3 +1,4 @@
+import '../i18n/language_profile.dart';
 import '../services/word_tokenizer.dart';
 
 /// Configuration for punctuation pause multipliers.
@@ -35,6 +36,22 @@ class PauseConfig {
   /// Create a default configuration with standard multipliers.
   factory PauseConfig.defaultConfig() {
     return const PauseConfig();
+  }
+
+  /// Create a configuration from a [LanguageProfile]'s default multipliers.
+  ///
+  /// Lets each language define its own punctuation timing (e.g. Japanese
+  /// full-stop pauses) while keeping the same [PauseConfig] application
+  /// logic used by the engine.
+  factory PauseConfig.fromLanguageProfile(LanguageProfile profile) {
+    return PauseConfig(
+      commaMultiplier: profile.commaMultiplier,
+      periodMultiplier: profile.periodMultiplier,
+      questionExclamationMultiplier: profile.questionExclamationMultiplier,
+      paragraphMultiplier: profile.paragraphMultiplier,
+      semicolonMultiplier: profile.semicolonMultiplier,
+      colonMultiplier: profile.colonMultiplier,
+    );
   }
 
   /// Apply the appropriate multiplier to a base duration based on word punctuation.
