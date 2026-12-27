@@ -35,6 +35,7 @@ dependencies:
 
   material_ui: any
   riverpod: ^2.5.0
+  icu_kit: ^0.2.0
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -53,3 +54,12 @@ flutter:
   assets:
     - test/fixtures/epubs/alice_in_wonderland.epub
     - test/fixtures/epubs/The Suspect - Michael Robotham.epub
+    - assets/icu/
+
+# Use the lean ICU4X binary (~3MB) and load per-locale segmentation data
+# from assets/icu/*.postcard at runtime instead of bundling all CLDR data.
+hooks:
+  user_defines:
+    icu_kit:
+      ^0.2.0:
+        bundleCldrData: false
