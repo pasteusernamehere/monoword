@@ -87,8 +87,9 @@ void main() {
       
       expect(settings.autoResumeEnabled, isTrue);
       expect(settings.showReaderControls, isTrue);
-      expect(settings.backgroundColor, equals('#FFFFFF'));
-      expect(settings.textColor, equals('#000000'));
+      // Updated to use proven reading-optimized colors
+      expect(settings.backgroundColor, equals('#FFF8E1')); // Warm cream (classic paper)
+      expect(settings.textColor, equals('#212121')); // Dark grey (WCAG AA compliant)
       expect(settings.themeMode, equals('System'));
       expect(settings.screenOrientation, equals('System'));
       expect(settings.keepScreenAwake, isFalse);

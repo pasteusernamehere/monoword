@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../app/theme/color_schemes.dart';
 import '../../../core/models/pause_config.dart';
 import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
@@ -23,8 +24,9 @@ class UserSettings {
     this.screenOrientation = 'System',
     this.keepScreenAwake = false,
     this.showReaderControls = true,
-    this.backgroundColor = '#FFFFFF',
-    this.textColor = '#000000',
+    // Use proven reading-optimized colors from ColorSchemes
+    this.backgroundColor = ReadingPresets.classicPaper,
+    this.textColor = TextColors.darkText,
     this.themeMode = 'System',
   });
 
