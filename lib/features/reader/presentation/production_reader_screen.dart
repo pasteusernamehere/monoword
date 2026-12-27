@@ -334,7 +334,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     }
 
     return Scaffold(
-      backgroundColor: _parseColor(settings.backgroundColor),
+      backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(readerState.book?.title ?? 'Reader'),
         leading: IconButton(
@@ -349,6 +349,31 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           tooltip: 'Back to Library',
         ),
         actions: [
+          // Chapter selector popup menu
+          if (readerState.book != null && readerState.book!.chapters.isNotEmpty)
+            PopupMenuButton<int>(
+              icon: const Icon(Icons.menu_book),
+              tooltip: 'Select Chapter',
+              onSelected: (chapterIndex) {
+                ref.read(epubReaderControllerProvider.notifier).seekToChapter(chapterIndex);
+              },
+              itemBuilder: (context) {
+                final book = readerState.book!;
+                return List.generate(book.chapters.length, (index) {
+                  final chapter = book.chapters[index];
+                  final title = chapter.title ?? 'Chapter ${index + 1}';
+                  final isCurrent = index == readerState.currentChapterIndex;
+                  
+                  return PopupMenuItem<int>(
+                    value: index,
+                    child: Text(
+                      '${index + 1}. $title',
+                      style: isCurrent ? const TextStyle(fontWeight: FontWeight.bold) : null,
+                    ),
+                  );
+                });
+              },
+            ),
           IconButton(
             icon: const Icon(Icons.bookmark_add),
             onPressed: () async {
@@ -385,33 +410,45 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             },
             tooltip: 'View Bookmarks',
           ),
+          IconButton(
+            icon: const Icon(Icons.bar_chart),
+            onPressed: () {
+              // Navigate to reading statistics
+              context.push('/statistics');
+            },
+            tooltip: 'Reading Statistics',
+          ),
         ],
       ),
-      body: Column(
-        children: [
-          // Word display takes up most of the screen - FIXED POSITION (doesn't move)
-          Expanded(
-            child: Center(
-              child: OrpWordDisplay(
-                word: _getCurrentWord(readerState),
-                fontSize: settings.fontSize,
-                showOrpHighlight: settings.orpHighlightingEnabled,
-                orpColor: _parseColor(settings.textColor),
+      body: GestureDetector(
+        onTap: () async {
+          // Pause when user taps anywhere in the reading area
+          if (readerState.isReading) {
+            await ref.read(epubReaderControllerProvider.notifier).pauseReading();
+          }
+        },
+        child: Column(
+          children: [
+            // Word display takes up most of the screen - FIXED POSITION (doesn't move)
+            Expanded(
+              child: Center(
+                child: OrpWordDisplay(
+                  word: _getCurrentWord(readerState),
+                  fontSize: settings.fontSize,
+                  showOrpHighlight: settings.orpHighlightingEnabled,
+                  orpColor: Theme.of(context).colorScheme.onSurface,
+                ),
               ),
             ),
-          ),
-          
-          // Progress bar with chapter markers - tap to seek
-          if (readerState.book != null && readerState.tokenizedWords.isNotEmpty)
-            _buildProgressBar(readerState),
-          
-          // Chapter selector widget - only shown when paused, above play controls
-          if (!readerState.isReading && readerState.book != null)
-            _buildChapterSelectorWidget(readerState),
-          
-          // Bottom control bar - always visible (play/pause button always on screen)
-          _buildBottomControlBar(readerState, settings),
-        ],
+            
+            // Progress bar with chapter markers - tap to seek
+            if (readerState.book != null && readerState.tokenizedWords.isNotEmpty)
+              _buildProgressBar(readerState),
+            
+            // Bottom control bar - always visible (play/pause button always on screen)
+            _buildBottomControlBar(readerState, settings),
+          ],
+        ),
       ),
     );
   }
@@ -502,70 +539,6 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     );
   }
 
-  /// Build chapter selector widget shown when paused (above play controls).
-  Widget _buildChapterSelectorWidget(EpubReaderState readerState) {
-    final book = readerState.book!;
-    final currentChapter = readerState.currentChapterIndex;
-    
-    if (book.chapters.isEmpty) return const SizedBox.shrink();
-    
-    final chapterTitle = book.chapters[currentChapter].title ?? 'Chapter ${currentChapter + 1}';
-    
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
-        border: Border(
-          top: BorderSide(
-            color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
-          ),
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            Icons.menu_book,
-            size: 20,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: InkWell(
-              onTap: () => _showChapterSelector(readerState),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'Chapter ${currentChapter + 1} of ${book.chapters.length}',
-                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    Text(
-                      chapterTitle,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Icon(
-            Icons.arrow_drop_down,
-            color: Theme.of(context).colorScheme.onSurfaceVariant,
-          ),
-        ],
-      ),
-    );
-  }
-
   /// Build bottom control bar with play/pause and chapter navigation.
   /// Always visible - play/pause button is always on screen.
   Widget _buildBottomControlBar(EpubReaderState readerState, UserSettings settings) {
@@ -598,9 +571,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             iconSize: 28,
           ),
           
-          // Rewind 3 words button
+          // Rewind button (no number)
           IconButton(
-            icon: const Icon(Icons.replay_5, size: 28),
+            icon: const Icon(Icons.fast_rewind, size: 28),
             onPressed: () {
               ref.read(epubReaderControllerProvider.notifier).rewindWords(3);
             },
@@ -625,9 +598,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             ),
           ),
           
-          // Fast forward 3 words button
+          // Fast forward button (no number)
           IconButton(
-            icon: const Icon(Icons.forward_5, size: 28),
+            icon: const Icon(Icons.fast_forward, size: 28),
             onPressed: () {
               ref.read(epubReaderControllerProvider.notifier).forwardWords(3);
             },
@@ -651,67 +624,5 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     );
   }
 
-  /// Show chapter selector dialog for quick navigation.
-  void _showChapterSelector(EpubReaderState readerState) {
-    final book = readerState.book!;
-    final currentChapter = readerState.currentChapterIndex;
-    
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          title: const Text('Select Chapter'),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: ListView.builder(
-              shrinkWrap: true,
-              itemCount: book.chapters.length,
-              itemBuilder: (context, index) {
-                final chapter = book.chapters[index];
-                final title = chapter.title ?? 'Chapter ${index + 1}';
-                final isCurrent = index == currentChapter;
-                
-                return ListTile(
-                  leading: isCurrent
-                      ? Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.primary)
-                      : null,
-                  title: Text(
-                    '${index + 1}. $title',
-                    style: isCurrent
-                        ? TextStyle(fontWeight: FontWeight.bold)
-                        : null,
-                  ),
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    ref.read(epubReaderControllerProvider.notifier).seekToChapter(index);
-                  },
-                );
-              },
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Cancel'),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
-  /// Parse a hex color string (e.g., '#FFFFFF') to a Color.
-  ///
-  /// Returns null if the color string is invalid or null.
-  Color? _parseColor(String? colorString) {
-    if (colorString == null || colorString.isEmpty) return null;
-    
-    final hex = colorString.replaceAll('#', '');
-    if (hex.length != 6 && hex.length != 8) return null;
-    
-    final value = int.tryParse(hex, radix: 16);
-    if (value == null) return null;
-    
-    return Color(hex.length == 8 ? value : 0xFF000000 | value);
-  }
 }
