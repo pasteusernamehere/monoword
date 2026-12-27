@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app/router.dart';
 import 'app/theme/app_theme.dart';
+import 'features/settings/application/settings_controller.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,18 +22,34 @@ Future<void> main() async {
   runApp(const ProviderScope(child: RSVPReaderApp()));
 }
 
-class RSVPReaderApp extends StatelessWidget {
+class RSVPReaderApp extends ConsumerWidget {
   const RSVPReaderApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final router = createRouter();
+    final settings = ref.watch(settingsControllerProvider);
+    
+    // Convert string theme mode to ThemeMode enum
+    ThemeMode themeMode;
+    switch (settings.themeMode) {
+      case 'Light':
+        themeMode = ThemeMode.light;
+        break;
+      case 'Dark':
+        themeMode = ThemeMode.dark;
+        break;
+      case 'System':
+      default:
+        themeMode = ThemeMode.system;
+        break;
+    }
 
     return MaterialApp.router(
       title: 'RSVP Reader',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
-      themeMode: ThemeMode.system,
+      themeMode: themeMode,
       routerConfig: router,
     );
   }

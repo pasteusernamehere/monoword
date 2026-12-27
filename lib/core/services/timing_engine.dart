@@ -176,6 +176,22 @@ class TimingEngine {
     complexityAnalyzer = WordComplexityAnalyzer(config: newConfig);
   }
 
+  /// Seek to a specific word index (for progress bar and navigation).
+  ///
+  /// Updates the current position without starting playback. If currently
+  /// running, schedules the next word from the new position.
+  void seekToWord(int wordIndex) {
+    if (wordIndex < 0 || wordIndex >= _words.length) return;
+    
+    _currentIndex = wordIndex;
+    
+    // If running, reschedule from the new position
+    if (_isRunning && !_isPaused) {
+      _timer?.cancel();
+      _scheduleNextWord();
+    }
+  }
+
   /// Tokenize [text] using the active language profile.
   ///
   /// Uses ICU word-break segmentation for scripts without whitespace

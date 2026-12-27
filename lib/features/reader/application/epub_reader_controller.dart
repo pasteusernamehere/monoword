@@ -278,6 +278,36 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     );
   }
 
+  /// Seek to a specific word index (for progress bar tap-to-seek).
+  Future<void> seekToWord(int wordIndex) async {
+    if (wordIndex < 0 || wordIndex >= state.tokenizedWords.length) {
+      return;
+    }
+    
+    // Pause current reading if active
+    if (state.isReading) {
+      await pauseReading();
+    }
+    
+    // Update the timing engine to start from this word
+    _timingEngine.seekToWord(wordIndex);
+    
+    // Update state
+    state = state.copyWith(currentWordIndex: wordIndex);
+  }
+
+  /// Rewind by N words (for rewind button).
+  Future<void> rewindWords(int count) async {
+    final targetIndex = (state.currentWordIndex - count).clamp(0, state.tokenizedWords.length - 1);
+    await seekToWord(targetIndex);
+  }
+
+  /// Forward by N words (for fast forward button).
+  Future<void> forwardWords(int count) async {
+    final targetIndex = (state.currentWordIndex + count).clamp(0, state.tokenizedWords.length - 1);
+    await seekToWord(targetIndex);
+  }
+
   /// Update the words-per-minute rate of the timing engine.
   ///
   /// Takes effect at the next word boundary.
