@@ -94,7 +94,7 @@ void main() {
       // Insert into database
       final bookId = await db.insertBook(
         BooksCompanion.insert(
-          title: 'The Suspect',
+          title: 'Test Book',
           author: const Value('Michael Robotham'),
           storageKey: storageKey,
           coverImagePath: Value(coverImagePath),
@@ -125,7 +125,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap on the book to open reader
-    await tester.tap(find.text('The Suspect').first);
+    await tester.tap(find.text('Test Book').first);
     await tester.pumpAndSettle();
     await tester.pump(Duration(seconds: 2));
     
@@ -169,7 +169,7 @@ void main() {
     // Step 6: Reopen the book - should skip cover art and resume
     print('\n--- STEP 6: Reopen book - should skip cover art ---');
     
-    await tester.tap(find.text('The Suspect').first);
+    await tester.tap(find.text('Test Book').first);
     await tester.pumpAndSettle();
     await tester.pump(Duration(seconds: 2));
     

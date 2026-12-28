@@ -52,7 +52,7 @@ void main() {
     // Insert into database
     final bookId = await db.insertBook(
       BooksCompanion.insert(
-        title: 'The Suspect',
+        title: 'Test Book',
         author: const Value('Michael Robotham'),
         storageKey: storageKey,
       ),
@@ -183,7 +183,7 @@ void main() {
 
   test('Chapter selection skips front matter and finds actual content', () async {
     final assetData = await rootBundle.load(
-      'test/fixtures/epubs/The Suspect - Michael Robotham.epub',
+      'test/fixtures/epubs/original_test_book.epub',
     );
     final bytes = assetData.buffer.asUint8List();
 
@@ -228,7 +228,7 @@ void main() {
 
   test('ORP display renders words correctly without weird formatting', () async {
     final assetData = await rootBundle.load(
-      'test/fixtures/epubs/The Suspect - Michael Robotham.epub',
+      'test/fixtures/epubs/original_test_book.epub',
     );
     final bytes = assetData.buffer.asUint8List();
 

@@ -16,7 +16,7 @@ import 'package:monoword/core/platform/providers.dart';
 
 // ignore_for_file: avoid_print
 
-/// Test that verifies TOC is not skipped for books like "The Suspect".
+/// Test that verifies TOC is not skipped for test books.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -79,7 +79,7 @@ void main() {
       // Insert into database with cover image bytes
       final bookId = await db.insertBook(
         BooksCompanion.insert(
-          title: 'The Suspect',
+          title: 'Test Book',
           author: const Value('Michael Robotham'),
           storageKey: storageKey,
           coverImagePath: Value(coverImagePath),
@@ -111,7 +111,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Tap on the book to open reader
-    await tester.tap(find.text('The Suspect').first);
+    await tester.tap(find.text('Test Book').first);
     await tester.pumpAndSettle();
     await tester.pump(Duration(seconds: 2));
     
