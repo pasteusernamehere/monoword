@@ -1,11 +1,17 @@
 import 'package:flutter/services.dart' show rootBundle, SystemChrome, DeviceOrientation;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:icu_kit/icu_kit.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/router.dart';
 import 'app/theme/app_theme.dart';
 import 'features/settings/application/settings_controller.dart';
+
+// Provider to hold the router instance so it persists across rebuilds
+final routerProvider = Provider<GoRouter>((ref) {
+  return createRouter();
+});
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +41,8 @@ class MonoWordApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final router = createRouter();
+    // Watch the router provider so it persists across rebuilds
+    final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
     
     // Convert string theme mode to ThemeMode enum
