@@ -335,51 +335,58 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      body: GestureDetector(
-        onTap: () {
-          // Pause immediately when user taps anywhere in the reading area
-          if (readerState.isReading) {
-            ref.read(epubReaderControllerProvider.notifier).pauseReading();
-          }
-        },
-        child: Stack(
-          children: [
-            // Word display - FIXED POSITION (doesn't move)
-            Positioned.fill(
-              child: Center(
-                child: OrpWordDisplay(
-                  word: _getCurrentWord(readerState),
-                  fontSize: settings.fontSize,
-                  showOrpHighlight: settings.orpHighlightingEnabled,
-                  orpColor: Theme.of(context).colorScheme.onSurface,
-                ),
+      body: Stack(
+        children: [
+          // Word display - FIXED POSITION (doesn't move)
+          Positioned.fill(
+            child: Center(
+              child: OrpWordDisplay(
+                word: _getCurrentWord(readerState),
+                fontSize: settings.fontSize,
+                showOrpHighlight: settings.orpHighlightingEnabled,
+                orpColor: Theme.of(context).colorScheme.onSurface,
               ),
             ),
-            
-            // Navigation overlay - only shown when paused, overlaid on text in middle
-            // Positioned below top overlay and above bottom overlay
-            if (!readerState.isReading)
-              Positioned(
-                top: MediaQuery.of(context).padding.top + 56, // Below top overlay
-                bottom: 80, // Above bottom overlay
-                left: 0,
-                right: 0,
-                child: _buildNavigationOverlay(readerState),
-              ),
-            
-            // Bottom overlay controls - only shown when paused (chapter and bookmark actions)
-            if (!readerState.isReading)
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: _buildBottomOverlayControls(readerState),
-              ),
-            
-            // Top overlay - back button, book title, and settings (always visible, on top)
-            _buildTopOverlay(readerState),
-          ],
-        ),
+          ),
+          
+          // Navigation overlay - only shown when paused, overlaid on text in middle
+          // Positioned below top overlay and above bottom overlay
+          if (!readerState.isReading)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 56, // Below top overlay
+              bottom: 80, // Above bottom overlay
+              left: 0,
+              right: 0,
+              child: _buildNavigationOverlay(readerState),
+            ),
+          
+          // Bottom overlay controls - only shown when paused (chapter and bookmark actions)
+          if (!readerState.isReading)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: _buildBottomOverlayControls(readerState),
+            ),
+          
+          // Top overlay - back button, book title, and settings (always visible, on top)
+          _buildTopOverlay(readerState),
+          
+          // Gesture detector for tap-to-pause - covers entire screen including overlays
+          // Placed last so it's on top, but uses IgnorePointer to let buttons work
+          Positioned.fill(
+            child: GestureDetector(
+              onTap: () {
+                // Pause immediately when user taps anywhere on the screen
+                if (readerState.isReading) {
+                  ref.read(epubReaderControllerProvider.notifier).pauseReading();
+                }
+              },
+              behavior: HitTestBehavior.translucent,
+              child: const SizedBox.expand(),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -414,10 +421,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 await ref.read(epubReaderControllerProvider.notifier).pauseReading();
                 if (!mounted) return;
                 if (context.mounted) {
-                  context.go('/');
+                  // Use pop() to go back to previous screen (not always library)
+                  context.pop();
                 }
               },
-              tooltip: 'Back to Library',
+              tooltip: 'Back',
             ),
             
             // Book title
