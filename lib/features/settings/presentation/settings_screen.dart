@@ -19,10 +19,10 @@ class SettingsScreen extends ConsumerWidget {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
-            // Navigate back to library using go_router
-            context.go('/');
+            // Go back to previous screen (not always library)
+            context.pop();
           },
-          tooltip: 'Back to Library',
+          tooltip: 'Back',
         ),
       ),
       body: ListView(
