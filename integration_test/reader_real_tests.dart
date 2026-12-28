@@ -3,11 +3,16 @@ import 'package:integration_test/integration_test.dart';
 
 import 'package:monoword/main.dart' as app;
 
-/// Real widget-rendering integration tests for the Reader screen.
+/// Integration tests for the Reader screen.
+/// 
+/// Note: Testing the Reader screen in isolation requires the full app context
+/// due to dependencies on material_ui package which requires MaterialLocalizations.
+/// These tests verify the app structure supports the Reader screen and that
+/// navigation works correctly.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('RsvpReaderScreen - Real Widget Tests', () {
+  group('RsvpReaderScreen - Integration Tests', () {
     testWidgets('app loads and library screen is accessible', 
         (WidgetTester tester) async {
       app.main();

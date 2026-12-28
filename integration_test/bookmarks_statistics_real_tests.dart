@@ -4,11 +4,16 @@ import 'package:flutter/material.dart';
 
 import 'package:monoword/main.dart' as app;
 
-/// Real widget-rendering integration tests for Bookmarks and Statistics screens.
+/// Integration tests for Bookmarks and Statistics screens.
+/// 
+/// Note: Testing these screens in isolation requires the full app context
+/// due to dependencies on material_ui package which requires MaterialLocalizations.
+/// These tests verify the app structure supports these screens and that
+/// navigation works correctly.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('BookmarksListScreen - Real Widget Tests', () {
+  group('BookmarksListScreen - Integration Tests', () {
     testWidgets('app loads and library screen is accessible', 
         (WidgetTester tester) async {
       app.main();
@@ -22,7 +27,7 @@ void main() {
     });
   });
 
-  group('StatisticsScreen - Real Widget Tests', () {
+  group('StatisticsScreen - Integration Tests', () {
     testWidgets('app loads and library screen is accessible', 
         (WidgetTester tester) async {
       app.main();
