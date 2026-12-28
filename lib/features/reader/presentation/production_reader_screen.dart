@@ -377,8 +377,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 child: _buildBottomOverlayControls(readerState),
               ),
             
-            // Top overlay - back button, book title, and settings (always visible, on top)
-            _buildTopOverlay(readerState),
+            // Top overlay - back button, book title, and settings (only shown when paused)
+            if (!readerState.isReading)
+              _buildTopOverlay(readerState),
           ],
         ),
       ),
@@ -394,7 +395,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     return state.tokenizedWords[state.currentWordIndex].text;
   }
 
-  /// Build top overlay with back button, book title, and settings (always visible).
+  /// Build top overlay with back button, book title, and settings (only shown when paused).
   Widget _buildTopOverlay(EpubReaderState readerState) {
     return Positioned(
       top: 0,
