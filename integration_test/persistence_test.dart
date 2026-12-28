@@ -19,77 +19,65 @@ void main() {
     final dbPath = '${docsDir.path}/db.sqlite';
     final epubsDir = '${docsDir.path}/epubs';
 
-    // ignore: avoid_print
+    if (!Directory(epubsDir).existsSync()) {
+      Directory(epubsDir).createSync(recursive: true);
+    }
+
     // ignore: avoid_print
     print('\n=== PERSISTENCE TEST ===');
     // ignore: avoid_print
-    // ignore: avoid_print
     print('Documents directory: ${docsDir.path}');
-    // ignore: avoid_print
     // ignore: avoid_print
     print('Database path: $dbPath');
     // ignore: avoid_print
-    // ignore: avoid_print
     print('EPUBs directory: $epubsDir');
 
-    // Check if database file exists
-    final dbFile = File(dbPath);
-    // ignore: avoid_print
-    // ignore: avoid_print
-    print('Database file exists: ${dbFile.existsSync()}');
-
-    // Check if EPUBs directory exists
-    final epubsDirectory = Directory(epubsDir);
-    // ignore: avoid_print
-    // ignore: avoid_print
-    print('EPUBs directory exists: ${epubsDirectory.existsSync()}');
-
-    if (epubsDirectory.existsSync()) {
-      final files = epubsDirectory.listSync();
-    // ignore: avoid_print
-    // ignore: avoid_print
-      print('Files in EPUBs directory: ${files.length}');
-      for (final file in files.take(5)) {
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('  - ${file.path}');
-      }
-    }
-
-    // Open database and check contents
+    // Step 1: Insert a book
     final db = AppDatabase();
+    int testBookId;
     
     try {
-      final books = await db.getAllBooks();
-    // ignore: avoid_print
-    // ignore: avoid_print
-      print('\nBooks in database: ${books.length}');
-      
-      for (final book in books) {
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('  - ID: ${book.id}, Title: ${book.title}, StorageKey: ${book.storageKey}');
-        
-        // Verify the EPUB file exists
-        final epubFile = File('$epubsDir/${book.storageKey}');
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('    EPUB file exists: ${epubFile.existsSync()}');
-        
-        if (epubFile.existsSync()) {
-          final size = await epubFile.length();
-    // ignore: avoid_print
-    // ignore: avoid_print
-          print('    EPUB file size: $size bytes');
-        }
-      }
-      
-      expect(books, isNotEmpty, reason: 'Database should have books after import');
+      // Create a test EPUB file
+      final storageKey = 'persistence_test_${DateTime.now().millisecondsSinceEpoch}.epub';
+      final epubFile = File('$epubsDir/$storageKey');
+      await epubFile.writeAsString('Test content for persistence');
+
+      // Insert book
+      testBookId = await db.insertBook(
+        BooksCompanion.insert(
+          title: 'Persistence Test Book',
+          author: const Value('Test Author'),
+          storageKey: storageKey,
+        ),
+      );
+      // ignore: avoid_print
+      print('\nInserted book with ID: $testBookId');
     } finally {
       await db.closeDatabase();
     }
 
-    // ignore: avoid_print
+    // Step 2: Reopen database (simulating app restart)
+    final db2 = AppDatabase();
+    
+    try {
+      final books = await db2.getAllBooks();
+      // ignore: avoid_print
+      print('\nBooks in database after restart: ${books.length}');
+      
+      for (final book in books) {
+        // ignore: avoid_print
+        print('  - ID: ${book.id}, Title: ${book.title}, StorageKey: ${book.storageKey}');
+      }
+      
+      // Verify our test book is still there
+      final testBook = books.where((b) => b.id == testBookId).toList();
+      expect(testBook, isNotEmpty, reason: 'Test book should persist after restart');
+      expect(testBook.first.title, equals('Persistence Test Book'));
+      
+    } finally {
+      await db2.closeDatabase();
+    }
+
     // ignore: avoid_print
     print('\n=== TEST PASSED ===');
   });

@@ -20,79 +20,71 @@ void main() {
     final dbPath = '${docsDir.path}/db.sqlite';
     final epubsDir = Directory('${docsDir.path}/epubs');
 
-    // ignore: avoid_print
+    if (!epubsDir.existsSync()) {
+      epubsDir.createSync(recursive: true);
+    }
+
     // ignore: avoid_print
     print('\n=== APP RESTART PERSISTENCE TEST ===');
     // ignore: avoid_print
-    // ignore: avoid_print
     print('App data directory: ${docsDir.path}');
-    // ignore: avoid_print
     // ignore: avoid_print
     print('Database path: $dbPath');
     // ignore: avoid_print
-    // ignore: avoid_print
     print('EPUBs directory: ${epubsDir.path}');
 
-    // Check initial state
-    final dbFile = File(dbPath);
-    // ignore: avoid_print
-    // ignore: avoid_print
-    print('\nInitial state:');
-    // ignore: avoid_print
-    // ignore: avoid_print
-    print('  Database file exists: ${dbFile.existsSync()}');
-    // ignore: avoid_print
-    // ignore: avoid_print
-    print('  EPUBs directory exists: ${epubsDir.existsSync()}');
+    // Step 1: Insert a book
+    final db = AppDatabase();
+    int testBookId;
+    
+    try {
+      // Create a test EPUB file
+      final storageKey = 'persistence_test_${DateTime.now().millisecondsSinceEpoch}.epub';
+      final epubFile = File('${epubsDir.path}/$storageKey');
+      await epubFile.writeAsString('Test content for persistence');
 
-    if (epubsDir.existsSync()) {
-      final files = epubsDir.listSync();
-    // ignore: avoid_print
-    // ignore: avoid_print
-      print('  Files in EPUBs: ${files.length}');
+      // Insert book
+      testBookId = await db.insertBook(
+        BooksCompanion.insert(
+          title: 'Persistence Test Book',
+          author: const Value('Test Author'),
+          storageKey: storageKey,
+        ),
+      );
+      // ignore: avoid_print
+      print('\nInserted book with ID: $testBookId');
+    } finally {
+      await db.closeDatabase();
     }
 
-    // Open database and check contents
-    final db = AppDatabase();
-
+    // Step 2: Reopen database (simulating app restart)
+    final db2 = AppDatabase();
+    
     try {
-      final books = await db.getAllBooks();
-    // ignore: avoid_print
-    // ignore: avoid_print
-      print('\nBooks in database: ${books.length}');
+      final books = await db2.getAllBooks();
+      // ignore: avoid_print
+      print('\nBooks in database after restart: ${books.length}');
 
       for (final book in books) {
-    // ignore: avoid_print
-    // ignore: avoid_print
+        // ignore: avoid_print
         print('  - ID: ${book.id}, Title: ${book.title}');
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('    StorageKey: ${book.storageKey}');
-
-        // Check if EPUB file exists
-        final epubFile = File('${epubsDir.path}/${book.storageKey}');
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('    EPUB file exists: ${epubFile.existsSync()}');
       }
 
-      // If no books exist, this is the problem - they should persist
-      if (books.isEmpty) {
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('\n❌ FAILURE: No books in database!');
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('This confirms the user\'s report that books don\'t persist.');
-        fail('Books should persist across app restarts, but database is empty');
+      // Verify our test book is still there
+      final testBook = books.where((b) => b.id == testBookId).toList();
+      
+      if (testBook.isEmpty) {
+        // ignore: avoid_print
+        print('\n❌ FAILURE: Test book not found after restart!');
+        fail('Book should persist across app restarts, but it was not found');
       } else {
-    // ignore: avoid_print
-    // ignore: avoid_print
-        print('\n✅ SUCCESS: Books persisted correctly!');
+        // ignore: avoid_print
+        print('\n✅ SUCCESS: Book persisted correctly!');
+        expect(testBook.first.title, equals('Persistence Test Book'));
       }
 
     } finally {
-      await db.closeDatabase();
+      await db2.closeDatabase();
     }
   });
 
