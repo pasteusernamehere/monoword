@@ -4,6 +4,7 @@ import '../features/library/presentation/library_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/reader/presentation/production_reader_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_list_screen.dart';
+import '../features/reading_statistics/presentation/statistics_screen.dart';
 
 /// Route name constants for navigation throughout the app.
 class RouteNames {
@@ -11,6 +12,7 @@ class RouteNames {
   static const String reader = 'reader';
   static const String settings = 'settings';
   static const String bookmarks = 'bookmarks';
+  static const String statistics = 'statistics';
 }
 
 /// Creates the app's GoRouter configuration.
@@ -20,6 +22,7 @@ class RouteNames {
 /// - `/reader/:bookId` - RSVP Reader for a specific book
 /// - `/bookmarks/:bookId` - Bookmarks list for a specific book
 /// - `/settings` - Application settings
+/// - `/statistics` - Reading statistics dashboard
 GoRouter createRouter() {
   return GoRouter(
     initialLocation: '/',
@@ -57,6 +60,11 @@ GoRouter createRouter() {
         path: '/settings',
         name: RouteNames.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/statistics',
+        name: RouteNames.statistics,
+        builder: (context, state) => const StatisticsScreen(),
       ),
     ],
   );

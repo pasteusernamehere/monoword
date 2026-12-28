@@ -95,8 +95,8 @@ void main() {
     // Step 3: Verify chapter navigation bar is present
     print('\n--- STEP 3: Verify chapter navigation ---');
     
-    // Look for the chapter indicator (e.g., "1 / 17: ...")
-    final chapterIndicator = find.textContaining('/');
+    // Look for the chapter indicator (e.g., "Chapter 1 of 17")
+    final chapterIndicator = find.textContaining('Chapter');
     expect(chapterIndicator, findsWidgets);
     
     // Look for next/previous buttons
