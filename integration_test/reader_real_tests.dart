@@ -5,10 +5,15 @@ import 'package:monoword/main.dart' as app;
 
 /// Integration tests for the Reader screen.
 /// 
-/// Note: Testing the Reader screen in isolation requires the full app context
-/// due to dependencies on material_ui package which requires MaterialLocalizations.
+/// LIMITATION: Testing the Reader screen in isolation requires the full app context
+/// due to dependencies on material_ui package which has its own AppBar implementation
+/// that requires MaterialLocalizations provided by the complete app setup.
+/// 
 /// These tests verify the app structure supports the Reader screen and that
-/// navigation works correctly.
+/// navigation works correctly. Full testing of the Reader screen would require:
+/// 1. Using the app's GoRouter with seeded providers/mocks, OR
+/// 2. Properly configuring MaterialApp with all material_ui requirements, OR
+/// 3. Testing through the full app flow (import book -> open in reader)
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
