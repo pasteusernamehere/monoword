@@ -349,74 +349,13 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           tooltip: 'Back to Library',
         ),
         actions: [
-          // Chapter selector popup menu
-          if (readerState.book != null && readerState.book!.chapters.isNotEmpty)
-            PopupMenuButton<int>(
-              icon: const Icon(Icons.menu_book),
-              tooltip: 'Select Chapter',
-              onSelected: (chapterIndex) {
-                ref.read(epubReaderControllerProvider.notifier).seekToChapter(chapterIndex);
-              },
-              itemBuilder: (context) {
-                final book = readerState.book!;
-                return List.generate(book.chapters.length, (index) {
-                  final chapter = book.chapters[index];
-                  final title = chapter.title ?? 'Chapter ${index + 1}';
-                  final isCurrent = index == readerState.currentChapterIndex;
-                  
-                  return PopupMenuItem<int>(
-                    value: index,
-                    child: Text(
-                      '${index + 1}. $title',
-                      style: isCurrent ? const TextStyle(fontWeight: FontWeight.bold) : null,
-                    ),
-                  );
-                });
-              },
-            ),
+          // Settings gear icon
           IconButton(
-            icon: const Icon(Icons.bookmark_add),
-            onPressed: () async {
-              if (readerState.book == null) return;
-
-              // Use the real database book ID when available.
-              final bookId =
-                  readerState.databaseBookId ??
-                  readerState.book!.title.hashCode;
-
-              await ref
-                  .read(bookmarkControllerProvider.notifier)
-                  .addBookmark(
-                    bookId: bookId,
-                    chapterIndex: readerState.currentChapterIndex,
-                    wordIndex: readerState.currentWordIndex,
-                    description:
-                        'Bookmark at word ${readerState.currentWordIndex}',
-                  );
-
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Bookmark created')),
-                );
-              }
-            },
-            tooltip: 'Add Bookmark',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bookmarks),
+            icon: const Icon(Icons.settings),
             onPressed: () {
-              // Navigate to the bookmarks list screen for this book.
-              context.push('/bookmarks/${widget.bookId}');
+              context.push('/settings');
             },
-            tooltip: 'View Bookmarks',
-          ),
-          IconButton(
-            icon: const Icon(Icons.bar_chart),
-            onPressed: () {
-              // Navigate to reading statistics
-              context.push('/statistics');
-            },
-            tooltip: 'Reading Statistics',
+            tooltip: 'Settings',
           ),
         ],
       ),
@@ -427,10 +366,10 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             await ref.read(epubReaderControllerProvider.notifier).pauseReading();
           }
         },
-        child: Column(
+        child: Stack(
           children: [
-            // Word display takes up most of the screen - FIXED POSITION (doesn't move)
-            Expanded(
+            // Word display - FIXED POSITION (doesn't move)
+            Positioned.fill(
               child: Center(
                 child: OrpWordDisplay(
                   word: _getCurrentWord(readerState),
@@ -441,12 +380,20 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               ),
             ),
             
-            // Progress bar with chapter markers - tap to seek
-            if (readerState.book != null && readerState.tokenizedWords.isNotEmpty)
-              _buildProgressBar(readerState),
+            // Navigation overlay - only shown when paused, overlaid on text in middle
+            if (!readerState.isReading)
+              Positioned.fill(
+                child: _buildNavigationOverlay(readerState),
+              ),
             
-            // Bottom control bar - always visible (play/pause button always on screen)
-            _buildBottomControlBar(readerState, settings),
+            // Bottom overlay controls - only shown when paused (chapter and bookmark actions)
+            if (!readerState.isReading)
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: _buildBottomOverlayControls(readerState),
+              ),
           ],
         ),
       ),
@@ -462,94 +409,116 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     return state.tokenizedWords[state.currentWordIndex].text;
   }
 
-  /// Build progress bar with tap-to-seek functionality.
-  Widget _buildProgressBar(EpubReaderState readerState) {
-    final totalWords = readerState.tokenizedWords.length;
-    if (totalWords == 0) return const SizedBox.shrink();
-    
-    final currentWord = readerState.currentWordIndex;
-    final progress = currentWord / totalWords;
-    
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.3),
-      ),
-      child: Column(
-        children: [
-          // Progress bar with tap-to-seek
-          GestureDetector(
-            onTapDown: (details) {
-              final box = context.findRenderObject() as RenderBox?;
-              if (box == null) return;
-              
-              final localX = details.globalPosition.dx - box.localToGlobal(Offset.zero).dx;
-              final barWidth = box.size.width - 32; // Account for padding
-              final tapProgress = (localX / barWidth).clamp(0.0, 1.0);
-              final targetWordIndex = (tapProgress * totalWords).round();
-              
-              ref.read(epubReaderControllerProvider.notifier).seekToWord(targetWordIndex);
-            },
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                  child: FractionallySizedBox(
-                    alignment: Alignment.centerLeft,
-                    widthFactor: progress.clamp(0.0, 1.0),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primary,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-          
-          // Time/word indicators
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  '${currentWord + 1}',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                Text(
-                  '$totalWords',
-                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// Build bottom control bar with play/pause and chapter navigation.
-  /// Always visible - play/pause button is always on screen.
-  Widget _buildBottomControlBar(EpubReaderState readerState, UserSettings settings) {
+  /// Build navigation overlay shown when paused (overlaid on text in middle).
+  Widget _buildNavigationOverlay(EpubReaderState readerState) {
     final book = readerState.book;
     final currentChapter = readerState.currentChapterIndex;
     final totalChapters = book?.chapters.length ?? 0;
     
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+      ),
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            // Chapter selector popup
+            if (book != null && book.chapters.isNotEmpty)
+              PopupMenuButton<int>(
+                icon: const Icon(Icons.menu_book, size: 32),
+                tooltip: 'Select Chapter',
+                onSelected: (chapterIndex) {
+                  ref.read(epubReaderControllerProvider.notifier).seekToChapter(chapterIndex);
+                },
+                itemBuilder: (context) {
+                  return List.generate(book.chapters.length, (index) {
+                    final chapter = book.chapters[index];
+                    final title = chapter.title ?? 'Chapter ${index + 1}';
+                    final isCurrent = index == currentChapter;
+                    
+                    return PopupMenuItem<int>(
+                      value: index,
+                      child: Text(
+                        '${index + 1}. $title',
+                        style: isCurrent ? const TextStyle(fontWeight: FontWeight.bold) : null,
+                      ),
+                    );
+                  });
+                },
+              ),
+            const SizedBox(height: 24),
+            
+            // Navigation controls row
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                // Previous chapter button
+                IconButton(
+                  icon: const Icon(Icons.skip_previous, size: 32),
+                  onPressed: (book != null && currentChapter > 0)
+                      ? () {
+                          ref.read(epubReaderControllerProvider.notifier).previousChapter();
+                        }
+                      : null,
+                  tooltip: 'Previous chapter',
+                  iconSize: 32,
+                ),
+                
+                // Rewind button
+                IconButton(
+                  icon: const Icon(Icons.fast_rewind, size: 32),
+                  onPressed: () {
+                    ref.read(epubReaderControllerProvider.notifier).rewindWords(3);
+                  },
+                  tooltip: 'Back 3 words',
+                  iconSize: 32,
+                ),
+                
+                // Play button (large, centered)
+                FloatingActionButton(
+                  onPressed: () {
+                    ref.read(epubReaderControllerProvider.notifier).startReading();
+                  },
+                  tooltip: 'Play',
+                  child: const Icon(Icons.play_arrow, size: 32),
+                ),
+                
+                // Fast forward button
+                IconButton(
+                  icon: const Icon(Icons.fast_forward, size: 32),
+                  onPressed: () {
+                    ref.read(epubReaderControllerProvider.notifier).forwardWords(3);
+                  },
+                  tooltip: 'Forward 3 words',
+                  iconSize: 32,
+                ),
+                
+                // Next chapter button
+                IconButton(
+                  icon: const Icon(Icons.skip_next, size: 32),
+                  onPressed: (book != null && currentChapter < totalChapters - 1)
+                      ? () {
+                          ref.read(epubReaderControllerProvider.notifier).nextChapter();
+                        }
+                      : null,
+                  tooltip: 'Next chapter',
+                  iconSize: 32,
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Build bottom overlay controls shown when paused (chapter and bookmark actions).
+  Widget _buildBottomOverlayControls(EpubReaderState readerState) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
         border: Border(
           top: BorderSide(
             color: Theme.of(context).dividerColor.withValues(alpha: 0.3),
@@ -559,70 +528,50 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          // Previous chapter button
+          // Add bookmark button
           IconButton(
-            icon: const Icon(Icons.skip_previous, size: 28),
-            onPressed: (book != null && currentChapter > 0)
-                ? () {
-                    ref.read(epubReaderControllerProvider.notifier).previousChapter();
-                  }
-                : null,
-            tooltip: 'Previous chapter',
-            iconSize: 28,
-          ),
-          
-          // Rewind button (no number)
-          IconButton(
-            icon: const Icon(Icons.fast_rewind, size: 28),
-            onPressed: () {
-              ref.read(epubReaderControllerProvider.notifier).rewindWords(3);
-            },
-            tooltip: 'Back 3 words',
-            iconSize: 28,
-          ),
-          
-          // Play/Pause button - always visible and centered
-          FloatingActionButton(
-            onPressed: () {
-              final controller = ref.read(epubReaderControllerProvider.notifier);
-              if (readerState.isReading) {
-                controller.pauseReading();
-              } else {
-                controller.startReading();
+            icon: const Icon(Icons.bookmark_add, size: 28),
+            onPressed: () async {
+              if (readerState.book == null) return;
+
+              final bookId =
+                  readerState.databaseBookId ??
+                  readerState.book!.title.hashCode;
+
+              await ref
+                  .read(bookmarkControllerProvider.notifier)
+                  .addBookmark(
+                    bookId: bookId,
+                    chapterIndex: readerState.currentChapterIndex,
+                    wordIndex: readerState.currentWordIndex,
+                    description:
+                        'Bookmark at word ${readerState.currentWordIndex}',
+                  );
+
+              if (mounted && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Bookmark created')),
+                );
               }
             },
-            tooltip: readerState.isReading ? 'Pause' : 'Play',
-            child: Icon(
-              readerState.isReading ? Icons.pause : Icons.play_arrow,
-              size: 32,
-            ),
-          ),
-          
-          // Fast forward button (no number)
-          IconButton(
-            icon: const Icon(Icons.fast_forward, size: 28),
-            onPressed: () {
-              ref.read(epubReaderControllerProvider.notifier).forwardWords(3);
-            },
-            tooltip: 'Forward 3 words',
+            tooltip: 'Add Bookmark',
             iconSize: 28,
           ),
           
-          // Next chapter button
+          // View bookmarks button
           IconButton(
-            icon: const Icon(Icons.skip_next, size: 28),
-            onPressed: (book != null && currentChapter < totalChapters - 1)
-                ? () {
-                    ref.read(epubReaderControllerProvider.notifier).nextChapter();
-                  }
-                : null,
-            tooltip: 'Next chapter',
+            icon: const Icon(Icons.bookmarks, size: 28),
+            onPressed: () {
+              context.push('/bookmarks/${widget.bookId}');
+            },
+            tooltip: 'View Bookmarks',
             iconSize: 28,
           ),
         ],
       ),
     );
   }
+
 
 
 }
