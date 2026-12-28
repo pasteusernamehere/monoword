@@ -1,57 +1,118 @@
+import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:go_router/go_router.dart';
+import 'package:drift/drift.dart' show Value;
 
-import 'package:monoword/main.dart' as app;
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/app/router.dart';
+import 'package:monoword/core/platform/providers.dart';
+import '../test/mocks/in_memory_document_storage.dart';
 
-/// Integration tests for Bookmarks and Statistics screens.
-/// 
-/// LIMITATION: Testing these screens in isolation requires the full app context
-/// due to dependencies on material_ui package which has its own AppBar implementation
-/// that requires MaterialLocalizations provided by the complete app setup.
-/// 
-/// These tests verify the app structure supports these screens and that
-/// navigation works correctly. Full testing of individual screens would require:
-/// 1. Using the app's GoRouter with seeded providers/mocks, OR
-/// 2. Properly configuring MaterialApp with all material_ui requirements, OR
-/// 3. Testing through the full app flow (import book -> navigate to screen)
+/// Real widget-rendering integration tests for Bookmarks and Statistics screens.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  group('BookmarksListScreen - Integration Tests', () {
-    testWidgets('app loads and library screen is accessible', 
-        (WidgetTester tester) async {
-      app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 2));
+  late AppDatabase db;
+  late GoRouter router;
+  late InMemoryDocumentStorage storage;
 
-      // Verify the app loads correctly
-      expect(find.text('Library'), findsOneWidget);
-      
-      // Note: Full bookmarks testing would require importing a book first
-      // This test verifies the app structure supports bookmarks
-    });
+  setUp(() async {
+    db = AppDatabase.forTesting();
+    router = createRouter();
+    storage = InMemoryDocumentStorage();
+    
+    // Seed database with a test book (using minimal in-memory data).
+    await storage.saveDocument(Uint8List.fromList([0x50, 0x4B]), 'test_book.epub');
+    
+    final bookId = await db.into(db.books).insert(BooksCompanion.insert(
+      title: 'Test Book',
+      author: Value('Test Author'),
+      storageKey: 'test_book.epub',
+    ));
+
+    // Add a bookmark at chapter 2, word 50.
+    await db.into(db.bookmarks).insert(BookmarksCompanion.insert(
+      bookId: bookId,
+      chapterIndex: 2,
+      wordIndex: 50,
+      description: const Value('Test bookmark'),
+    ));
   });
 
-  group('StatisticsScreen - Integration Tests', () {
-    testWidgets('app loads and library screen is accessible', 
-        (WidgetTester tester) async {
-      app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 2));
+  tearDown(() async {
+    await db.closeDatabase();
+  });
 
-      // Verify the app loads correctly
-      expect(find.text('Library'), findsOneWidget);
+  Widget wrapWithProviders(Widget child) {
+    return ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        documentStorageProvider.overrideWithValue(storage),
+      ],
+      child: MaterialApp.router(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'US')],
+        routerConfig: router,
+      ),
+    );
+  }
+
+  group('BookmarksListScreen - Real Widget Tests', () {
+    testWidgets('displays bookmark cards when bookmarks exist', 
+        (WidgetTester tester) async {
+      await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
       
-      // Note: Full statistics testing would require reading data first
-      // This test verifies the app structure supports statistics
+      // Navigate to bookmarks screen.
+      router.go('/bookmarks/1');
+      await tester.pumpAndSettle();
+
+      // Wait for bookmarks to load.
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Verify bookmark cards are displayed
+      expect(find.text('Bookmarks'), findsOneWidget);
+      expect(find.text('Chapter 3, Word 50'), findsOneWidget);
+      expect(find.text('Test bookmark'), findsOneWidget);
+      
+      // Verify delete buttons are present
+      expect(find.byIcon(Icons.delete_outline), findsOneWidget);
+    });
+
+    testWidgets('can tap delete button on bookmark', 
+        (WidgetTester tester) async {
+      await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
+      
+      // Navigate to bookmarks screen.
+      router.go('/bookmarks/1');
+      await tester.pumpAndSettle();
+
+      // Wait for bookmarks to load.
+      await tester.pump(const Duration(milliseconds: 100));
+
+      // Verify bookmark is displayed
+      expect(find.text('Chapter 3, Word 50'), findsOneWidget);
+      
+      // Tap delete button
+      final deleteButton = find.byIcon(Icons.delete_outline);
+      expect(deleteButton, findsOneWidget);
+      
+      await tester.tap(deleteButton);
+      await tester.pumpAndSettle();
+
+      // Verify bookmark is removed and empty state is shown
+      expect(find.text('No bookmarks yet'), findsOneWidget);
     });
   });
 
   group('Screen Navigation Integration', () {
     testWidgets('can navigate between Library and Settings', 
         (WidgetTester tester) async {
-      app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-
+      await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
+      
       // Start on library
       expect(find.text('Library'), findsOneWidget);
 
