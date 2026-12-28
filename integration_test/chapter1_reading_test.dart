@@ -33,9 +33,9 @@ void main() {
   testWidgets('Reader successfully reads through chapter 1 with proper word advancement', 
     (tester) async {
     
-    // Load "The Suspect" EPUB
+    // Load test book EPUB
     final assetData = await rootBundle.load(
-      'test/fixtures/epubs/The Suspect - Michael Robotham.epub',
+      'test/fixtures/epubs/original_test_book.epub',
     );
     final bytes = assetData.buffer.asUint8List();
 
@@ -46,7 +46,7 @@ void main() {
       storageDir.createSync(recursive: true);
     }
     
-    final storageKey = 'test_suspect_${DateTime.now().millisecondsSinceEpoch}.epub';
+    final storageKey = 'test_book_${DateTime.now().millisecondsSinceEpoch}.epub';
     File('${storageDir.path}/$storageKey').writeAsBytesSync(bytes);
 
     // Insert into database

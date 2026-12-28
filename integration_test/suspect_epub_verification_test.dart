@@ -16,22 +16,22 @@ import 'package:monoword/core/platform/providers.dart';
 
 // ignore_for_file: avoid_print
 
-/// Test using the user's actual "The Suspect" EPUB to verify all fixes work.
+/// Test using an original test EPUB to verify all fixes work.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('The Suspect EPUB - all fixes verification', (WidgetTester tester) async {
+  testWidgets('Original Test Book - all fixes verification', (WidgetTester tester) async {
     final docsDir = await getApplicationDocumentsDirectory();
     final epubsDir = Directory('${docsDir.path}/epubs');
     String? coverImagePath;
 
-    print('\n=== THE SUSPECT EPUB VERIFICATION ===');
+    print('\n=== ORIGINAL TEST BOOK VERIFICATION ===');
 
-    // Step 1: Import "The Suspect" book
-    print('\n--- STEP 1: Import The Suspect ---');
+    // Step 1: Import test book
+    print('\n--- STEP 1: Import Test Book ---');
     
     final assetData = await rootBundle.load(
-      'test/fixtures/epubs/The Suspect - Michael Robotham.epub',
+      'test/fixtures/epubs/original_test_book.epub',
     );
     final epubBytes = assetData.buffer.asUint8List();
 

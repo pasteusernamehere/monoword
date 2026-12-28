@@ -512,13 +512,25 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                   iconSize: 32,
                 ),
                 
-                // Play button (large, centered)
+                // Play/Pause button (large, centered)
                 FloatingActionButton(
                   onPressed: () {
-                    ref.read(epubReaderControllerProvider.notifier).startReading();
+                    final isReading = ref.read(epubReaderControllerProvider).isReading;
+                    if (isReading) {
+                      ref.read(epubReaderControllerProvider.notifier).pauseReading();
+                    } else {
+                      ref.read(epubReaderControllerProvider.notifier).startReading();
+                    }
                   },
-                  tooltip: 'Play',
-                  child: const Icon(Icons.play_arrow, size: 32),
+                  tooltip: ref.watch(epubReaderControllerProvider.select((s) => s.isReading)) 
+                      ? 'Pause' 
+                      : 'Play',
+                  child: Icon(
+                    ref.watch(epubReaderControllerProvider.select((s) => s.isReading))
+                        ? Icons.pause
+                        : Icons.play_arrow,
+                    size: 32,
+                  ),
                 ),
                 
                 // Fast forward button

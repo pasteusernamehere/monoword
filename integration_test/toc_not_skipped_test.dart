@@ -28,11 +28,11 @@ void main() {
 
     print('\n=== TOC NOT SKIPPED VERIFICATION ===');
 
-    // Step 1: Import "The Suspect" book (which has TOC as chapter 1)
-    print('\n--- STEP 1: Import The Suspect ---');
+    // Step 1: Import test book (which has TOC as chapter 1)
+    print('\n--- STEP 1: Import Test Book ---');
     
     final assetData = await rootBundle.load(
-      'test/fixtures/epubs/The Suspect - Michael Robotham.epub',
+      'test/fixtures/epubs/original_test_book.epub',
     );
     final epubBytes = assetData.buffer.asUint8List();
 

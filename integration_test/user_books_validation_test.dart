@@ -33,17 +33,17 @@ void main() {
     await db.closeDatabase();
   });
 
-  test('Read through multiple chapters of "The Suspect" and validate text', () async {
+  test('Read through multiple chapters of test book and validate text', () async {
     // Load the EPUB from bundled assets
     final assetData = await rootBundle.load(
-      'test/fixtures/epubs/The Suspect - Michael Robotham.epub',
+      'test/fixtures/epubs/original_test_book.epub',
     );
     final bytes = assetData.buffer.asUint8List();
     
     // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
-    print('\n=== LOADING "The Suspect" ===');
+    print('\n=== LOADING TEST BOOK ===');
     // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
