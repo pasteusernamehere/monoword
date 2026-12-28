@@ -356,12 +356,14 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               ),
             ),
             
-            // Top overlay - back button, book title, and settings (always visible)
-            _buildTopOverlay(readerState),
-            
             // Navigation overlay - only shown when paused, overlaid on text in middle
+            // Positioned below top overlay and above bottom overlay
             if (!readerState.isReading)
-              Positioned.fill(
+              Positioned(
+                top: MediaQuery.of(context).padding.top + 56, // Below top overlay
+                bottom: 80, // Above bottom overlay
+                left: 0,
+                right: 0,
                 child: _buildNavigationOverlay(readerState),
               ),
             
@@ -373,6 +375,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 right: 0,
                 child: _buildBottomOverlayControls(readerState),
               ),
+            
+            // Top overlay - back button, book title, and settings (always visible, on top)
+            _buildTopOverlay(readerState),
           ],
         ),
       ),
