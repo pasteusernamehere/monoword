@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../application/bookmark_controller.dart';
 
 /// Screen displaying all bookmarks for a book.
-class BookmarksListScreen extends ConsumerWidget {
+class BookmarksListScreen extends ConsumerStatefulWidget {
   const BookmarksListScreen({
     super.key,
     required this.bookId,
@@ -16,12 +16,30 @@ class BookmarksListScreen extends ConsumerWidget {
   final void Function(Bookmark)? onBookmarkTap;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BookmarksListScreen> createState() => _BookmarksListScreenState();
+}
+
+class _BookmarksListScreenState extends ConsumerState<BookmarksListScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Load bookmarks for this book when screen initializes
+    Future.microtask(() async {
+      final controller = ref.read(bookmarkControllerProvider.notifier);
+      final bookIdInt = int.tryParse(widget.bookId);
+      if (bookIdInt != null) {
+        await controller.loadBookmarksForBook(bookIdInt);
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final bookmarks = ref.watch(bookmarkControllerProvider);
     final controller = ref.read(bookmarkControllerProvider.notifier);
 
     // Filter bookmarks for this book
-    final bookBookmarks = bookmarks.where((b) => b.bookId.toString() == bookId).toList();
+    final bookBookmarks = bookmarks.where((b) => b.bookId.toString() == widget.bookId).toList();
 
     // Sort by creation date (newest first)
     bookBookmarks.sort((a, b) => b.createdAt.compareTo(a.createdAt));
@@ -71,11 +89,11 @@ class BookmarksListScreen extends ConsumerWidget {
           bookmark: bookmark,
           onTap: () {
             // Navigate back to reader at the bookmarked position
-            if (onBookmarkTap != null) {
-              onBookmarkTap!(bookmark);
+            if (widget.onBookmarkTap != null) {
+              widget.onBookmarkTap!(bookmark);
             } else {
               // Default behavior: navigate to reader with bookmark position
-              context.push('/reader/$bookId?chapter=${bookmark.chapterIndex}&word=${bookmark.wordIndex}');
+              context.push('/reader/${widget.bookId}?chapter=${bookmark.chapterIndex}&word=${bookmark.wordIndex}');
             }
           },
           onDelete: () => controller.deleteBookmark(bookmark.id),

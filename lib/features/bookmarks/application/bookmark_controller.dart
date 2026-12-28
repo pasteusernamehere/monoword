@@ -99,6 +99,15 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
         .toList();
   }
 
+  /// Load bookmarks for a specific book into state.
+  Future<void> loadBookmarksForBook(int bookId) async {
+    final bookmarks = await getBookmarksForBook(bookId);
+    // Merge with existing state (avoid duplicates)
+    final existingIds = state.map((b) => b.id).toSet();
+    final newBookmarks = bookmarks.where((b) => !existingIds.contains(b.id)).toList();
+    state = [...state, ...newBookmarks];
+  }
+
   /// Delete a bookmark by ID.
   Future<void> deleteBookmark(int bookmarkId) async {
     await _db.deleteBookmark(bookmarkId);
