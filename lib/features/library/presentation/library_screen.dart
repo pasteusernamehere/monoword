@@ -132,8 +132,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return BookGridView(
       books: state.books,
       onBookTap: (book) {
-        // Navigate to reader screen
-        context.go('/reader/${book.id}');
+        // Navigate to reader screen (push onto stack so back button works)
+        context.push('/reader/${book.id}');
       },
     );
   }
