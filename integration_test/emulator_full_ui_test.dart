@@ -159,7 +159,7 @@ void main() {
       // Reader screen should show playback controls (the title may appear twice:
       // once in library card still visible, once in reader AppBar).
       expect(find.byIcon(Icons.play_arrow), findsOneWidget);
-      expect(find.byIcon(Icons.speed), findsOneWidget);
+      expect(find.byIcon(Icons.settings), findsOneWidget);
     });
 
     testWidgets('Reader loads content and words advance during playback',
@@ -322,26 +322,20 @@ void main() {
         reason: 'Book card not rendered after waiting',
       );
 
-      // Open the book.
-      await tester.tap(find.text('Alice in Wonderland').first);
+      // Navigate to settings to test WPM slider.
+      await tester.tap(find.byIcon(Icons.settings));
       await tester.pumpAndSettle();
 
-      // Wait for book to load.
-      await tester.runAsync(() async {
-        await Future.delayed(const Duration(seconds: 3));
-      });
-      await tester.pumpAndSettle();
-
-      // Find the WPM slider (it's in the PlaybackControls).
+      // Find the WPM slider (it's in Settings).
       final sliderFinder = find.byType(Slider);
-      expect(sliderFinder, findsOneWidget, reason: 'WPM slider not found');
+      expect(sliderFinder, findsWidgets, reason: 'WPM slider not found in settings');
 
       // Drag the slider to change WPM.
-      await tester.drag(sliderFinder, const Offset(100, 0));
+      await tester.drag(sliderFinder.first, const Offset(100, 0));
       await tester.pumpAndSettle();
 
       // The slider should still be present (no crash).
-      expect(find.byType(Slider), findsOneWidget);
+      expect(find.byType(Slider), findsWidgets);
     });
 
     testWidgets('Settings screen is reachable and shows controls',
