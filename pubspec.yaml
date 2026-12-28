@@ -1,5 +1,5 @@
-name: rsvp_reader
-description: "A polished, offline-first RSVP speed reading application with EPUB support."
+name: monoword
+description: "MonoWord - A polished, offline-first RSVP speed reading application with EPUB support."
 publish_to: 'none'
 
 version: 1.0.0+1

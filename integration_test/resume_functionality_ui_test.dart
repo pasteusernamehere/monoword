@@ -8,12 +8,12 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/app/router.dart';
-import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
-import 'package:rsvp_reader/features/reader/application/epub_reader_controller.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/app/router.dart';
+import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
+import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/features/reader/application/epub_reader_controller.dart';
 
 // ignore_for_file: avoid_print
 

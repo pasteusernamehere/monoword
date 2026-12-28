@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 
-import 'package:rsvp_reader/core/models/pause_config.dart';
-import 'package:rsvp_reader/core/services/timing_engine.dart';
-import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:monoword/core/models/pause_config.dart';
+import 'package:monoword/core/services/timing_engine.dart';
+import 'package:monoword/core/services/word_complexity_analyzer.dart';
+import 'package:monoword/core/storage/database.dart';
 
 // ignore_for_file: avoid_print
 

@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' show Value;
 
-import 'package:rsvp_reader/core/platform/providers.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/core/storage/database.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

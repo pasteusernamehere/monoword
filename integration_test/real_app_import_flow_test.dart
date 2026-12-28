@@ -6,8 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/platform/providers.dart';
 
 /// Test that uses the ACTUAL app code paths to simulate user import flow.
 /// This tests the real FileSystemDocumentStorage and AppDatabase that the app uses.

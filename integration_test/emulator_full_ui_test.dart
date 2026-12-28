@@ -9,12 +9,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:rsvp_reader/app/router.dart';
-import 'package:rsvp_reader/core/platform/document_picker.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/features/reader/presentation/orp_word_display.dart';
+import 'package:monoword/app/router.dart';
+import 'package:monoword/core/platform/document_picker.dart';
+import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/features/reader/presentation/orp_word_display.dart';
 
 String _join(String a, String b) => '$a/$b';
 

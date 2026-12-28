@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/models/pause_config.dart';
-import 'package:rsvp_reader/core/services/playback_scheduler.dart';
-import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
-import 'package:rsvp_reader/core/services/word_tokenizer.dart';
+import 'package:monoword/core/models/pause_config.dart';
+import 'package:monoword/core/services/playback_scheduler.dart';
+import 'package:monoword/core/services/word_complexity_analyzer.dart';
+import 'package:monoword/core/services/word_tokenizer.dart';
 
 /// Phase 7: Playback scheduler and timing accuracy tests.
 void main() {

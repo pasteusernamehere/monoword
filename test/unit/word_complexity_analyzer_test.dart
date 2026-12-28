@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
+import 'package:monoword/core/services/word_complexity_analyzer.dart';
 
 /// Phase 5: Word complexity and adaptive presentation timing tests.
 void main() {

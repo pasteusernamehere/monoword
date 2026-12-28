@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/features/reader/application/progress_repository.dart';
-import 'package:rsvp_reader/features/bookmarks/application/bookmark_controller.dart';
-import 'package:rsvp_reader/features/settings/application/settings_controller.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/features/reader/application/progress_repository.dart';
+import 'package:monoword/features/bookmarks/application/bookmark_controller.dart';
+import 'package:monoword/features/settings/application/settings_controller.dart';
 
 /// Integration test for complete user flow:
 /// Import → Read → Bookmark → Change Settings → Persist → Reload

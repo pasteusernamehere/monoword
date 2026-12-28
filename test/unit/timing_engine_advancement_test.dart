@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/services/timing_engine.dart';
-import 'package:rsvp_reader/core/services/word_tokenizer.dart';
+import 'package:monoword/core/services/timing_engine.dart';
+import 'package:monoword/core/services/word_tokenizer.dart';
 
 /// Test that validates the timing engine actually advances through words.
 void main() {

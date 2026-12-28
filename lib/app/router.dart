@@ -34,7 +34,15 @@ GoRouter createRouter() {
         name: RouteNames.reader,
         builder: (context, state) {
           final bookId = state.pathParameters['bookId']!;
-          return RsvpReaderScreen(bookId: bookId);
+          // Extract optional bookmark position from query parameters
+          final chapterIndex = state.uri.queryParameters['chapter'];
+          final wordIndex = state.uri.queryParameters['word'];
+          
+          return RsvpReaderScreen(
+            bookId: bookId,
+            initialChapterIndex: chapterIndex != null ? int.tryParse(chapterIndex) : null,
+            initialWordIndex: wordIndex != null ? int.tryParse(wordIndex) : null,
+          );
         },
       ),
       GoRoute(

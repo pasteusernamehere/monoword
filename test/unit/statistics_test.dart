@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/features/reading_statistics/application/statistics_controller.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/features/reading_statistics/application/statistics_controller.dart';
 
 void main() {
   group('StatisticsController', () {

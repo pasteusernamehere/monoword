@@ -5,8 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 
 /// Test that validates actual reading behavior with real EPUB content.
 void main() {

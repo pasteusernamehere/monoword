@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/i18n/language_profile.dart';
-import 'package:rsvp_reader/core/models/epub_book.dart';
-import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
+import 'package:monoword/core/i18n/language_profile.dart';
+import 'package:monoword/core/models/epub_book.dart';
+import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 
 /// Tests that the multilingual EPUB fixtures parse correctly through the
 /// real EpubParserService and that their content exercises each language's

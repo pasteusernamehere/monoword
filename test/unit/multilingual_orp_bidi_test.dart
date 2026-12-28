@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icu_kit/icu_kit.dart';
 
-import 'package:rsvp_reader/core/i18n/bidi_text_service.dart';
-import 'package:rsvp_reader/core/i18n/language_profile.dart';
-import 'package:rsvp_reader/core/models/pause_config.dart';
-import 'package:rsvp_reader/core/services/orp_calculator.dart';
-import 'package:rsvp_reader/core/services/timing_engine.dart';
-import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
+import 'package:monoword/core/i18n/bidi_text_service.dart';
+import 'package:monoword/core/i18n/language_profile.dart';
+import 'package:monoword/core/models/pause_config.dart';
+import 'package:monoword/core/services/orp_calculator.dart';
+import 'package:monoword/core/services/timing_engine.dart';
+import 'package:monoword/core/services/word_complexity_analyzer.dart';
 
 /// Tests for language-aware ORP placement, bidirectional text handling,
 /// and engine wiring of language profiles.

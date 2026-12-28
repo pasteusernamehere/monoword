@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icu_kit/icu_kit.dart';
 
-import 'package:rsvp_reader/core/i18n/language_profile.dart';
+import 'package:monoword/core/i18n/language_profile.dart';
 
 /// Phase 4 multilingual support tests.
 ///

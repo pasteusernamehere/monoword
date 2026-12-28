@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/storage/implementations/local_document_storage.dart';
+import 'package:monoword/core/storage/implementations/local_document_storage.dart';
 
 void main() {
   group('LocalDocumentStorage', () {

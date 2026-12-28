@@ -2,12 +2,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/main.dart';
+import 'package:monoword/main.dart';
 
 void main() {
   testWidgets('App launches without ProviderScope error', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
     await tester.pumpAndSettle();
 
     // Verify the app loads without throwing an exception
@@ -15,7 +15,7 @@ void main() {
   });
 
   testWidgets('Library screen displays', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
     await tester.pumpAndSettle();
 
     // Verify Library screen is shown
@@ -23,7 +23,7 @@ void main() {
   });
 
   testWidgets('Import button exists', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
     await tester.pumpAndSettle();
 
     // Verify Import button is present

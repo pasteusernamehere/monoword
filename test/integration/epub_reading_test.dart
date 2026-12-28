@@ -3,13 +3,13 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/services/timing_engine.dart';
-import 'package:rsvp_reader/core/services/word_tokenizer.dart';
-import 'package:rsvp_reader/core/platform/document_storage.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
-import 'package:rsvp_reader/features/reader/application/epub_reader_controller.dart';
-import 'package:rsvp_reader/features/reader/application/progress_repository.dart';
+import 'package:monoword/core/services/timing_engine.dart';
+import 'package:monoword/core/services/word_tokenizer.dart';
+import 'package:monoword/core/platform/document_storage.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
+import 'package:monoword/features/reader/application/epub_reader_controller.dart';
+import 'package:monoword/features/reader/application/progress_repository.dart';
 
 /// Mock document storage for testing.
 class MockDocumentStorage implements DocumentStorage {

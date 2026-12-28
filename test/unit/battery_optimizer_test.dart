@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/services/battery_optimizer.dart';
+import 'package:monoword/core/services/battery_optimizer.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

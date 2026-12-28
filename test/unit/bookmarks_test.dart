@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/features/bookmarks/application/bookmark_controller.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/features/bookmarks/application/bookmark_controller.dart';
 
 void main() {
   group('BookmarkController', () {

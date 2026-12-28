@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/app/theme/app_theme.dart';
+import 'package:monoword/app/theme/app_theme.dart';
 
 void main() {
   group('AppTheme', () {

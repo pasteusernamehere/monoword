@@ -2,9 +2,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rsvp_reader/core/i18n/language_profile.dart';
-import 'package:rsvp_reader/core/services/orp_calculator.dart';
-import 'package:rsvp_reader/features/reader/presentation/orp_word_display.dart';
+import 'package:monoword/core/i18n/language_profile.dart';
+import 'package:monoword/core/services/orp_calculator.dart';
+import 'package:monoword/features/reader/presentation/orp_word_display.dart';
 
 // ignore_for_file: avoid_print
 

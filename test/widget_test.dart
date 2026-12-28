@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/main.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:monoword/main.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/core/storage/database.dart';
 
 void main() {
   testWidgets('RSVP Reader app smoke test', (WidgetTester tester) async {
@@ -13,7 +13,7 @@ void main() {
         overrides: [
           databaseProvider.overrideWithValue(AppDatabase.forTesting()),
         ],
-        child: const RSVPReaderApp(),
+        child: const MonoWordApp(),
       ),
     );
 

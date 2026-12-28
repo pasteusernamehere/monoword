@@ -1,6 +1,6 @@
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
+import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 
 // ignore_for_file: avoid_print
 

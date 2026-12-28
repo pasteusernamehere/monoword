@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:monoword/core/storage/database.dart';
 
 /// Simple test to verify database operations work.
 void main() {

@@ -7,11 +7,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
-import 'package:rsvp_reader/features/library/presentation/library_screen.dart';
-import 'package:rsvp_reader/core/platform/document_picker.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/features/library/presentation/library_screen.dart';
+import 'package:monoword/core/platform/document_picker.dart';
 
 /// Test that drives the REAL LibraryScreen UI to import a book via FAB,
 /// captures logcat for errors, then verifies persistence after force-stop/relaunch.

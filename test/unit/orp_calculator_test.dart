@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/i18n/language_profile.dart';
-import 'package:rsvp_reader/core/services/orp_calculator.dart';
+import 'package:monoword/core/i18n/language_profile.dart';
+import 'package:monoword/core/services/orp_calculator.dart';
 
 /// Phase 6: ORP calculation and presentation tests.
 void main() {

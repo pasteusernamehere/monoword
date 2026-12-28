@@ -1,5 +1,5 @@
 import 'dart:typed_data';
-import 'package:rsvp_reader/core/platform/document_storage.dart';
+import 'package:monoword/core/platform/document_storage.dart';
 
 /// In-memory document storage for testing.
 ///

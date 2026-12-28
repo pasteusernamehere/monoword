@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/widgets/accessible_button.dart';
+import 'package:monoword/core/widgets/accessible_button.dart';
 
 void main() {
   group('Accessibility Features', () {

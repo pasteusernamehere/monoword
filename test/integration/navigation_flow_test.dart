@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:drift/drift.dart' show Value;
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/app/router.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/app/router.dart';
+import 'package:monoword/core/platform/providers.dart';
 import '../mocks/in_memory_document_storage.dart';
 
 /// Integration tests for navigation flow between reader and settings.

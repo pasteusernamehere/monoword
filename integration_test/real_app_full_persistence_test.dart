@@ -7,11 +7,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
-import 'package:rsvp_reader/features/library/presentation/library_screen.dart';
-import 'package:rsvp_reader/core/platform/document_picker.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/features/library/presentation/library_screen.dart';
+import 'package:monoword/core/platform/document_picker.dart';
 
 /// Test that reproduces the EXACT user scenario on the REAL installed app:
 /// 1. Launch app (fresh install)

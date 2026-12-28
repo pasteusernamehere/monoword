@@ -8,11 +8,11 @@ import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/features/epub_import/application/epub_parser_service.dart';
-import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
-import 'package:rsvp_reader/features/reader/presentation/orp_word_display.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
+import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
+import 'package:monoword/features/reader/presentation/orp_word_display.dart';
 
 /// Comprehensive test that validates actual reading behavior with real EPUB content.
 void main() {

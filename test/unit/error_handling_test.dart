@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/utilities/error_handler.dart';
+import 'package:monoword/core/utilities/error_handler.dart';
 
 void main() {
   group('AppError Types', () {

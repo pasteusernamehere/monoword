@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/services/timing_engine.dart';
+import 'package:monoword/core/services/timing_engine.dart';
 
 void main() {
   group('TimingEngine', () {

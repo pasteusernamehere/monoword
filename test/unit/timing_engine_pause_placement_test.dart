@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/models/pause_config.dart';
-import 'package:rsvp_reader/core/services/timing_engine.dart';
-import 'package:rsvp_reader/core/services/word_complexity_analyzer.dart';
-import 'package:rsvp_reader/core/services/word_tokenizer.dart';
+import 'package:monoword/core/models/pause_config.dart';
+import 'package:monoword/core/services/timing_engine.dart';
+import 'package:monoword/core/services/word_complexity_analyzer.dart';
+import 'package:monoword/core/services/word_tokenizer.dart';
 
 /// Tests that punctuation pauses are applied to the CORRECT word:
 /// the pause after a period on word N must keep word N on screen longer,

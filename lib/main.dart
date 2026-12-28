@@ -1,4 +1,4 @@
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show rootBundle, SystemChrome, DeviceOrientation;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icu_kit/icu_kit.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +10,14 @@ import 'features/settings/application/settings_controller.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Support all device orientations (portrait and landscape)
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ]);
+
   // Initialize ICU4X with the lean binary, loading per-locale segmentation
   // data from assets/icu/*.postcard. The 'und' postcard carries the
   // locale-independent segmentation dictionaries; individual locales are
@@ -19,11 +27,11 @@ Future<void> main() async {
   );
   await IcuKit.preloadLocale('und');
 
-  runApp(const ProviderScope(child: RSVPReaderApp()));
+  runApp(const ProviderScope(child: MonoWordApp()));
 }
 
-class RSVPReaderApp extends ConsumerWidget {
-  const RSVPReaderApp({super.key});
+class MonoWordApp extends ConsumerWidget {
+  const MonoWordApp({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +54,7 @@ class RSVPReaderApp extends ConsumerWidget {
     }
 
     return MaterialApp.router(
-      title: 'RSVP Reader',
+      title: 'MonoWord',
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: themeMode,

@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/features/reader/presentation/rsvp_reader_screen.dart';
+import 'package:monoword/features/reader/presentation/rsvp_reader_screen.dart';
 
 void main() {
   testWidgets('displays initial state with play prompt', (tester) async {

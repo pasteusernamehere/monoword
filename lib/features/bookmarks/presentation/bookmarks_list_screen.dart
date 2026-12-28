@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../application/bookmark_controller.dart';
 
@@ -68,7 +69,15 @@ class BookmarksListScreen extends ConsumerWidget {
         final bookmark = bookmarks[index];
         return _BookmarkCard(
           bookmark: bookmark,
-          onTap: () => onBookmarkTap?.call(bookmark),
+          onTap: () {
+            // Navigate back to reader at the bookmarked position
+            if (onBookmarkTap != null) {
+              onBookmarkTap!(bookmark);
+            } else {
+              // Default behavior: navigate to reader with bookmark position
+              context.push('/reader/$bookId?chapter=${bookmark.chapterIndex}&word=${bookmark.wordIndex}');
+            }
+          },
           onDelete: () => controller.deleteBookmark(bookmark.id),
         );
       },

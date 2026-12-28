@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rsvp_reader/features/settings/application/settings_controller.dart';
+import 'package:monoword/features/settings/application/settings_controller.dart';
 
 /// Comprehensive audit test to verify ALL settings actually influence the application.
 ///

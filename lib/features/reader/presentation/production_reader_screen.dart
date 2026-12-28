@@ -16,9 +16,16 @@ import 'orp_word_display.dart';
 ///
 /// This screen displays EPUB content in RSVP mode with ORP (Optimal Recognition Point) highlighting.
 class RsvpReaderScreen extends ConsumerStatefulWidget {
-  const RsvpReaderScreen({super.key, required this.bookId});
+  const RsvpReaderScreen({
+    super.key, 
+    required this.bookId,
+    this.initialChapterIndex,
+    this.initialWordIndex,
+  });
 
   final String bookId;
+  final int? initialChapterIndex;
+  final int? initialWordIndex;
 
   @override
   ConsumerState<RsvpReaderScreen> createState() => _RsvpReaderScreenState();
@@ -105,6 +112,12 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           setState(() {
             _showCover = savedProgress == null; // Show cover only if no saved progress
           });
+        }
+        
+        // If initial position was provided (from bookmark), seek to it
+        if (widget.initialChapterIndex != null && widget.initialWordIndex != null) {
+          await controller.seekToChapter(widget.initialChapterIndex!);
+          await controller.seekToWord(widget.initialWordIndex!);
         }
         
       } catch (e) {

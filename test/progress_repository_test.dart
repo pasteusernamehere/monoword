@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:rsvp_reader/features/reader/application/progress_repository.dart';
+import 'package:monoword/features/reader/application/progress_repository.dart';
 
 void main() {
   group('Progress Repository', () {

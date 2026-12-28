@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/platform/implementations/android_lifecycle.dart';
+import 'package:monoword/core/platform/implementations/android_lifecycle.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

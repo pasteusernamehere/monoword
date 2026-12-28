@@ -3,15 +3,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/main.dart';
-import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:monoword/main.dart';
+import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
+import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/core/storage/database.dart';
 
 void main() {
   group('RSVP Reader - Complete User Flow', () {
     testWidgets('App launches and shows Library screen', (WidgetTester tester) async {
-      await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+      await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
       await tester.pumpAndSettle();
 
       // Verify Library screen is shown
@@ -19,7 +19,7 @@ void main() {
     });
 
     testWidgets('Import button exists and is tappable', (WidgetTester tester) async {
-      await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+      await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
       await tester.pumpAndSettle();
 
       // Find the import button
@@ -83,7 +83,7 @@ void main() {
 
   group('Integration: Import -> Read Flow', () {
     testWidgets('Complete flow from library to reader', (WidgetTester tester) async {
-      await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+      await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
       await tester.pumpAndSettle();
 
       // Step 1: Verify we're on library screen

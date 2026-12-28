@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/models/pause_config.dart';
-import 'package:rsvp_reader/core/services/word_tokenizer.dart';
+import 'package:monoword/core/models/pause_config.dart';
+import 'package:monoword/core/services/word_tokenizer.dart';
 
 void main() {
   group('Pause Multipliers', () {

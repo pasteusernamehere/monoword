@@ -6,10 +6,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/features/library/application/library_controller.dart';
-import 'package:rsvp_reader/core/platform/providers.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/features/library/application/library_controller.dart';
+import 'package:monoword/core/platform/providers.dart';
 
 /// Test that uses the actual app providers to simulate real app behavior.
 void main() {

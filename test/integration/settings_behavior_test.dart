@@ -2,10 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/core/storage/database_provider.dart';
-import 'package:rsvp_reader/features/settings/application/settings_controller.dart';
-import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/features/settings/application/settings_controller.dart';
+import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
 
 /// Integration tests proving that settings actually influence application behavior.
 ///

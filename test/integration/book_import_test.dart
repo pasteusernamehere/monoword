@@ -3,10 +3,10 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/platform/document_picker.dart';
-import 'package:rsvp_reader/core/platform/document_storage.dart';
-import 'package:rsvp_reader/core/storage/database.dart';
-import 'package:rsvp_reader/features/epub_import/application/import_controller.dart';
+import 'package:monoword/core/platform/document_picker.dart';
+import 'package:monoword/core/platform/document_storage.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/features/epub_import/application/import_controller.dart';
 
 /// Mock document picker that returns a test EPUB file
 class MockDocumentPicker implements DocumentPicker {

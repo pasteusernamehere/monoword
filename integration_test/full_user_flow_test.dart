@@ -2,13 +2,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'package:rsvp_reader/main.dart';
-import 'package:rsvp_reader/features/reader/presentation/production_reader_screen.dart';
+import 'package:monoword/main.dart';
+import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
 
 void main() {
   testWidgets('Complete user flow: Library -> Import -> Reader', (WidgetTester tester) async {
     // Build our app and trigger a frame.
-    await tester.pumpWidget(const ProviderScope(child: RSVPReaderApp()));
+    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
     await tester.pumpAndSettle();
 
     // Verify we're on the library screen

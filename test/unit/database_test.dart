@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:rsvp_reader/core/storage/database.dart';
+import 'package:monoword/core/storage/database.dart';
 
 void main() {
   group('AppDatabase', () {
