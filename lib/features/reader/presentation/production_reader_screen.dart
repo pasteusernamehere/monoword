@@ -335,35 +335,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
-      appBar: AppBar(
-        title: Text(readerState.book?.title ?? 'Reader'),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () async {
-            // Save progress before navigating back (pauseReading saves progress)
-            await ref.read(epubReaderControllerProvider.notifier).pauseReading();
-            if (context.mounted) {
-              context.go('/');
-            }
-          },
-          tooltip: 'Back to Library',
-        ),
-        actions: [
-          // Settings gear icon
-          IconButton(
-            icon: const Icon(Icons.settings),
-            onPressed: () {
-              context.push('/settings');
-            },
-            tooltip: 'Settings',
-          ),
-        ],
-      ),
       body: GestureDetector(
-        onTap: () async {
-          // Pause when user taps anywhere in the reading area
+        onTap: () {
+          // Pause immediately when user taps anywhere in the reading area
           if (readerState.isReading) {
-            await ref.read(epubReaderControllerProvider.notifier).pauseReading();
+            ref.read(epubReaderControllerProvider.notifier).pauseReading();
           }
         },
         child: Stack(
@@ -379,6 +355,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 ),
               ),
             ),
+            
+            // Top overlay - back button, book title, and settings (always visible)
+            _buildTopOverlay(readerState),
             
             // Navigation overlay - only shown when paused, overlaid on text in middle
             if (!readerState.isReading)
@@ -409,6 +388,57 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     return state.tokenizedWords[state.currentWordIndex].text;
   }
 
+  /// Build top overlay with back button, book title, and settings (always visible).
+  Widget _buildTopOverlay(EpubReaderState readerState) {
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: Container(
+        padding: EdgeInsets.only(top: MediaQuery.of(context).padding.top),
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.9),
+        ),
+        child: Row(
+          children: [
+            // Back button
+            IconButton(
+              icon: const Icon(Icons.arrow_back),
+              onPressed: () async {
+                // Save progress before navigating back
+                await ref.read(epubReaderControllerProvider.notifier).pauseReading();
+                if (!mounted) return;
+                if (context.mounted) {
+                  context.go('/');
+                }
+              },
+              tooltip: 'Back to Library',
+            ),
+            
+            // Book title
+            Expanded(
+              child: Text(
+                readerState.book?.title ?? 'Reader',
+                style: Theme.of(context).textTheme.titleMedium,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            
+            // Settings gear icon
+            IconButton(
+              icon: const Icon(Icons.settings),
+              onPressed: () {
+                context.push('/settings');
+              },
+              tooltip: 'Settings',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Build navigation overlay shown when paused (overlaid on text in middle).
   Widget _buildNavigationOverlay(EpubReaderState readerState) {
     final book = readerState.book;
@@ -423,29 +453,15 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Chapter selector popup
+            // Chapter selector button (opens dialog)
             if (book != null && book.chapters.isNotEmpty)
-              PopupMenuButton<int>(
-                icon: const Icon(Icons.menu_book, size: 32),
-                tooltip: 'Select Chapter',
-                onSelected: (chapterIndex) {
-                  ref.read(epubReaderControllerProvider.notifier).seekToChapter(chapterIndex);
-                },
-                itemBuilder: (context) {
-                  return List.generate(book.chapters.length, (index) {
-                    final chapter = book.chapters[index];
-                    final title = chapter.title ?? 'Chapter ${index + 1}';
-                    final isCurrent = index == currentChapter;
-                    
-                    return PopupMenuItem<int>(
-                      value: index,
-                      child: Text(
-                        '${index + 1}. $title',
-                        style: isCurrent ? const TextStyle(fontWeight: FontWeight.bold) : null,
-                      ),
-                    );
-                  });
-                },
+              ElevatedButton.icon(
+                onPressed: () => _showChapterDialog(readerState),
+                icon: const Icon(Icons.menu_book),
+                label: Text('Chapter ${currentChapter + 1} of ${book.chapters.length}'),
+                style: ElevatedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
               ),
             const SizedBox(height: 24),
             
@@ -513,8 +529,59 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     );
   }
 
+  /// Show chapter selection dialog.
+  void _showChapterDialog(EpubReaderState readerState) {
+    final book = readerState.book!;
+    final currentChapter = readerState.currentChapterIndex;
+    
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Select Chapter'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: ListView.builder(
+              shrinkWrap: true,
+              itemCount: book.chapters.length,
+              itemBuilder: (context, index) {
+                final chapter = book.chapters[index];
+                final title = chapter.title ?? 'Chapter ${index + 1}';
+                final isCurrent = index == currentChapter;
+                
+                return ListTile(
+                  leading: isCurrent
+                      ? Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.primary)
+                      : null,
+                  title: Text(
+                    '${index + 1}. $title',
+                    style: isCurrent
+                        ? TextStyle(fontWeight: FontWeight.bold)
+                        : null,
+                  ),
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    ref.read(epubReaderControllerProvider.notifier).seekToChapter(index);
+                  },
+                );
+              },
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Cancel'),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
   /// Build bottom overlay controls shown when paused (chapter and bookmark actions).
   Widget _buildBottomOverlayControls(EpubReaderState readerState) {
+    final book = readerState.book;
+    
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
@@ -528,6 +595,15 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
+          // Chapter selector button (opens dialog) - moved to bottom left
+          if (book != null && book.chapters.isNotEmpty)
+            IconButton(
+              icon: const Icon(Icons.menu_book, size: 28),
+              onPressed: () => _showChapterDialog(readerState),
+              tooltip: 'Select Chapter',
+              iconSize: 28,
+            ),
+          
           // Add bookmark button
           IconButton(
             icon: const Icon(Icons.bookmark_add, size: 28),
