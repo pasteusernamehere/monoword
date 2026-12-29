@@ -3,7 +3,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:monoword/main.dart' as app;
-import 'package:monoword/app/theme/reading_themes.dart';
 
 /// Comprehensive integration tests to validate 100% theme compliance.
 /// These tests verify that ALL UI elements properly use theme colors.
@@ -15,8 +14,6 @@ void main() {
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      final draculaColors = ReadingThemes.draculaDark();
 
       // Verify Library screen
       expect(find.text('Library'), findsOneWidget);
