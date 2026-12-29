@@ -165,11 +165,11 @@ void main() {
     expect(uniqueWords.length, greaterThan(1),
       reason: 'Should see different words as reading progresses');
 
-    // Verify the play button changed to pause
+    // Verify reading started by checking that controls are hidden
+    // (The navigation overlay with play/pause FAB is only shown when !isReading)
     await tester.pumpAndSettle();
-    final pauseButton = find.byIcon(Icons.pause);
-    expect(pauseButton, findsOneWidget, 
-      reason: 'Play button should change to pause during playback');
+    expect(find.byIcon(Icons.play_arrow), findsNothing,
+      reason: 'Controls should be hidden during playback');
 
     // ignore: avoid_print
     // ignore: avoid_print
