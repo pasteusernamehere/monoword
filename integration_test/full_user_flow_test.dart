@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,9 +21,11 @@ void main() {
     router = createRouter();
     storage = InMemoryDocumentStorage();
     
-    // Load the real test EPUB file
-    final epubFile = File('test/fixtures/epubs/original_test_book.epub');
-    final epubBytes = await epubFile.readAsBytes();
+    // Load the real test EPUB file from assets
+    final assetData = await rootBundle.load(
+      'test/fixtures/epubs/original_test_book.epub',
+    );
+    final epubBytes = assetData.buffer.asUint8List();
     await storage.saveDocument(epubBytes, 'test_book.epub');
     
     await db.into(db.books).insert(BooksCompanion.insert(
