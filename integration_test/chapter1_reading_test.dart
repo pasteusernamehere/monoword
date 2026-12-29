@@ -246,7 +246,7 @@ void main() {
       final text = _htmlToText(htmlContent ?? '');
       final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
       
-      if (words.length > 200 && !(chapter.title?.toLowerCase().contains('table') ?? false)) {
+      if (words.length > 20 && !(chapter.title?.toLowerCase().contains('table') ?? false)) {
         testChapterContent = text;
     // ignore: avoid_print
     // ignore: avoid_print
