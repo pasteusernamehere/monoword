@@ -43,8 +43,6 @@ void main() {
       // Verify sliders exist
       final sliders = find.byType(Slider);
       expect(sliders, findsWidgets);
-      
-      print('Found ${sliders.evaluate().length} sliders on settings screen');
     });
 
     testWidgets('Settings screen is stable - no unexpected navigation', 
