@@ -74,12 +74,15 @@ void main() {
     final playButton = find.byIcon(Icons.play_arrow);
     expect(playButton, findsWidgets);
 
+    // Wait for book content to be fully loaded and displayed
+    await tester.pump(const Duration(milliseconds: 100));
+    
     // Tap play button
     await tester.tap(playButton.first);
     await tester.pumpAndSettle();
 
-    // Wait a bit for state to update
-    await tester.pump(const Duration(milliseconds: 500));
+    // Wait for timing engine to start and emit first event
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
     // Verify it changed to pause icon
