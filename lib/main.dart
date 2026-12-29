@@ -16,22 +16,28 @@ final routerProvider = Provider<GoRouter>((ref) {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Support all device orientations (portrait and landscape)
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
+  try {
+    // Support all device orientations (portrait and landscape)
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
 
-  // Initialize ICU4X with the lean binary, loading per-locale segmentation
-  // data from assets/icu/*.postcard. The 'und' postcard carries the
-  // locale-independent segmentation dictionaries; individual locales are
-  // preloaded lazily when a book's language is first used.
-  await IcuKit.init(
-    data: IcuData.lazy(IcuDataSource.assets(load: rootBundle.load)),
-  );
-  await IcuKit.preloadLocale('und');
+    // Initialize ICU4X with the lean binary, loading per-locale segmentation
+    // data from assets/icu/*.postcard. The 'und' postcard carries the
+    // locale-independent segmentation dictionaries; individual locales are
+    // preloaded lazily when a book's language is first used.
+    await IcuKit.init(
+      data: IcuData.lazy(IcuDataSource.assets(load: rootBundle.load)),
+    );
+    await IcuKit.preloadLocale('und');
+  } catch (e, stackTrace) {
+    // Log initialization errors but continue running
+    debugPrint('Initialization error: $e');
+    debugPrint('Stack trace: $stackTrace');
+  }
 
   runApp(const ProviderScope(child: MonoWordApp()));
 }
