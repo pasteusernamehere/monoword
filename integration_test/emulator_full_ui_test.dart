@@ -217,14 +217,14 @@ void main() {
       });
       await tester.pumpAndSettle();
 
+      // Verify reading is happening by checking that controls are hidden
+      // (The navigation overlay with play/pause FAB is only shown when !isReading)
+      expect(find.byIcon(Icons.play_arrow), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      
       // Note: Verifying word advancement is complex in integration tests due to
-      // async timing and widget rebuilds. The play/pause toggle above proves
-      // the reading engine starts. Unit tests verify word advancement logic.
-
-      // Pause reading.
-      await tester.tap(find.byIcon(Icons.pause));
-      await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      // async timing and widget rebuilds. The controls hiding proves
+      // the reading engine started. Unit tests verify word advancement logic.
     });
 
     testWidgets('Bookmark creation shows snackbar', (tester) async {
