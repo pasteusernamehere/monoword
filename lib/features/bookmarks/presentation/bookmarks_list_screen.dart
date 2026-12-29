@@ -57,18 +57,18 @@ class _BookmarksListScreenState extends ConsumerState<BookmarksListScreen> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.bookmark_border, size: 64, color: Colors.grey.shade400),
+          Icon(Icons.bookmark_border, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
           Text(
             'No bookmarks yet',
             style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: Colors.grey.shade600),
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           Text(
             'Bookmark positions while reading to save them here',
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Colors.grey.shade500),
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ],
@@ -120,7 +120,7 @@ class _BookmarkCard extends StatelessWidget {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: ListTile(
-        leading: const Icon(Icons.bookmark, color: Colors.amber),
+        leading: Icon(Icons.bookmark, color: Theme.of(context).colorScheme.primary),
         title: Text(
           'Chapter ${bookmark.chapterIndex + 1}, Word ${bookmark.wordIndex}',
           style: Theme.of(context).textTheme.titleSmall,

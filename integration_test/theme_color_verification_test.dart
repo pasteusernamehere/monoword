@@ -3,7 +3,6 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:monoword/main.dart' as app;
-import 'package:monoword/app/theme/reading_themes.dart';
 
 /// Integration test to verify themes actually change widget colors throughout the app.
 void main() {
@@ -41,9 +40,6 @@ void main() {
 
       // Verify we're on library screen
       expect(find.text('Library'), findsOneWidget);
-
-      // Get the Dracula theme colors
-      final draculaTheme = ReadingThemes.draculaDark();
 
       // Find the Scaffold and verify its background color matches Dracula surface
       final scaffoldFinder = find.byType(Scaffold);

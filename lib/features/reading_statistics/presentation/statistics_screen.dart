@@ -26,18 +26,18 @@ class StatisticsScreen extends ConsumerWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.bar_chart, size: 64, color: Colors.grey.shade400),
+          Icon(Icons.bar_chart, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
           Text(
             'No reading data yet',
             style: Theme.of(context).textTheme.titleLarge
-                ?.copyWith(color: Colors.grey.shade600),
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           Text(
             'Start reading to see your statistics here',
             style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: Colors.grey.shade500),
+                ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
           ),
         ],
@@ -58,7 +58,7 @@ class StatisticsScreen extends ConsumerWidget {
           icon: Icons.access_time,
           title: 'Total Reading Time',
           value: _formatDuration(stats.totalReadingTimeMinutes),
-          color: Colors.blue,
+          color: Theme.of(context).colorScheme.primary,
         ),
         const SizedBox(height: 16),
         _buildStatCard(
@@ -66,7 +66,7 @@ class StatisticsScreen extends ConsumerWidget {
           icon: Icons.text_fields,
           title: 'Words Presented',
           value: _formatNumber(stats.totalWordsPresented),
-          color: Colors.green,
+          color: Theme.of(context).colorScheme.secondary,
         ),
         const SizedBox(height: 16),
         _buildStatCard(
@@ -74,7 +74,7 @@ class StatisticsScreen extends ConsumerWidget {
           icon: Icons.speed,
           title: 'Average Speed',
           value: '${stats.averageWpm.toStringAsFixed(0)} WPM',
-          color: Colors.orange,
+          color: Theme.of(context).colorScheme.tertiary,
         ),
         const SizedBox(height: 16),
         _buildStatCard(
@@ -82,7 +82,7 @@ class StatisticsScreen extends ConsumerWidget {
           icon: Icons.play_circle_outline,
           title: 'Reading Sessions',
           value: stats.totalSessions.toString(),
-          color: Colors.purple,
+          color: Theme.of(context).colorScheme.primary,
         ),
         const SizedBox(height: 32),
         Text('Recent Sessions', style: Theme.of(context).textTheme.titleLarge),
@@ -122,7 +122,7 @@ class StatisticsScreen extends ConsumerWidget {
                   Text(
                     title,
                     style: Theme.of(context).textTheme.bodyMedium
-                        ?.copyWith(color: Colors.grey.shade600),
+                        ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -146,7 +146,7 @@ class StatisticsScreen extends ConsumerWidget {
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
-        leading: const Icon(Icons.history),
+        leading: Icon(Icons.history, color: Theme.of(context).colorScheme.onSurfaceVariant),
         title: Text('Book: ${session.bookId}'),
         subtitle: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -157,7 +157,7 @@ class StatisticsScreen extends ConsumerWidget {
             Text(
               _formatTimestamp(session.endTime),
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Colors.grey.shade600),
+                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),

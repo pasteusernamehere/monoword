@@ -64,7 +64,7 @@ class PlaybackControls extends StatelessWidget {
           // WPM slider
           Row(
             children: [
-              const Icon(Icons.speed, size: 20),
+              Icon(Icons.speed, size: 20, color: Theme.of(context).colorScheme.onSurface),
               const SizedBox(width: 8),
               Text('$wpm WPM', style: Theme.of(context).textTheme.bodyMedium),
               Expanded(
