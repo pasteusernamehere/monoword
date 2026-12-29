@@ -15,6 +15,7 @@ import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/reader/presentation/orp_word_display.dart';
+import 'package:monoword/features/settings/presentation/settings_screen.dart';
 import '../test/mocks/in_memory_document_storage.dart';
 
 String _join(String a, String b) => '$a/$b';
@@ -204,6 +205,12 @@ void main() {
     // Wait for settings to load from database
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
+    
+    // Debug: print what's on the screen
+    // ignore: avoid_print
+    print('Current route: ${router.routerDelegate.currentConfiguration}');
+    // ignore: avoid_print
+    print('SettingsScreen present: ${find.byType(SettingsScreen).evaluate().isNotEmpty}');
     
     // Look for the WPM text in settings (shows "500 words per minute")
     final wpmText = find.textContaining('words per minute');
