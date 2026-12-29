@@ -27,19 +27,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    print('\n=== INITIAL STATE ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-    print('On library: ${find.text('Library').evaluate().isNotEmpty}');
-
     // Navigate to settings (simulating tapping the settings icon in library)
     // Use push() instead of go() to maintain navigation stack
     router.push('/settings');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-
-    print('\n=== AFTER NAVIGATING TO SETTINGS ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-    print('On settings: ${find.text('Settings').evaluate().isNotEmpty}');
 
     // Verify we're on settings
     expect(find.text('Settings'), findsOneWidget);
@@ -50,32 +42,20 @@ void main() {
     expect(wpmSlider, findsOneWidget);
 
     final sliderRect = tester.getRect(wpmSlider);
-    print('\n=== SLIDER INFO ===');
-    print('Slider position: ${sliderRect.center}');
-    print('Slider size: ${sliderRect.size}');
 
     // Get initial value
     final Slider initialSlider = tester.widget(wpmSlider);
     final initialValue = initialSlider.value;
-    print('Initial WPM value: $initialValue');
 
     // CRITICAL TEST: Drag the slider (this is where the bug should occur)
-    print('\n=== DRAGGING SLIDER ===');
     await tester.dragFrom(sliderRect.center, const Offset(50, 0));
     
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    print('\n=== AFTER DRAG ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-    print('On settings: ${find.text('Settings').evaluate().isNotEmpty}');
-    print('On library: ${find.text('Library').evaluate().isNotEmpty}');
-
     // Get final value
     final Slider finalSlider = tester.widget(wpmSlider);
     final finalValue = finalSlider.value;
-    print('Final WPM value: $finalValue');
-    print('Value changed: ${finalValue != initialValue}');
 
     // CRITICAL ASSERTIONS
     expect(
@@ -119,17 +99,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
 
-    print('\n=== ON READER ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-
     // Navigate to settings from reader
     router.push('/settings');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-
-    print('\n=== ON SETTINGS (FROM READER) ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-    print('On settings: ${find.text('Settings').evaluate().isNotEmpty}');
 
     // Verify we're on settings
     expect(find.text('Settings'), findsOneWidget);
@@ -138,15 +111,10 @@ void main() {
     final wpmSlider = find.byType(Slider).first;
     final sliderRect = tester.getRect(wpmSlider);
 
-    print('\n=== DRAGGING SLIDER (FROM READER FLOW) ===');
     await tester.dragFrom(sliderRect.center, const Offset(50, 0));
     
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-
-    print('\n=== AFTER DRAG ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-    print('On settings: ${find.text('Settings').evaluate().isNotEmpty}');
 
     // Should still be on settings
     expect(
@@ -169,17 +137,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    // Start on library
-    print('\n=== STARTING ON LIBRARY ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-
     // Navigate to settings
     router.push('/settings');
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-
-    print('\n=== ON SETTINGS ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
 
     // Find and tap back button
     final backButton = find.byIcon(Icons.arrow_back);
@@ -188,10 +149,6 @@ void main() {
     await tester.tap(backButton);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
-
-    print('\n=== AFTER TAPPING BACK ===');
-    print('Route: ${router.routerDelegate.currentConfiguration}');
-    print('On library: ${find.text('Library').evaluate().isNotEmpty}');
 
     // Should be back on library
     expect(
