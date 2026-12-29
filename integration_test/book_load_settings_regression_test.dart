@@ -112,7 +112,7 @@ void main() {
         databaseProvider.overrideWithValue(db),
         documentPickerProvider.overrideWithValue(MockDocumentPicker()),
       ],
-      child: MaterialApp.router(routerConfig: createRouter()),
+      child: MaterialApp.router(routerConfig: router),
     );
   }
 
