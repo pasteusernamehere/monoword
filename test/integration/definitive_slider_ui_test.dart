@@ -28,15 +28,12 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
 
-    print('\n=== STEP 1: VERIFY WE START ON LIBRARY ===');
     expect(find.text('Library'), findsOneWidget);
-    print('✓ On library screen');
 
     // Find and tap the settings icon (this is what the user does)
     final settingsIcon = find.byIcon(Icons.settings);
     expect(settingsIcon, findsOneWidget, reason: 'Settings icon should be in library AppBar');
     
-    print('\n=== STEP 2: TAP SETTINGS ICON ===');
     await tester.tap(settingsIcon);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
@@ -45,22 +42,18 @@ void main() {
     expect(find.text('Settings'), findsOneWidget, reason: 'Should be on settings screen');
     expect(find.text('Reading Speed'), findsOneWidget);
     expect(find.text('Default WPM'), findsOneWidget);
-    print('✓ On settings screen');
 
     // Find the WPM slider
     final wpmSlider = find.byType(Slider).first;
     expect(wpmSlider, findsOneWidget, reason: 'WPM slider should be present');
     
     final sliderRect = tester.getRect(wpmSlider);
-    print('✓ Found WPM slider at ${sliderRect.center}');
 
     // Get initial value
     final Slider initialSlider = tester.widget(wpmSlider);
     final initialValue = initialSlider.value;
-    print('✓ Initial WPM value: $initialValue');
 
     // CRITICAL TEST: Drag the slider (this is where it was failing)
-    print('\n=== STEP 3: DRAG THE SLIDER ===');
     await tester.dragFrom(sliderRect.center, const Offset(50, 0));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 200));
@@ -79,24 +72,15 @@ void main() {
       isTrue,
       reason: 'Route should be /settings, not library. Current: $currentRoute',
     );
-    
-    print('✓ Still on settings screen after drag');
 
     // Verify the value changed
     final Slider finalSlider = tester.widget(wpmSlider);
     final finalValue = finalSlider.value;
-    print('✓ Final WPM value: $finalValue');
     expect(
       finalValue != initialValue,
       isTrue,
       reason: 'Slider value should have changed from $initialValue to something else',
     );
-
-    print('\n=== TEST PASSED ===');
-    print('✓ User can navigate to settings');
-    print('✓ User can drag the WPM slider');
-    print('✓ Slider value changes correctly');
-    print('✓ No navigation to library occurs');
   });
 
   testWidgets('DEFINITIVE: User can drag ALL sliders without navigation issues', 
@@ -123,15 +107,12 @@ void main() {
     // Find all sliders
     final sliders = find.byType(Slider);
     final sliderCount = sliders.evaluate().length;
-    print('\n=== TESTING ALL $sliderCount SLIDERS ===');
 
     // Test each slider
     for (int i = 0; i < sliderCount && i < 4; i++) {
       final slider = sliders.at(i);
       final sliderRect = tester.getRect(slider);
-      
-      print('\n--- Dragging slider $i ---');
-      
+
       // Get initial value
       final Slider initialSlider = tester.widget(slider);
       final initialValue = initialSlider.value;
@@ -158,13 +139,7 @@ void main() {
       // Get final value
       final Slider finalSlider = tester.widget(slider);
       final finalValue = finalSlider.value;
-      
-      print('  Value: $initialValue -> $finalValue');
-      print('  Still on settings: ✓');
     }
-
-    print('\n=== ALL SLIDERS TEST PASSED ===');
-    print('✓ All $sliderCount sliders work without navigation issues');
   });
 
   testWidgets('DEFINITIVE: Back button returns to library after slider use', 
@@ -219,10 +194,6 @@ void main() {
       isFalse,
       reason: 'Route should NOT be /settings anymore. Current: $currentRoute',
     );
-
-    print('\n=== BACK BUTTON TEST PASSED ===');
-    print('✓ Back button works correctly');
-    print('✓ Returns to library screen');
   });
 
   testWidgets('DEFINITIVE: Rapid slider interactions work correctly', 
@@ -250,8 +221,6 @@ void main() {
     final wpmSlider = find.byType(Slider).first;
     final sliderRect = tester.getRect(wpmSlider);
 
-    print('\n=== RAPID INTERACTION TEST ===');
-
     // Perform 5 rapid drags (simulating user quickly adjusting)
     for (int i = 0; i < 5; i++) {
       await tester.dragFrom(sliderRect.center, const Offset(20, 0));
@@ -263,11 +232,6 @@ void main() {
         isTrue,
         reason: 'Should still be on settings after rapid drag $i',
       );
-      
-      print('Drag $i - Still on settings: ✓');
     }
-
-    print('\n=== RAPID INTERACTION TEST PASSED ===');
-    print('✓ All 5 rapid drags completed without navigation');
   });
 }
