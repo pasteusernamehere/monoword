@@ -30,6 +30,7 @@ class UserSettings {
     this.backgroundColor = ReadingPresets.highContrastLight, // #FFFFFF (pure white)
     this.textColor = TextColors.highContrastDark, // #000000 (pure black)
     this.themeMode = 'System',
+    this.themeFamily = 'Default',
   });
 
   final int defaultWpm;
@@ -52,6 +53,7 @@ class UserSettings {
   final String backgroundColor;
   final String textColor;
   final String themeMode;
+  final String themeFamily;
 
   UserSettings copyWith({
     int? defaultWpm,
@@ -74,6 +76,7 @@ class UserSettings {
     String? backgroundColor,
     String? textColor,
     String? themeMode,
+    String? themeFamily,
   }) {
     return UserSettings(
       defaultWpm: defaultWpm ?? this.defaultWpm,
@@ -99,6 +102,7 @@ class UserSettings {
       backgroundColor: backgroundColor ?? this.backgroundColor,
       textColor: textColor ?? this.textColor,
       themeMode: themeMode ?? this.themeMode,
+      themeFamily: themeFamily ?? this.themeFamily,
     );
   }
 }
@@ -149,6 +153,7 @@ class SettingsController extends StateNotifier<UserSettings> {
       backgroundColor: await getS('backgroundColor') ?? '#FFFFFF',
       textColor: await getS('textColor') ?? '#000000',
       themeMode: await getS('themeMode') ?? 'System',
+      themeFamily: await getS('themeFamily') ?? 'Default',
     );
   }
 
@@ -263,6 +268,12 @@ class SettingsController extends StateNotifier<UserSettings> {
     _saveSetting('themeMode', mode);
   }
 
+  /// Update theme family (Solarized, Catppuccin, Nord, etc.)
+  void setThemeFamily(String family) {
+    state = state.copyWith(themeFamily: family);
+    _saveSetting('themeFamily', family);
+  }
+
   /// Reset all settings to their default values.
   Future<void> resetToDefaults() async {
     const defaults = UserSettings();
@@ -291,6 +302,7 @@ class SettingsController extends StateNotifier<UserSettings> {
     await _saveSetting('backgroundColor', defaults.backgroundColor);
     await _saveSetting('textColor', defaults.textColor);
     await _saveSetting('themeMode', defaults.themeMode);
+    await _saveSetting('themeFamily', defaults.themeFamily);
   }
 
   /// Internal helper to save a single setting.

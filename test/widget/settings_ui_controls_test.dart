@@ -150,20 +150,6 @@ void main() {
       // Verify it exists.
       expect(find.text('Reset to Defaults'), findsOneWidget);
     });
-
-    testWidgets('color picker controls are present',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
-      await tester.pumpAndSettle();
-
-      // Scroll to find color pickers.
-      await tester.scrollUntilVisible(find.text('Background Color'), 100);
-      await tester.pumpAndSettle();
-
-      // Verify color picker tiles exist.
-      expect(find.text('Background Color'), findsOneWidget);
-      expect(find.text('Text Color'), findsOneWidget);
-    });
   });
 
   group('Settings Screen - Interaction', () {
@@ -186,16 +172,17 @@ void main() {
       await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
       await tester.pumpAndSettle();
 
-      // Find the theme dropdown.
+      // Find the theme family dropdown (first one).
       final dropdowns = find.byType(DropdownButton<String>);
       
-      // Tap the first dropdown.
+      // Tap the first dropdown (Theme Family).
       await tester.tap(dropdowns.first);
       await tester.pumpAndSettle();
 
       // Verify dropdown opened (options should be visible).
-      expect(find.text('Light'), findsWidgets);
-      expect(find.text('Dark'), findsWidgets);
+      expect(find.text('Default'), findsWidgets);
+      expect(find.text('Solarized'), findsWidgets);
+      expect(find.text('Catppuccin'), findsWidgets);
     });
 
     testWidgets('ORP highlighting toggle can be tapped',

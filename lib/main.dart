@@ -60,10 +60,53 @@ class MonoWordApp extends ConsumerWidget {
         break;
     }
 
+    // Determine which theme to use based on theme family and mode
+    ThemeData lightTheme;
+    ThemeData darkTheme;
+
+    switch (settings.themeFamily) {
+      case 'Solarized':
+        lightTheme = AppTheme.solarizedLight();
+        darkTheme = AppTheme.solarizedDark();
+        break;
+      case 'Catppuccin':
+        lightTheme = AppTheme.catppuccinLatte();
+        darkTheme = AppTheme.catppuccinMocha();
+        break;
+      case 'Nord':
+        // Nord is dark-only, use it for both (will be overridden by mode)
+        lightTheme = AppTheme.nordDark();
+        darkTheme = AppTheme.nordDark();
+        break;
+      case 'Gruvbox':
+        lightTheme = AppTheme.gruvboxLight();
+        darkTheme = AppTheme.gruvboxDark();
+        break;
+      case 'Dracula':
+        // Dracula is dark-only, use it for both (will be overridden by mode)
+        lightTheme = AppTheme.draculaDark();
+        darkTheme = AppTheme.draculaDark();
+        break;
+      case 'Tokyo Night':
+        // Tokyo Night is dark-only, use it for both (will be overridden by mode)
+        lightTheme = AppTheme.tokyoNightDark();
+        darkTheme = AppTheme.tokyoNightDark();
+        break;
+      case 'Rosé Pine':
+        lightTheme = AppTheme.rosePineDawn();
+        darkTheme = AppTheme.rosePineMain();
+        break;
+      case 'Default':
+      default:
+        lightTheme = AppTheme.light();
+        darkTheme = AppTheme.dark();
+        break;
+    }
+
     return MaterialApp.router(
       title: 'MonoWord',
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
+      theme: lightTheme,
+      darkTheme: darkTheme,
       themeMode: themeMode,
       routerConfig: router,
     );

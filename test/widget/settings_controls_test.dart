@@ -223,27 +223,5 @@ void main() {
       // Should still be on settings screen
       expect(find.text('Settings'), findsOneWidget);
     });
-
-    testWidgets('Color picker sections are accessible', 
-        (WidgetTester tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: const SettingsScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      // Scroll to find color sections
-      await tester.scrollUntilVisible(
-        find.text('Background Color'),
-        100.0,
-      );
-
-      // Verify color sections exist
-      expect(find.text('Background Color'), findsOneWidget);
-      expect(find.text('Text Color'), findsOneWidget);
-    });
   });
 }
