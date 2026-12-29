@@ -270,9 +270,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.3),
+                      Theme.of(context).colorScheme.surface.withValues(alpha: 0.3),
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.7),
+                      Theme.of(context).colorScheme.surface.withValues(alpha: 0.7),
                     ],
                   ),
                 ),
@@ -292,7 +292,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                     Text(
                       readerState.book?.title ?? 'Loading...',
                       style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                        color: Colors.white,
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontWeight: FontWeight.bold,
                         shadows: const [
                           Shadow(

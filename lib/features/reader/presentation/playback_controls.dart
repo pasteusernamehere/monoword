@@ -52,7 +52,7 @@ class PlaybackControls extends StatelessWidget {
         color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.shadow.withValues(alpha: 0.1),
             blurRadius: 8,
             offset: const Offset(0, -2),
           ),
@@ -91,7 +91,7 @@ class PlaybackControls extends StatelessWidget {
                 IconButton(
                   iconSize: 32,
                   onPressed: onPreviousWord,
-                  icon: const Icon(Icons.skip_previous),
+                  icon: Icon(Icons.skip_previous, color: Theme.of(context).colorScheme.onSurface),
                   tooltip: 'Previous word',
                 ),
 
@@ -102,7 +102,7 @@ class PlaybackControls extends StatelessWidget {
                 IconButton(
                   iconSize: 32,
                   onPressed: onRestart,
-                  icon: const Icon(Icons.replay),
+                  icon: Icon(Icons.replay, color: Theme.of(context).colorScheme.onSurface),
                   tooltip: 'Restart',
                 ),
 
@@ -115,6 +115,7 @@ class PlaybackControls extends StatelessWidget {
                 child: Icon(
                   isPlaying ? Icons.pause : Icons.play_arrow,
                   size: 32,
+                  color: Theme.of(context).colorScheme.onPrimaryContainer,
                 ),
               ),
 
@@ -125,7 +126,7 @@ class PlaybackControls extends StatelessWidget {
                 IconButton(
                   iconSize: 32,
                   onPressed: onNextWord,
-                  icon: const Icon(Icons.skip_next),
+                  icon: Icon(Icons.skip_next, color: Theme.of(context).colorScheme.onSurface),
                   tooltip: 'Next word',
                 ),
             ],

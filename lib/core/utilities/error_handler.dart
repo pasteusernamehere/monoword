@@ -133,7 +133,7 @@ class ErrorHandler {
     // Show user-friendly message
     final snackBar = SnackBar(
       content: Text(error.userMessage),
-      backgroundColor: Colors.red.shade700,
+      backgroundColor: Theme.of(context).colorScheme.error,
       duration: const Duration(seconds: 4),
       action: onRetry != null
           ? SnackBarAction(label: 'Retry', onPressed: onRetry)

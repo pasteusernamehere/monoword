@@ -120,7 +120,10 @@ void main() {
       for (final theme in lightThemes) {
         // Calculate relative luminance (simplified)
         final surface = theme.surface;
-        final luminance = (surface.red * 0.299 + surface.green * 0.587 + surface.blue * 0.114);
+        final r = (surface.r * 255.0).round().clamp(0, 255);
+        final g = (surface.g * 255.0).round().clamp(0, 255);
+        final b = (surface.b * 255.0).round().clamp(0, 255);
+        final luminance = (r * 0.299 + g * 0.587 + b * 0.114);
         expect(luminance, greaterThan(128),
             reason: 'Light theme surfaces should be bright (luminance > 128)');
       }
@@ -138,7 +141,10 @@ void main() {
 
       for (final theme in darkThemes) {
         final surface = theme.surface;
-        final luminance = (surface.red * 0.299 + surface.green * 0.587 + surface.blue * 0.114);
+        final r = (surface.r * 255.0).round().clamp(0, 255);
+        final g = (surface.g * 255.0).round().clamp(0, 255);
+        final b = (surface.b * 255.0).round().clamp(0, 255);
+        final luminance = (r * 0.299 + g * 0.587 + b * 0.114);
         expect(luminance, lessThan(128),
             reason: 'Dark theme surfaces should be dark (luminance < 128)');
       }
