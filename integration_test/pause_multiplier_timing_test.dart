@@ -60,6 +60,10 @@ void main() {
     // Allow some variance due to timing calculations
     expect(baselineDurations['hello,'], inInclusiveRange(280, 340));
 
+    // Scroll down to find the Pause Multipliers section
+    await tester.scrollUntilVisible(find.text('Pause Multipliers'), 200.0);
+    await tester.pumpAndSettle();
+    
     // Expand the Advanced -> Pause Multipliers section.
     await tester.tap(find.text('Pause Multipliers'));
     await tester.pumpAndSettle();
