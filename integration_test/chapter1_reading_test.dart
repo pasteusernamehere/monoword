@@ -222,8 +222,8 @@ void main() {
     
     // The first substantial chapter should have actual narrative content
     // not just "Table of Contents" or other front matter
-    expect(book.chapters.length, greaterThan(5),
-      reason: 'Book should have multiple chapters');
+    expect(book.chapters.length, greaterThan(2),
+      reason: 'Book should have multiple chapters (test EPUB has 3)');
   });
 
   test('ORP display renders words correctly without weird formatting', () async {
