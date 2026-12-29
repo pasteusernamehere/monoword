@@ -7,6 +7,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:monoword/app/router.dart';
 import 'package:monoword/core/platform/document_picker.dart';
@@ -14,6 +15,7 @@ import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/reader/presentation/orp_word_display.dart';
+import '../test/mocks/in_memory_document_storage.dart';
 
 String _join(String a, String b) => '$a/$b';
 
@@ -48,6 +50,8 @@ void main() {
 
   late AppDatabase db;
   late Directory storageDir;
+  late GoRouter router;
+  late InMemoryDocumentStorage storage;
 
   setUpAll(() async {
     db = AppDatabase.forTesting();
@@ -61,6 +65,8 @@ void main() {
   });
 
   setUp(() async {
+    router = createRouter();
+    storage = InMemoryDocumentStorage();
     await db.delete(db.books).go();
     await db.delete(db.readingProgress).go();
     await db.delete(db.bookmarks).go();
