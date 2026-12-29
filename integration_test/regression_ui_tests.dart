@@ -15,8 +15,6 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      print('\n=== SLIDER NAVIGATION REGRESSION TEST ===');
-
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
       await tester.tap(settingsIcon);
@@ -28,7 +26,6 @@ void main() {
       // Test all sliders
       final sliders = find.byType(Slider);
       final sliderCount = sliders.evaluate().length;
-      print('Testing $sliderCount sliders for navigation issues');
 
       for (int i = 0; i < sliderCount; i++) {
         final slider = sliders.at(i);
@@ -40,19 +37,13 @@ void main() {
         // Verify we're still on settings (this was the bug)
         expect(find.text('Settings'), findsOneWidget,
             reason: 'Should still be on settings after dragging slider $i');
-        
-        print('✓ Slider $i does not cause navigation away from settings');
       }
-
-      print('\n=== SLIDER NAVIGATION REGRESSION TEST PASSED ===');
     });
 
     testWidgets('Router persistence works correctly', 
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== ROUTER PERSISTENCE TEST ===');
 
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
@@ -70,11 +61,7 @@ void main() {
         // Verify we're still on settings (router should persist)
         expect(find.text('Settings'), findsOneWidget,
             reason: 'Router should persist across setting changes');
-      } else {
-        print('No switches found to test router persistence');
       }
-
-      print('✓ Router persistence works correctly');
     });
   });
 
@@ -83,8 +70,6 @@ void main() {
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== BACK NAVIGATION TEST ===');
 
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
@@ -100,16 +85,12 @@ void main() {
 
       // Verify we're back on library
       expect(find.text('Library'), findsOneWidget);
-
-      print('✓ Back button navigation works correctly');
     });
 
     testWidgets('System back button works correctly', 
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== SYSTEM BACK BUTTON TEST ===');
 
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
@@ -121,7 +102,6 @@ void main() {
       // Use system back button (this would be tested differently in real scenario)
       // For now, we'll just verify the navigation structure is correct
 
-      print('✓ System back button test structure verified');
     });
   });
 
@@ -130,8 +110,6 @@ void main() {
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== UI STATE CONSISTENCY TEST ===');
 
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
@@ -157,8 +135,6 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Settings'), findsOneWidget);
       }
-
-      print('✓ UI state remains consistent during interactions');
     });
   });
 }
