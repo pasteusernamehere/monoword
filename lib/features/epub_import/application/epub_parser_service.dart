@@ -39,10 +39,8 @@ class EpubParserService {
               if (isCoverImage) {
                 // In lazy loading mode, we need to read the content asynchronously
                 final imageBytes = await entry.value.readContent();
-                if (imageBytes != null) {
-                  coverImageBytes = Uint8List.fromList(imageBytes);
-                  break;
-                }
+                coverImageBytes = Uint8List.fromList(imageBytes);
+                break;
               }
             }
             
@@ -50,9 +48,7 @@ class EpubParserService {
             if (coverImageBytes == null && images.isNotEmpty) {
               final firstImage = images.values.first;
               final imageBytes = await firstImage.readContent();
-              if (imageBytes != null) {
-                coverImageBytes = Uint8List.fromList(imageBytes);
-              }
+              coverImageBytes = Uint8List.fromList(imageBytes);
             }
           }
         } catch (e) {

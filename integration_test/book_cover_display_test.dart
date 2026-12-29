@@ -26,7 +26,6 @@ void main() {
     if (!hasBooks) {
       // Library is empty - this test can't verify cover display
       // In a real scenario, we'd import a book first
-      print('⚠️  Library is empty - cannot verify cover display without importing a book');
       return;
     }
 
@@ -50,8 +49,6 @@ void main() {
         reason: 'Book cover images should have valid image providers',
       );
     }
-
-    print('✅ Book covers are displayed correctly in the library');
   });
 
   testWidgets('Imported book shows cover in library grid', (WidgetTester tester) async {
@@ -68,14 +65,12 @@ void main() {
     final hasBookList = gridView.evaluate().isNotEmpty || listView.evaluate().isNotEmpty;
     
     if (!hasBookList) {
-      print('⚠️  No book grid/list found - library may be empty');
       return;
     }
 
     // Check for book cards with covers
     final bookCards = find.byType(Card);
     if (bookCards.evaluate().isEmpty) {
-      print('⚠️  No books in library - cannot verify cover display');
       return;
     }
 
@@ -90,7 +85,5 @@ void main() {
       isTrue,
       reason: 'At least one book should display its cover image',
     );
-
-    print('✅ Book covers are visible in the library grid');
   });
 }
