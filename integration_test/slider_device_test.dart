@@ -17,11 +17,8 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      print('\n=== DEVICE TEST 1: NAVIGATE TO SETTINGS ===');
-
       // Verify we're on library screen
       expect(find.text('Library'), findsOneWidget);
-      print('✓ On library screen');
 
       // Find and tap the settings icon (this is what the user does)
       final settingsIcon = find.byIcon(Icons.settings);
@@ -33,22 +30,18 @@ void main() {
       // Verify we're on settings screen
       expect(find.text('Settings'), findsOneWidget, reason: 'Should be on settings screen');
       expect(find.text('Reading Speed'), findsOneWidget);
-      print('✓ On settings screen');
 
       // Find the WPM slider
       final wpmSlider = find.byType(Slider).first;
       expect(wpmSlider, findsOneWidget, reason: 'WPM slider should be present');
 
       final sliderRect = tester.getRect(wpmSlider);
-      print('✓ Found WPM slider at ${sliderRect.center}');
 
       // Get initial value
       final Slider initialSlider = tester.widget(wpmSlider);
       final initialValue = initialSlider.value;
-      print('✓ Initial WPM value: $initialValue');
 
       // CRITICAL TEST: Drag the slider (this is where it was failing)
-      print('\n=== DEVICE TEST 1: DRAG THE SLIDER ===');
       await tester.dragFrom(sliderRect.center, const Offset(50, 0));
       await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
@@ -59,23 +52,14 @@ void main() {
         reason: 'Should still be on settings after dragging slider',
       );
 
-      print('✓ Still on settings screen after drag');
-
       // Verify the value changed
       final Slider finalSlider = tester.widget(wpmSlider);
       final finalValue = finalSlider.value;
-      print('✓ Final WPM value: $finalValue');
       expect(
         finalValue != initialValue,
         isTrue,
         reason: 'Slider value should have changed from $initialValue to something else',
       );
-
-      print('\n=== DEVICE TEST 1 PASSED ===');
-      print('✓ User can navigate to settings on device');
-      print('✓ User can drag the WPM slider on device');
-      print('✓ Slider value changes correctly on device');
-      print('✓ No navigation to library occurs on device');
     });
 
     testWidgets('User can drag ALL sliders on device without navigation issues', 
