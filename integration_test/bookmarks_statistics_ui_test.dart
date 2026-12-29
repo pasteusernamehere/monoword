@@ -14,15 +14,11 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      print('\n=== BOOKMARKS SCREEN TEST ===');
-
       // Verify we can access the app and it loads correctly
       expect(find.text('Library'), findsOneWidget);
       
       // Note: Full bookmarks testing would require importing a book first
       // This test verifies the app structure supports bookmarks
-      
-      print('✓ Bookmarks screen structure verified');
     });
   });
 
@@ -32,15 +28,11 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      print('\n=== STATISTICS SCREEN TEST ===');
-
       // Verify we can access the app and it loads correctly
       expect(find.text('Library'), findsOneWidget);
       
       // Note: Full statistics testing would require reading data first
       // This test verifies the app structure supports statistics
-      
-      print('✓ Statistics screen structure verified');
     });
   });
 
@@ -49,8 +41,6 @@ void main() {
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== SCREEN NAVIGATION TEST ===');
 
       // Start on library
       expect(find.text('Library'), findsOneWidget);
@@ -68,8 +58,6 @@ void main() {
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
       expect(find.text('Library'), findsOneWidget);
-
-      print('✓ Screen navigation works correctly');
     });
   });
 }
