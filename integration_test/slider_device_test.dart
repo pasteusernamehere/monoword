@@ -67,8 +67,6 @@ void main() {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
 
-      print('\n=== DEVICE TEST 2: TEST ALL SLIDERS ===');
-
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
       await tester.tap(settingsIcon);
@@ -79,14 +77,11 @@ void main() {
       // Find all sliders
       final sliders = find.byType(Slider);
       final sliderCount = sliders.evaluate().length;
-      print('✓ Found $sliderCount sliders on device');
 
       // Test each slider
       for (int i = 0; i < sliderCount && i < 4; i++) {
         final slider = sliders.at(i);
         final sliderRect = tester.getRect(slider);
-
-        print('\n--- Device: Dragging slider $i ---');
 
         // Get initial value
         final Slider initialSlider = tester.widget(slider);
@@ -106,21 +101,13 @@ void main() {
         // Get final value
         final Slider finalSlider = tester.widget(slider);
         final finalValue = finalSlider.value;
-
-        print('  Value: $initialValue -> $finalValue');
-        print('  Still on settings on device: ✓');
       }
-
-      print('\n=== DEVICE TEST 2 PASSED ===');
-      print('✓ All $sliderCount sliders work on device without navigation issues');
     });
 
     testWidgets('Back button returns to library after slider use on device', 
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== DEVICE TEST 3: BACK BUTTON ===');
 
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
@@ -151,18 +138,12 @@ void main() {
         isTrue,
         reason: 'Should be back on library after tapping back on device',
       );
-
-      print('\n=== DEVICE TEST 3 PASSED ===');
-      print('✓ Back button works correctly on device');
-      print('✓ Returns to library screen on device');
     });
 
     testWidgets('Rapid slider interactions work correctly on device', 
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      print('\n=== DEVICE TEST 4: RAPID INTERACTIONS ===');
 
       // Navigate to settings
       final settingsIcon = find.byIcon(Icons.settings);
@@ -186,12 +167,7 @@ void main() {
           isTrue,
           reason: 'Should still be on settings after rapid drag $i on device',
         );
-
-        print('Device: Drag $i - Still on settings: ✓');
       }
-
-      print('\n=== DEVICE TEST 4 PASSED ===');
-      print('✓ All 5 rapid drags completed without navigation on device');
     });
   });
 }
