@@ -201,6 +201,10 @@ void main() {
     router.go('/settings');
     await tester.pumpAndSettle();
     
+    // Wait for settings to load from database
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    
     // Look for the WPM text in settings (shows "500 words per minute")
     final wpmText = find.textContaining('words per minute');
     expect(wpmText, findsWidgets, reason: 'Persisted WPM not applied to UI');
