@@ -25,8 +25,6 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      print('\n=== READER SCREEN TEST ===');
-
       // Verify screen elements
       expect(find.text('RSVP Reader'), findsOneWidget);
       expect(find.byType(AppBar), findsOneWidget);
@@ -34,8 +32,6 @@ void main() {
       // Verify playback controls are present
       expect(find.byIcon(Icons.play_arrow), findsOneWidget);
       expect(find.byType(Slider), findsWidgets);
-
-      print('✓ Reader screen displays correctly');
     });
 
     testWidgets('Reader play/pause button works', 
@@ -62,8 +58,6 @@ void main() {
 
       // Verify play button changed to pause
       expect(find.byIcon(Icons.pause), findsOneWidget);
-
-      print('✓ Reader play/pause button works');
     });
 
     testWidgets('Reader speed slider is functional', 
@@ -94,8 +88,6 @@ void main() {
       
       final finalWpm = tester.widget<Slider>(firstSlider).value;
       expect(finalWpm, isNot(equals(initialWpm)));
-
-      print('✓ Reader speed slider is functional');
     });
 
     testWidgets('Reader navigation buttons work', 
@@ -117,8 +109,6 @@ void main() {
       expect(find.byIcon(Icons.skip_previous), findsOneWidget);
       expect(find.byIcon(Icons.skip_next), findsOneWidget);
       expect(find.byIcon(Icons.replay), findsOneWidget);
-
-      print('✓ Reader navigation buttons are present');
     });
   });
 
@@ -128,12 +118,8 @@ void main() {
       // This would test opening a book from library and navigating to reader
       // For now, we'll test that the app structure supports this
       
-      print('\n=== READER INTEGRATION TEST ===');
-      
       // Test that app can be initialized without errors
       // (Full integration would require importing a book first)
-      
-      print('✓ Reader integration structure verified');
     });
   });
 }
