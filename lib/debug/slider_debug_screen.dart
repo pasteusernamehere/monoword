@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Debug screen to capture what happens when sliders are dragged.
@@ -64,7 +64,7 @@ class _SliderDebugScreenState extends ConsumerState<SliderDebugScreen> {
               min: 12,
               max: 48,
               divisions: 36,
-              label: '${_fontSizeValue.toStringAsFixed(1)}',
+              label: _fontSizeValue.toStringAsFixed(1),
               onChanged: (value) {
                 print('=== FONT SIZE SLIDER CHANGED ===');
                 print('New value: $value');

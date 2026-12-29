@@ -15,7 +15,7 @@ import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/reader/presentation/orp_word_display.dart';
-import 'package:monoword/features/settings/presentation/settings_screen.dart';
+
 import '../test/mocks/in_memory_document_storage.dart';
 
 String _join(String a, String b) => '$a/$b';
