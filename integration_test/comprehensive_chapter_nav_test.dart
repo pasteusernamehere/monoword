@@ -93,8 +93,8 @@ void main() {
     expect(prevButton, findsOneWidget);
     print('✅ Chapter navigation bar is visible');
 
-    // Find chapter indicator text (e.g., "1 / 17: ...")
-    final chapterIndicator = find.textContaining('/');
+    // Find chapter indicator text (e.g., "Chapter 1 of 3")
+    final chapterIndicator = find.textContaining('Chapter');
     expect(chapterIndicator, findsWidgets);
     print('✅ Chapter indicator is showing');
 
@@ -171,7 +171,7 @@ void main() {
     );
     final epubBytes = assetData.buffer.asUint8List();
 
-    final db = AppDatabase();
+    final db = AppDatabase.forTesting();
     
     try {
       if (!epubsDir.existsSync()) {
@@ -216,7 +216,7 @@ void main() {
     }
 
     // Reopen database and verify it still works
-    final reopenedDb = AppDatabase();
+    final reopenedDb = AppDatabase.forTesting();
     try {
       final books = await reopenedDb.getAllBooks();
       expect(books.length, greaterThan(0));
