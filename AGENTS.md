@@ -74,6 +74,43 @@ testWidgets('My test', (tester) async {
 });
 ```
 
+### Debug Logging in Production Code
+
+**Prefer `developer.log` over `print()` for debugging in production code (lib/ directory).**
+
+The `dart:developer` library provides structured logging that integrates with Flutter's debugging tools and can be filtered by log level.
+
+**When to use `developer.log`:**
+- Debugging issues in production code (not tests)
+- Logging important state changes or errors
+- Temporary debugging during development (remove before committing if not needed long-term)
+
+**Example:**
+```dart
+import 'dart:developer' as developer;
+
+void someFunction() {
+  // ✅ Use developer.log for structured logging
+  developer.log('Processing EPUB file', name: 'EpubParser');
+  
+  try {
+    final result = parseEpub();
+    developer.log('Successfully parsed: $result', name: 'EpubParser');
+  } catch (e) {
+    developer.log('Parse error: $e', name: 'EpubParser', error: e);
+  }
+}
+```
+
+**Why prefer `developer.log` over `print()`:**
+- Structured logging with names/tags for filtering
+- Integrates with Flutter DevTools logging panel
+- Can include error objects and stack traces
+- Respects log levels (info, warning, error)
+- Doesn't trigger `avoid_print` analyzer warnings
+
+**Note:** In test files, continue to avoid both `print()` and `developer.log`. Use assertions (`expect()`) to verify behavior instead.
+
 ### Test Requirements
 
 **CRITICAL: Tests must prove all functionality within reason. By default, every feature or bug fix must be accompanied by tests that actually verify the behavior works — not placeholder assertions like `expect(true, isTrue)`.**
