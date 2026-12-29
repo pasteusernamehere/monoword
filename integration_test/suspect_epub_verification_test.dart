@@ -93,7 +93,9 @@ void main() {
       
       // Clear any existing progress for books with similar titles (from previous test runs)
       final existingBooks = await db.getAllBooks();
+      print('Found ${existingBooks.length} existing books before import');
       for (final existingBook in existingBooks) {
+        print('  - ${existingBook.title} (ID: ${existingBook.id}, storageKey: ${existingBook.storageKey})');
         if (existingBook.title.contains('Test Book') || existingBook.storageKey.startsWith('suspect_test_')) {
           await db.deleteBook(existingBook.id);
           print('Cleared existing book: ${existingBook.title}');
@@ -142,21 +144,16 @@ void main() {
     
     // Debug: print what's on the screen
     // ignore: avoid_print
-    print('Looking for Start Reading button...');
+    print('Looking for reader view...');
     final allTexts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.toString() ?? '').toList();
     // ignore: avoid_print
     print('All texts on screen: $allTexts');
     
-    // Verify cover art page is showing (Start Reading button should be present)
-    final startReadingButton = find.text('Start Reading');
-    expect(startReadingButton, findsOneWidget);
-    print('✅ First open shows cover art page with "Start Reading" button');
-
-    // Tap Start Reading to enter reader
-    await tester.tap(startReadingButton);
-    await tester.pumpAndSettle();
-    await tester.pump(Duration(seconds: 1));
-    print('✅ Entered reader view');
+    // Note: Test EPUB doesn't have a cover image, so app goes directly to reader view
+    // Verify we're in the reader view (chapter indicator should be present)
+    expect(find.textContaining('Chapter'), findsWidgets, 
+      reason: 'Should be in reader view with chapter indicator');
+    print('✅ Reader view is showing (test EPUB has no cover image)');
 
     // Step 3: Verify we're not on a cover chapter
     print('\n--- STEP 3: Verify not on cover chapter ---');
