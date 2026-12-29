@@ -95,7 +95,6 @@ void main() {
       final existingBooks = await db.getAllBooks();
       for (final existingBook in existingBooks) {
         if (existingBook.title.contains('Test Book') || existingBook.storageKey.startsWith('suspect_test_')) {
-          await db.deleteProgress(existingBook.id);
           await db.deleteBook(existingBook.id);
           print('Cleared existing book: ${existingBook.title}');
         }
