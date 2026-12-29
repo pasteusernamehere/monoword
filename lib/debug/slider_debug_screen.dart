@@ -36,21 +36,13 @@ class _SliderDebugScreenState extends ConsumerState<SliderDebugScreen> {
               divisions: 90,
               label: '${_wpmValue.round()}',
               onChanged: (value) {
-                print('=== WPM SLIDER CHANGED ===');
-                print('New value: $value');
-                print('Old value: $_wpmValue');
                 setState(() {
                   _wpmValue = value;
                 });
-                print('After setState, new value: $_wpmValue');
               },
               onChangeStart: (value) {
-                print('=== WPM SLIDER START ===');
-                print('Start value: $value');
               },
               onChangeEnd: (value) {
-                print('=== WPM SLIDER END ===');
-                print('End value: $value');
               },
             ),
             Text('Current WPM: ${_wpmValue.round()}'),
@@ -66,21 +58,13 @@ class _SliderDebugScreenState extends ConsumerState<SliderDebugScreen> {
               divisions: 36,
               label: _fontSizeValue.toStringAsFixed(1),
               onChanged: (value) {
-                print('=== FONT SIZE SLIDER CHANGED ===');
-                print('New value: $value');
-                print('Old value: $_fontSizeValue');
                 setState(() {
                   _fontSizeValue = value;
                 });
-                print('After setState, new value: $_fontSizeValue');
               },
               onChangeStart: (value) {
-                print('=== FONT SIZE SLIDER START ===');
-                print('Start value: $value');
               },
               onChangeEnd: (value) {
-                print('=== FONT SIZE SLIDER END ===');
-                print('End value: $value');
               },
             ),
             Text('Current Font Size: ${_fontSizeValue.toStringAsFixed(1)}'),
