@@ -330,14 +330,14 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
               top: MediaQuery.of(context).padding.top + 8,
               left: 8,
               child: IconButton(
-                icon: const Icon(Icons.arrow_back),
+                icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
                 onPressed: () {
                   // Navigate back to library using go_router
                   context.go('/');
                 },
                 tooltip: 'Back to Library',
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.black.withValues(alpha: 0.5),
+                  backgroundColor: Theme.of(context).colorScheme.surface.withValues(alpha: 0.5),
                 ),
               ),
             ),

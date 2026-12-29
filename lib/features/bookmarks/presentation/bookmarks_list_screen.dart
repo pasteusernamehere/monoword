@@ -138,7 +138,7 @@ class _BookmarkCard extends StatelessWidget {
             Text(
               _formatTimestamp(bookmark.createdAt),
               style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Colors.grey.shade600),
+                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
           ],
         ),

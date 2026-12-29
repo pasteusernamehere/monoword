@@ -81,14 +81,14 @@ class _ImportTestScreenState extends ConsumerState<ImportTestScreen> {
             if (_pickedFile != null) ...[
               const SizedBox(height: 16),
               Card(
-                color: Colors.green.shade50,
+                color: Theme.of(context).colorScheme.secondaryContainer,
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Column(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.check_circle,
-                        color: Colors.green,
+                        color: Theme.of(context).colorScheme.secondary,
                         size: 48,
                       ),
                       const SizedBox(height: 8),
