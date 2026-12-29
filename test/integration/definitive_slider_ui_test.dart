@@ -113,10 +113,6 @@ void main() {
       final slider = sliders.at(i);
       final sliderRect = tester.getRect(slider);
 
-      // Get initial value
-      final Slider initialSlider = tester.widget(slider);
-      final initialValue = initialSlider.value;
-
       // Drag the slider
       await tester.dragFrom(sliderRect.center, const Offset(30, 0));
       await tester.pump();
@@ -135,10 +131,6 @@ void main() {
         isTrue,
         reason: 'Route should be /settings after dragging slider $i. Current: $currentRoute',
       );
-
-      // Get final value
-      final Slider finalSlider = tester.widget(slider);
-      final finalValue = finalSlider.value;
     }
   });
 
