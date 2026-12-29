@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:drift/drift.dart' show Value;
 
+import 'package:monoword/main.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/app/router.dart';
 import 'package:monoword/core/platform/providers.dart';
+import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
 import '../test/mocks/in_memory_document_storage.dart';
 
 void main() {
