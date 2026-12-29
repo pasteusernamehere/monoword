@@ -180,7 +180,7 @@ void main() {
     expect(find.byIcon(Icons.skip_next), findsOneWidget);
     print('✅ Reader view is showing with navigation controls');
 
-    await realDb.closeDatabase();
+    await db.closeDatabase();
 
     print('\n=== THE SUSPECT EPUB VERIFICATION PASSED ===');
   });
