@@ -1,0 +1,65 @@
+name: monoword
+description: "MonoWord - A polished, offline-first RSVP speed reading application with EPUB support."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  
+  # State Management
+  flutter_riverpod: ^2.5.0
+  
+  # Navigation
+  go_router: ^18.2.1
+  
+  # Database
+  drift: ^2.18.0
+  sqlite3_flutter_libs: ^0.6.0+eol
+  path_provider: ^2.1.0
+  
+  # EPUB Parsing
+  epub_pro: ^5.6.0
+  
+  # File Picking
+  file_picker: ^13.6.3
+  
+  # Utilities
+  equatable: ^3.0.0
+  freezed_annotation: ^3.1.0
+  path: ^1.9.0
+
+  material_ui: any
+  riverpod: ^2.5.0
+  icu_kit: ^0.2.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  build_runner: ^2.4.0
+  drift_dev: ^2.18.0
+  
+  # Linting
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - test/fixtures/epubs/alice_in_wonderland.epub
+    - test/fixtures/epubs/original_test_book.epub
+    - assets/icu/
+
+# Use the lean ICU4X binary (~3MB) and load per-locale segmentation data
+# from assets/icu/*.postcard at runtime instead of bundling all CLDR data.
+hooks:
+  user_defines:
+    icu_kit:
+      ^0.2.0:
+        bundleCldrData: false
