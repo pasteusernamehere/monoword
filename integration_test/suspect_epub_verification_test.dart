@@ -121,6 +121,10 @@ void main() {
     );
 
     await tester.pumpAndSettle();
+    
+    // Wait for library to load and display books
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
 
     // Tap on the book to open reader
     await tester.tap(find.text('Test Book').first);
