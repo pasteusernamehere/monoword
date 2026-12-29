@@ -33,10 +33,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
-        title: const Text('Library'),
+        title: Text(
+          'Library',
+          style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
+        ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.settings),
+            icon: Icon(Icons.settings, color: Theme.of(context).colorScheme.onSurface),
             onPressed: () {
               context.push('/settings');
             },
@@ -74,8 +77,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             }
           }
         },
-        icon: const Icon(Icons.add),
-        label: const Text('Import Book'),
+        icon: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimaryContainer),
+        label: Text(
+          'Import Book',
+          style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer),
+        ),
       ),
     );
   }
