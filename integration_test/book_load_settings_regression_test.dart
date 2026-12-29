@@ -110,6 +110,7 @@ void main() {
     return ProviderScope(
       overrides: [
         databaseProvider.overrideWithValue(db),
+        documentStorageProvider.overrideWithValue(storage),
         documentPickerProvider.overrideWithValue(MockDocumentPicker()),
       ],
       child: MaterialApp.router(routerConfig: router),

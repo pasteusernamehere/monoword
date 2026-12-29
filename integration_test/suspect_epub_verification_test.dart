@@ -143,10 +143,8 @@ void main() {
     await tester.pump(Duration(seconds: 2));
     
     // Debug: print what's on the screen
-    // ignore: avoid_print
     print('Looking for reader view...');
     final allTexts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.toString() ?? '').toList();
-    // ignore: avoid_print
     print('All texts on screen: $allTexts');
     
     // Note: Test EPUB doesn't have a cover image, so app goes directly to reader view

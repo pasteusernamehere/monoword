@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:monoword/app/router.dart';
-import 'package:monoword/features/settings/presentation/settings_screen.dart';
+
 
 /// Debug test to investigate slider navigation issues on actual devices.
 /// This test adds detailed logging to track what happens during slider interactions.

@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'package:monoword/features/settings/presentation/settings_screen.dart';
-import 'package:monoword/features/settings/application/settings_controller.dart';
+
 
 /// Test to verify sliders work correctly without navigation issues.
 void main() {

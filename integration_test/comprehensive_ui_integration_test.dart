@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'package:monoword/main.dart' as app;
@@ -123,12 +123,9 @@ void main() {
       // Test each slider
       for (int i = 0; i < sliderCount && i < 4; i++) {
         final slider = sliders.at(i);
-        final initialSlider = tester.widget<Slider>(slider);
         
         await tester.drag(slider, const Offset(30, 0));
         await tester.pumpAndSettle();
-
-        final finalSlider = tester.widget<Slider>(slider);
         
         // Verify we're still on settings
         expect(find.text('Settings'), findsOneWidget,
