@@ -448,7 +448,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             
             // Settings gear icon
             IconButton(
-              icon: const Icon(Icons.settings),
+              icon: Icon(Icons.settings, color: Theme.of(context).colorScheme.onSurface),
               onPressed: () {
                 context.push('/settings');
               },
