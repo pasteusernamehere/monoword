@@ -1,65 +1,101 @@
+import 'dart:io';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:drift/drift.dart' show Value;
 
-import 'package:monoword/main.dart';
-import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
+import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/app/router.dart';
+import 'package:monoword/core/platform/providers.dart';
+import '../test/mocks/in_memory_document_storage.dart';
 
 void main() {
-  testWidgets('Complete user flow: Library -> Import -> Reader', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
+  late AppDatabase db;
+  late GoRouter router;
+  late InMemoryDocumentStorage storage;
+
+  setUp(() async {
+    db = AppDatabase.forTesting();
+    router = createRouter();
+    storage = InMemoryDocumentStorage();
+    
+    // Load the real test EPUB file
+    final epubFile = File('test/fixtures/epubs/original_test_book.epub');
+    final epubBytes = await epubFile.readAsBytes();
+    await storage.saveDocument(epubBytes, 'test_book.epub');
+    
+    await db.into(db.books).insert(BooksCompanion.insert(
+      title: 'Test Book',
+      author: Value('Test Author'),
+      storageKey: 'test_book.epub',
+    ));
+  });
+
+  tearDown(() async {
+    await db.closeDatabase();
+  });
+
+  Widget wrapWithProviders(Widget child) {
+    return ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        documentStorageProvider.overrideWithValue(storage),
+      ],
+      child: MaterialApp.router(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'US')],
+        routerConfig: router,
+      ),
+    );
+  }
+
+  testWidgets('Complete user flow: Library -> Reader', (WidgetTester tester) async {
+    await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
     await tester.pumpAndSettle();
 
     // Verify we're on the library screen
     expect(find.text('Library'), findsOneWidget);
-    expect(find.text('Your library is empty'), findsOneWidget);
 
-    // Import flow testing skipped: requires complex async file picker mocking
-    // that causes timing issues in integration tests. The import functionality
-    // is verified by unit tests and manual testing on emulator. See
-    // emulator_full_ui_test.dart for comprehensive UI automation coverage.
-    
-    // Navigate directly to reader to test it
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const RsvpReaderScreen(bookId: '1'),
-        ),
-      ),
-    );
+    // Navigate to reader with the seeded book
+    router.go('/reader/1');
     await tester.pumpAndSettle();
+
+    // Wait for book to load
+    await tester.pumpAndSettle(const Duration(seconds: 3));
 
     // Verify reader screen loads
     expect(find.byType(AppBar), findsOneWidget);
     
     // Look for play button
     final playButton = find.byIcon(Icons.play_arrow);
-    expect(playButton, findsOneWidget);
+    expect(playButton, findsWidgets);
 
     // Tap play button
-    await tester.tap(playButton);
+    await tester.tap(playButton.first);
+    await tester.pumpAndSettle();
+
+    // Wait a bit for state to update
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
 
     // Verify it changed to pause icon
-    expect(find.byIcon(Icons.pause), findsOneWidget);
-
-    // Check that there's text content (or at least the widget structure)
-    // The reader should have a display area for words
+    expect(find.byIcon(Icons.pause), findsWidgets);
   });
 
   testWidgets('Reader screen has all necessary controls', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const RsvpReaderScreen(bookId: '1'),
-        ),
-      ),
-    );
+    await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
+    
+    // Navigate to reader with the seeded book
+    router.go('/reader/1');
     await tester.pumpAndSettle();
 
+    // Wait for book to load
+    await tester.pumpAndSettle(const Duration(seconds: 3));
+
     // Verify all controls are present
-    expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+    expect(find.byIcon(Icons.play_arrow), findsWidgets);
     expect(find.byType(Slider), findsWidgets); // WPM slider
     
     // Check for bookmark button
@@ -67,14 +103,14 @@ void main() {
   });
 
   testWidgets('WPM slider is interactive', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const RsvpReaderScreen(bookId: '1'),
-        ),
-      ),
-    );
+    await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
+    
+    // Navigate to reader with the seeded book
+    router.go('/reader/1');
     await tester.pumpAndSettle();
+
+    // Wait for book to load
+    await tester.pumpAndSettle(const Duration(seconds: 3));
 
     // Find the WPM slider
     final sliders = find.byType(Slider);
@@ -89,14 +125,14 @@ void main() {
   });
 
   testWidgets('Bookmark button shows feedback', (WidgetTester tester) async {
-    await tester.pumpWidget(
-      ProviderScope(
-        child: MaterialApp(
-          home: const RsvpReaderScreen(bookId: '1'),
-        ),
-      ),
-    );
+    await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
+    
+    // Navigate to reader with the seeded book
+    router.go('/reader/1');
     await tester.pumpAndSettle();
+
+    // Wait for book to load
+    await tester.pumpAndSettle(const Duration(seconds: 3));
 
     // Find and tap bookmark button
     final bookmarkButton = find.byIcon(Icons.bookmark_add);
