@@ -34,6 +34,45 @@ Before claiming any task is complete:
      - Deprecated member usage
      - Type mismatches
      - Null safety violations
+     - **Debug print statements** (see below)
+
+### No Debug Print Statements in Tests
+
+**CRITICAL: Do not add `print()` statements to test files for debugging purposes.**
+
+When writing or modifying tests:
+
+1. **Never add debug prints**: Do not add `print()` statements to track test execution, variable values, or widget states. These create analyzer warnings (`avoid_print`) that must be fixed before claiming completion.
+
+2. **Use proper assertions instead**: If you need to verify intermediate state, use `expect()` assertions rather than printing values.
+
+3. **If debugging is necessary**: Use the debugger or add temporary prints only during active development, but **remove them before committing**. The final committed code must have zero `avoid_print` warnings.
+
+4. **Check before committing**: Run `flutter analyze` and ensure no new `avoid_print` warnings were introduced by your changes.
+
+**Example of what NOT to do:**
+```dart
+testWidgets('My test', (tester) async {
+  print('Starting test');  // ❌ Don't do this
+  await tester.pumpWidget(MyApp());
+  print('Widget pumped');  // ❌ Don't do this
+  
+  final value = getValue();
+  print('Value is: $value');  // ❌ Don't do this
+  
+  expect(value, equals(42));
+});
+```
+
+**Example of what TO do:**
+```dart
+testWidgets('My test', (tester) async {
+  await tester.pumpWidget(MyApp());
+  
+  final value = getValue();
+  expect(value, equals(42));  // ✅ Use assertions instead
+});
+```
 
 ### Test Requirements
 
