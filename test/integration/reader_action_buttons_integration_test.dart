@@ -122,7 +122,7 @@ void main() {
         await tester.pumpAndSettle();
 
         // Verify dialog opened.
-        expect(find.text('Select Chapter'), findsOneWidget);
+        expect(find.text('Table of Contents'), findsOneWidget);
 
         // Close the dialog.
         await tester.tap(find.text('Cancel'));

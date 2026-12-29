@@ -562,7 +562,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     );
   }
 
-  /// Show chapter selection dialog.
+  /// Show table of contents dialog.
   void _showChapterDialog(EpubReaderState readerState) {
     final book = readerState.book!;
     final currentChapter = readerState.currentChapterIndex;
@@ -571,7 +571,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Select Chapter'),
+          title: const Text('Table of Contents'),
           content: SizedBox(
             width: double.maxFinite,
             child: ListView.builder(
@@ -587,7 +587,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                       ? Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.primary)
                       : null,
                   title: Text(
-                    '${index + 1}. $title',
+                    title,
                     style: isCurrent
                         ? TextStyle(fontWeight: FontWeight.bold)
                         : null,
@@ -633,7 +633,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             IconButton(
               icon: const Icon(Icons.menu_book, size: 28),
               onPressed: () => _showChapterDialog(readerState),
-              tooltip: 'Select Chapter',
+              tooltip: 'Table of Contents',
               iconSize: 28,
             ),
           
