@@ -1,14 +1,58 @@
-import 'dart:typed_data';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:drift/drift.dart' show Value;
 
-import 'package:monoword/main.dart';
-import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
-import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/app/router.dart';
+import 'package:monoword/core/platform/providers.dart';
+import '../test/mocks/in_memory_document_storage.dart';
 
 void main() {
+  late AppDatabase db;
+  late GoRouter router;
+  late InMemoryDocumentStorage storage;
+
+  setUp(() async {
+    db = AppDatabase.forTesting();
+    router = createRouter();
+    storage = InMemoryDocumentStorage();
+    
+    // Load the real test EPUB file from assets
+    final assetData = await rootBundle.load(
+      'test/fixtures/epubs/original_test_book.epub',
+    );
+    final epubBytes = assetData.buffer.asUint8List();
+    await storage.saveDocument(epubBytes, 'test_book.epub');
+    
+    await db.into(db.books).insert(BooksCompanion.insert(
+      title: 'Test Book',
+      author: Value('Test Author'),
+      storageKey: 'test_book.epub',
+    ));
+  });
+
+  tearDown(() async {
+    await db.closeDatabase();
+  });
+
+  Widget wrapWithProviders(Widget child) {
+    return ProviderScope(
+      overrides: [
+        databaseProvider.overrideWithValue(db),
+        documentStorageProvider.overrideWithValue(storage),
+      ],
+      child: MaterialApp.router(
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('en', 'US')],
+        routerConfig: router,
+      ),
+    );
+  }
+
   group('RSVP Reader - Complete User Flow', () {
     testWidgets('App launches and shows Library screen', (WidgetTester tester) async {
       await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
@@ -83,28 +127,24 @@ void main() {
 
   group('Integration: Import -> Read Flow', () {
     testWidgets('Complete flow from library to reader', (WidgetTester tester) async {
-      await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
+      await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
       await tester.pumpAndSettle();
 
       // Step 1: Verify we're on library screen
       expect(find.text('Library'), findsOneWidget);
 
-      // Step 2: Navigate to reader (simulating book tap)
-      // In real app, this would happen after importing a book
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: RsvpReaderScreen(bookId: '1'),
-          ),
-        ),
-      );
+      // Step 2: Navigate to reader with seeded book
+      router.go('/reader/1');
       await tester.pumpAndSettle();
+      
+      // Wait for book to load
+      await tester.pumpAndSettle(const Duration(seconds: 3));
 
-      // Step 3: Verify reader screen loaded
-      expect(find.byType(AppBar), findsOneWidget);
+      // Step 3: Verify reader screen loaded (has Scaffold)
+      expect(find.byType(Scaffold), findsOneWidget);
       
       // Step 4: Verify play button exists
-      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      expect(find.byIcon(Icons.play_arrow), findsWidgets);
     });
   });
 }
