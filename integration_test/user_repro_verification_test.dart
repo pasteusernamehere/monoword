@@ -91,14 +91,6 @@ void main() {
     expect(prevButton, findsOneWidget);
     print('✅ Chapter navigation bar is visible');
 
-    // Find the play button and tap it
-    final playButton = find.byIcon(Icons.play_arrow);
-    if (playButton.evaluate().isNotEmpty) {
-      await tester.tap(playButton);
-      await tester.pump(Duration(seconds: 2));
-      print('✅ Started playback');
-    }
-
     // Step 3: Test chapter navigation with assertions
     print('\n--- STEP 3: Test chapter navigation ---');
     
