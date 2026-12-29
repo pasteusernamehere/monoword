@@ -103,18 +103,16 @@ void main() {
       print('✅ Book imported with ID: $bookId');
       
     } finally {
-      await db.closeDatabase();
+      // Don't close db yet - we need it for the next step
     }
 
     // Step 2: Open book for first time - should show cover art page
     print('\n--- STEP 2: First open - should show cover art ---');
     
-    final realDb = AppDatabase();
-    
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          databaseProvider.overrideWithValue(realDb),
+          databaseProvider.overrideWithValue(db),
         ],
         child: MaterialApp.router(
           routerConfig: createRouter(),
