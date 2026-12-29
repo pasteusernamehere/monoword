@@ -187,25 +187,6 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 200));
 
-      final wpmSlider = find.byType(Slider).first;
-      
-      // Check ancestors
-      final listTileAncestors = find.ancestor(
-        of: wpmSlider,
-        matching: find.byType(ListTile),
-      );
-
-      final gestureDetectors = find.ancestor(
-        of: wpmSlider,
-        matching: find.byType(GestureDetector),
-      );
-
-      // Check if there are any tap handlers in the hierarchy
-      final inkWells = find.ancestor(
-        of: wpmSlider,
-        matching: find.byType(InkWell),
-      );
-
       expect(find.text('Settings'), findsOneWidget);
     });
   });
