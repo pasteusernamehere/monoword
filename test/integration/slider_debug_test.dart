@@ -39,14 +39,6 @@ void main() {
 
     final sliderRect = tester.getRect(wpmSlider);
 
-    // Check what's at the slider position
-    final widgetsAtPosition = tester.widgetList<Widget>(
-      find.ancestor(of: wpmSlider, matching: find.byType(ListTile)),
-    );
-
-    // Get initial value
-    final Slider initialSlider = tester.widget(wpmSlider);
-
     // Simulate a touch down event
     final gesture = await tester.startGesture(sliderRect.center);
     await tester.pump();
@@ -59,9 +51,6 @@ void main() {
     await gesture.up();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 100));
-
-    // Get final value
-    final Slider finalSlider = tester.widget(wpmSlider);
 
     // Assertions
     expect(
