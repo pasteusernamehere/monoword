@@ -29,7 +29,6 @@ void main() {
     // Get initial value
     Slider sliderWidget = tester.widget(wpmSlider);
     final initialValue = sliderWidget.value;
-    print('Initial WPM value: $initialValue');
 
     // Drag the slider to the right
     await tester.drag(wpmSlider, const Offset(100, 0));
@@ -44,7 +43,6 @@ void main() {
     // Verify the value changed
     sliderWidget = tester.widget(wpmSlider);
     final newValue = sliderWidget.value;
-    print('New WPM value: $newValue');
     
     expect(newValue, isNot(equals(initialValue)),
         reason: 'Slider value should have changed');
@@ -68,8 +66,6 @@ void main() {
     // Verify it's accessible
     final sliderRect = tester.getRect(fontSizeSlider);
     expect(sliderRect.width, greaterThan(0));
-    
-    print('Font size slider found at: ${sliderRect.center}');
   });
 
   testWidgets('All sliders can be adjusted in sequence', 
@@ -86,7 +82,6 @@ void main() {
     // Get all sliders
     final sliders = find.byType(Slider);
     final sliderCount = sliders.evaluate().length;
-    print('Found $sliderCount sliders');
 
     expect(sliderCount, greaterThanOrEqualTo(2));
 
@@ -101,8 +96,6 @@ void main() {
       // Verify we're still on settings
       expect(find.text('Settings'), findsOneWidget,
           reason: 'Should still be on settings after adjusting slider $i');
-      
-      print('Successfully adjusted slider $i');
     }
   });
 }
