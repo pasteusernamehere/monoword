@@ -131,6 +131,15 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(Duration(seconds: 2));
     
+    // Debug: print what's on the screen
+    // ignore: avoid_print
+    print('Current route: ${router.routerDelegate.currentConfiguration}');
+    // ignore: avoid_print
+    print('Looking for Start Reading button...');
+    final allTexts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.toString() ?? '').toList();
+    // ignore: avoid_print
+    print('All texts on screen: $allTexts');
+    
     // Verify cover art page is showing (Start Reading button should be present)
     final startReadingButton = find.text('Start Reading');
     expect(startReadingButton, findsOneWidget);
