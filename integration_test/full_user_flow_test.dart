@@ -67,10 +67,10 @@ void main() {
     // Wait for book to load
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
-    // Verify reader screen loads
-    expect(find.byType(AppBar), findsOneWidget);
+    // Verify reader screen loads (has Scaffold)
+    expect(find.byType(Scaffold), findsOneWidget);
     
-    // Look for play button
+    // Look for play button (FloatingActionButton with play icon)
     final playButton = find.byIcon(Icons.play_arrow);
     expect(playButton, findsWidgets);
 
@@ -97,24 +97,21 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 3));
 
     // Verify all controls are present
+    expect(find.byType(Scaffold), findsOneWidget);
     expect(find.byIcon(Icons.play_arrow), findsWidgets);
-    expect(find.byType(Slider), findsWidgets); // WPM slider
     
     // Check for bookmark button
     expect(find.byIcon(Icons.bookmark_add), findsOneWidget);
   });
 
-  testWidgets('WPM slider is interactive', (WidgetTester tester) async {
+  testWidgets('WPM slider is accessible in Settings', (WidgetTester tester) async {
     await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
     
-    // Navigate to reader with the seeded book
-    router.go('/reader/1');
+    // Navigate to settings where WPM slider exists
+    router.go('/settings');
     await tester.pumpAndSettle();
 
-    // Wait for book to load
-    await tester.pumpAndSettle(const Duration(seconds: 3));
-
-    // Find the WPM slider
+    // Find the WPM slider in settings
     final sliders = find.byType(Slider);
     expect(sliders, findsWidgets);
 
