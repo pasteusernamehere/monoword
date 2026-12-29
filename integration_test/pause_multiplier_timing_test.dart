@@ -64,8 +64,8 @@ void main() {
     await tester.tap(find.text('Pause Multipliers'));
     await tester.pumpAndSettle();
     
-    // Scroll to make sure the Comma slider is visible
-    await tester.scrollUntilVisible(find.text('Comma'), 100.0, scrollable: find.byType(Scrollable).first);
+    // Wait for the section to fully expand and render
+    await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     
     expect(find.text('Comma'), findsOneWidget);
