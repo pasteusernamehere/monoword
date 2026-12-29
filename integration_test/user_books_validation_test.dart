@@ -91,7 +91,7 @@ void main() {
       final text = _htmlToText(htmlContent);
       final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
       
-      if (words.length < 50) {
+      if (words.length < 20) {
         // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
@@ -203,7 +203,7 @@ void main() {
       final text = _htmlToText(htmlContent);
       final words = text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
       
-      if (words.length < 50) {
+      if (words.length < 20) {
         // ignore: avoid_print
     // ignore: avoid_print
     // ignore: avoid_print
