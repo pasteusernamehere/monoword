@@ -51,10 +51,6 @@ void main() {
       final slider = sliders.at(i);
       final sliderRect = tester.getRect(slider);
 
-      // Get initial value
-      final Slider initialSlider = tester.widget(slider);
-      final initialValue = initialSlider.value;
-
       // Drag the slider
       await tester.dragFrom(sliderRect.center, const Offset(30, 0));
       await tester.pump();
@@ -74,10 +70,6 @@ void main() {
         isTrue,
         reason: 'Route should still be /settings, not library. Route: $currentRoute',
       );
-
-      // Get final value and verify it changed
-      final Slider finalSlider = tester.widget(slider);
-      final finalValue = finalSlider.value;
     }
 
     // Find and tap the back button
