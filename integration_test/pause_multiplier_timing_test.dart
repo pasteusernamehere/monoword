@@ -38,7 +38,11 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: SettingsScreen()),
+        child: MaterialApp(
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('en', 'US')],
+          home: const SettingsScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -145,7 +149,11 @@ void main() {
     await tester.pumpWidget(
       UncontrolledProviderScope(
         container: container,
-        child: const MaterialApp(home: SettingsScreen()),
+        child: MaterialApp(
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('en', 'US')],
+          home: const SettingsScreen(),
+        ),
       ),
     );
     await tester.pumpAndSettle();
