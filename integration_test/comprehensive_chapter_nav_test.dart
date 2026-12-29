@@ -171,7 +171,7 @@ void main() {
     );
     final epubBytes = assetData.buffer.asUint8List();
 
-    final db = AppDatabase.forTesting();
+    final db = AppDatabase();
     
     try {
       if (!epubsDir.existsSync()) {
@@ -216,7 +216,7 @@ void main() {
     }
 
     // Reopen database and verify it still works
-    final reopenedDb = AppDatabase.forTesting();
+    final reopenedDb = AppDatabase();
     try {
       final books = await reopenedDb.getAllBooks();
       expect(books.length, greaterThan(0));
