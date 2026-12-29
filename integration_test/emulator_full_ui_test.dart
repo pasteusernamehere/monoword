@@ -200,15 +200,15 @@ void main() {
       await tester.tap(playButton);
       await tester.pump();
 
-      // After pressing play, the icon should change to pause.
+      // After pressing play, controls should hide (isReading=true hides navigation overlay).
       await tester.runAsync(() async {
         await Future.delayed(const Duration(milliseconds: 500));
       });
       await tester.pumpAndSettle();
       expect(
-        find.byIcon(Icons.pause),
-        findsOneWidget,
-        reason: 'Play did not start reading (icon did not change to pause)',
+        find.byIcon(Icons.play_arrow),
+        findsNothing,
+        reason: 'Controls should be hidden during playback',
       );
 
       // Wait for several words to be presented (300 WPM default = 200ms/word).
