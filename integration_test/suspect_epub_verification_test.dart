@@ -133,8 +133,6 @@ void main() {
     
     // Debug: print what's on the screen
     // ignore: avoid_print
-    print('Current route: ${router.routerDelegate.currentConfiguration}');
-    // ignore: avoid_print
     print('Looking for Start Reading button...');
     final allTexts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.toString() ?? '').toList();
     // ignore: avoid_print
