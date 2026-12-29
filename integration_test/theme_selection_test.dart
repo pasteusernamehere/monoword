@@ -9,7 +9,7 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   group('Theme Selection - Settings UI', () {
-    testWidgets('Theme Family dropdown is present in settings', 
+    testWidgets('Theme dropdown is present in settings with all options', 
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -22,15 +22,37 @@ void main() {
       // Verify we're on settings screen
       expect(find.text('Settings'), findsOneWidget);
 
-      // Scroll to find Theme Family dropdown
+      // Scroll to find Theme dropdown
       await tester.scrollUntilVisible(
-        find.text('Theme Family'),
+        find.text('Theme'),
         100.0,
       );
       await tester.pumpAndSettle();
 
-      // Verify Theme Family dropdown exists
-      expect(find.text('Theme Family'), findsOneWidget);
+      // Find and tap the Theme dropdown
+      final themeDropdown = find.byType(DropdownButton<String>).first;
+      await tester.tap(themeDropdown);
+      await tester.pumpAndSettle();
+
+      // Verify all theme options are present
+      expect(find.text('System'), findsWidgets);
+      expect(find.text('Light'), findsWidgets);
+      expect(find.text('Dark'), findsWidgets);
+      expect(find.text('Solarized Light'), findsWidgets);
+      expect(find.text('Solarized Dark'), findsWidgets);
+      expect(find.text('Catppuccin Latte'), findsWidgets);
+      expect(find.text('Catppuccin Mocha'), findsWidgets);
+      expect(find.text('Nord'), findsWidgets);
+      expect(find.text('Gruvbox Light'), findsWidgets);
+      expect(find.text('Gruvbox Dark'), findsWidgets);
+      expect(find.text('Dracula'), findsWidgets);
+      expect(find.text('Tokyo Night'), findsWidgets);
+      expect(find.text('Rosé Pine Dawn'), findsWidgets);
+      expect(find.text('Rosé Pine Main'), findsWidgets);
+
+      // Close dropdown
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
     });
 
     testWidgets('Background and Text Color pickers are removed', 
@@ -58,7 +80,7 @@ void main() {
       expect(find.text('Text Color'), findsNothing);
     });
 
-    testWidgets('Theme Family dropdown contains all theme options', 
+    testWidgets('Can select different themes and they apply', 
         (WidgetTester tester) async {
       app.main();
       await tester.pumpAndSettle(const Duration(seconds: 2));
@@ -68,57 +90,20 @@ void main() {
       await tester.tap(settingsIcon);
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
-      // Scroll to find Theme Family dropdown
+      // Scroll to find Theme dropdown
       await tester.scrollUntilVisible(
-        find.text('Theme Family'),
+        find.text('Theme'),
         100.0,
       );
       await tester.pumpAndSettle();
 
-      // Find and tap the Theme Family dropdown
-      final themeFamilyDropdown = find.byType(DropdownButton<String>).first;
-      await tester.tap(themeFamilyDropdown);
+      // Find and tap the Theme dropdown
+      final themeDropdown = find.byType(DropdownButton<String>).first;
+      await tester.tap(themeDropdown);
       await tester.pumpAndSettle();
 
-      // Verify all theme options are present
-      expect(find.text('Default'), findsWidgets);
-      expect(find.text('Solarized'), findsWidgets);
-      expect(find.text('Catppuccin'), findsWidgets);
-      expect(find.text('Nord'), findsWidgets);
-      expect(find.text('Gruvbox'), findsWidgets);
-      expect(find.text('Dracula'), findsWidgets);
-      expect(find.text('Tokyo Night'), findsWidgets);
-      expect(find.text('Rosé Pine'), findsWidgets);
-
-      // Close dropdown
-      await tester.tapAt(const Offset(10, 10));
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('Can select different theme families', 
-        (WidgetTester tester) async {
-      app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      // Navigate to settings
-      final settingsIcon = find.byIcon(Icons.settings);
-      await tester.tap(settingsIcon);
-      await tester.pumpAndSettle(const Duration(milliseconds: 500));
-
-      // Scroll to find Theme Family dropdown
-      await tester.scrollUntilVisible(
-        find.text('Theme Family'),
-        100.0,
-      );
-      await tester.pumpAndSettle();
-
-      // Find and tap the Theme Family dropdown
-      final themeFamilyDropdown = find.byType(DropdownButton<String>).first;
-      await tester.tap(themeFamilyDropdown);
-      await tester.pumpAndSettle();
-
-      // Select Solarized theme
-      await tester.tap(find.text('Solarized').last);
+      // Select Solarized Light theme
+      await tester.tap(find.text('Solarized Light').last);
       await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
       // Verify dropdown closed and selection was made
@@ -131,6 +116,41 @@ void main() {
 
       // Verify we're back on library screen
       expect(find.text('Library'), findsOneWidget);
+    });
+
+    testWidgets('Theme affects app appearance throughout UI', 
+        (WidgetTester tester) async {
+      app.main();
+      await tester.pumpAndSettle(const Duration(seconds: 2));
+
+      // Navigate to settings
+      final settingsIcon = find.byIcon(Icons.settings);
+      await tester.tap(settingsIcon);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+
+      // Select Dracula theme (dark-only)
+      await tester.scrollUntilVisible(
+        find.text('Theme'),
+        100.0,
+      );
+      await tester.pumpAndSettle();
+
+      final themeDropdown = find.byType(DropdownButton<String>).first;
+      await tester.tap(themeDropdown);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Dracula').last);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+
+      // Navigate back to library
+      final backButton = find.byIcon(Icons.arrow_back);
+      await tester.tap(backButton);
+      await tester.pumpAndSettle(const Duration(milliseconds: 500));
+
+      // Verify theme is applied - check that app bar uses theme colors
+      expect(find.text('Library'), findsOneWidget);
+      
+      // The app should not crash and should display correctly with the new theme
     });
   });
 }

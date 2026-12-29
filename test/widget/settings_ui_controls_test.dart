@@ -172,17 +172,20 @@ void main() {
       await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
       await tester.pumpAndSettle();
 
-      // Find the theme family dropdown (first one).
+      // Find the theme dropdown.
       final dropdowns = find.byType(DropdownButton<String>);
       
-      // Tap the first dropdown (Theme Family).
+      // Tap the first dropdown (Theme).
       await tester.tap(dropdowns.first);
       await tester.pumpAndSettle();
 
-      // Verify dropdown opened (options should be visible).
-      expect(find.text('Default'), findsWidgets);
-      expect(find.text('Solarized'), findsWidgets);
-      expect(find.text('Catppuccin'), findsWidgets);
+      // Verify dropdown opened with all theme options.
+      expect(find.text('System'), findsWidgets);
+      expect(find.text('Light'), findsWidgets);
+      expect(find.text('Dark'), findsWidgets);
+      expect(find.text('Solarized Light'), findsWidgets);
+      expect(find.text('Catppuccin Mocha'), findsWidgets);
+      expect(find.text('Nord'), findsWidgets);
     });
 
     testWidgets('ORP highlighting toggle can be tapped',

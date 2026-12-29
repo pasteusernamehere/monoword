@@ -32,8 +32,7 @@ class SettingsScreen extends ConsumerWidget {
             _buildWpmBounds(context, settings, controller),
           ]),
           _buildSection(context, 'Appearance', [
-            _buildThemeFamilySelector(context, settings, controller),
-            _buildThemeModeSelector(context, settings, controller),
+            _buildThemeSelector(context, settings, controller),
             _buildFontSizeSlider(context, settings, controller),
             _buildFontFamilyDropdown(context, settings, controller),
           ]),
@@ -211,33 +210,7 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildThemeFamilySelector(
-    BuildContext context,
-    UserSettings settings,
-    SettingsController controller,
-  ) {
-    return ListTile(
-      title: const Text('Theme Family'),
-      trailing: DropdownButton<String>(
-        value: settings.themeFamily,
-        items: const [
-          DropdownMenuItem(value: 'Default', child: Text('Default')),
-          DropdownMenuItem(value: 'Solarized', child: Text('Solarized')),
-          DropdownMenuItem(value: 'Catppuccin', child: Text('Catppuccin')),
-          DropdownMenuItem(value: 'Nord', child: Text('Nord')),
-          DropdownMenuItem(value: 'Gruvbox', child: Text('Gruvbox')),
-          DropdownMenuItem(value: 'Dracula', child: Text('Dracula')),
-          DropdownMenuItem(value: 'Tokyo Night', child: Text('Tokyo Night')),
-          DropdownMenuItem(value: 'Rosé Pine', child: Text('Rosé Pine')),
-        ],
-        onChanged: (value) {
-          if (value != null) controller.setThemeFamily(value);
-        },
-      ),
-    );
-  }
-
-  Widget _buildThemeModeSelector(
+  Widget _buildThemeSelector(
     BuildContext context,
     UserSettings settings,
     SettingsController controller,
@@ -250,6 +223,17 @@ class SettingsScreen extends ConsumerWidget {
           DropdownMenuItem(value: 'System', child: Text('System')),
           DropdownMenuItem(value: 'Light', child: Text('Light')),
           DropdownMenuItem(value: 'Dark', child: Text('Dark')),
+          DropdownMenuItem(value: 'Solarized Light', child: Text('Solarized Light')),
+          DropdownMenuItem(value: 'Solarized Dark', child: Text('Solarized Dark')),
+          DropdownMenuItem(value: 'Catppuccin Latte', child: Text('Catppuccin Latte')),
+          DropdownMenuItem(value: 'Catppuccin Mocha', child: Text('Catppuccin Mocha')),
+          DropdownMenuItem(value: 'Nord', child: Text('Nord')),
+          DropdownMenuItem(value: 'Gruvbox Light', child: Text('Gruvbox Light')),
+          DropdownMenuItem(value: 'Gruvbox Dark', child: Text('Gruvbox Dark')),
+          DropdownMenuItem(value: 'Dracula', child: Text('Dracula')),
+          DropdownMenuItem(value: 'Tokyo Night', child: Text('Tokyo Night')),
+          DropdownMenuItem(value: 'Rosé Pine Dawn', child: Text('Rosé Pine Dawn')),
+          DropdownMenuItem(value: 'Rosé Pine Main', child: Text('Rosé Pine Main')),
         ],
         onChanged: (value) {
           if (value != null) controller.setThemeMode(value);

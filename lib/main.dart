@@ -45,61 +45,85 @@ class MonoWordApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
     
-    // Convert string theme mode to ThemeMode enum
+    // Determine theme based on unified theme selection
+    ThemeData lightTheme;
+    ThemeData darkTheme;
     ThemeMode themeMode;
+
     switch (settings.themeMode) {
       case 'Light':
+        lightTheme = AppTheme.light();
+        darkTheme = AppTheme.dark();
         themeMode = ThemeMode.light;
         break;
       case 'Dark':
+        lightTheme = AppTheme.light();
+        darkTheme = AppTheme.dark();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Solarized Light':
+        lightTheme = AppTheme.solarizedLight();
+        darkTheme = AppTheme.solarizedDark();
+        themeMode = ThemeMode.light;
+        break;
+      case 'Solarized Dark':
+        lightTheme = AppTheme.solarizedLight();
+        darkTheme = AppTheme.solarizedDark();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Catppuccin Latte':
+        lightTheme = AppTheme.catppuccinLatte();
+        darkTheme = AppTheme.catppuccinMocha();
+        themeMode = ThemeMode.light;
+        break;
+      case 'Catppuccin Mocha':
+        lightTheme = AppTheme.catppuccinLatte();
+        darkTheme = AppTheme.catppuccinMocha();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Nord':
+        // Nord is dark-only
+        lightTheme = AppTheme.nordDark();
+        darkTheme = AppTheme.nordDark();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Gruvbox Light':
+        lightTheme = AppTheme.gruvboxLight();
+        darkTheme = AppTheme.gruvboxDark();
+        themeMode = ThemeMode.light;
+        break;
+      case 'Gruvbox Dark':
+        lightTheme = AppTheme.gruvboxLight();
+        darkTheme = AppTheme.gruvboxDark();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Dracula':
+        // Dracula is dark-only
+        lightTheme = AppTheme.draculaDark();
+        darkTheme = AppTheme.draculaDark();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Tokyo Night':
+        // Tokyo Night is dark-only
+        lightTheme = AppTheme.tokyoNightDark();
+        darkTheme = AppTheme.tokyoNightDark();
+        themeMode = ThemeMode.dark;
+        break;
+      case 'Rosé Pine Dawn':
+        lightTheme = AppTheme.rosePineDawn();
+        darkTheme = AppTheme.rosePineMain();
+        themeMode = ThemeMode.light;
+        break;
+      case 'Rosé Pine Main':
+        lightTheme = AppTheme.rosePineDawn();
+        darkTheme = AppTheme.rosePineMain();
         themeMode = ThemeMode.dark;
         break;
       case 'System':
       default:
-        themeMode = ThemeMode.system;
-        break;
-    }
-
-    // Determine which theme to use based on theme family and mode
-    ThemeData lightTheme;
-    ThemeData darkTheme;
-
-    switch (settings.themeFamily) {
-      case 'Solarized':
-        lightTheme = AppTheme.solarizedLight();
-        darkTheme = AppTheme.solarizedDark();
-        break;
-      case 'Catppuccin':
-        lightTheme = AppTheme.catppuccinLatte();
-        darkTheme = AppTheme.catppuccinMocha();
-        break;
-      case 'Nord':
-        // Nord is dark-only, use it for both (will be overridden by mode)
-        lightTheme = AppTheme.nordDark();
-        darkTheme = AppTheme.nordDark();
-        break;
-      case 'Gruvbox':
-        lightTheme = AppTheme.gruvboxLight();
-        darkTheme = AppTheme.gruvboxDark();
-        break;
-      case 'Dracula':
-        // Dracula is dark-only, use it for both (will be overridden by mode)
-        lightTheme = AppTheme.draculaDark();
-        darkTheme = AppTheme.draculaDark();
-        break;
-      case 'Tokyo Night':
-        // Tokyo Night is dark-only, use it for both (will be overridden by mode)
-        lightTheme = AppTheme.tokyoNightDark();
-        darkTheme = AppTheme.tokyoNightDark();
-        break;
-      case 'Rosé Pine':
-        lightTheme = AppTheme.rosePineDawn();
-        darkTheme = AppTheme.rosePineMain();
-        break;
-      case 'Default':
-      default:
         lightTheme = AppTheme.light();
         darkTheme = AppTheme.dark();
+        themeMode = ThemeMode.system;
         break;
     }
 
