@@ -207,12 +207,6 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pumpAndSettle();
     
-    // Debug: print what's on the screen
-    // ignore: avoid_print
-    print('Current route: ${router.routerDelegate.currentConfiguration}');
-    // ignore: avoid_print
-    print('SettingsScreen present: ${find.byType(SettingsScreen).evaluate().isNotEmpty}');
-    
     // Look for the WPM text in settings (shows "500 words per minute")
     final wpmText = find.textContaining('words per minute');
     expect(wpmText, findsWidgets, reason: 'Persisted WPM not applied to UI');

@@ -142,11 +142,6 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(Duration(seconds: 2));
     
-    // Debug: print what's on the screen
-    print('Looking for reader view...');
-    final allTexts = find.byType(Text).evaluate().map((e) => (e.widget as Text).data?.toString() ?? '').toList();
-    print('All texts on screen: $allTexts');
-    
     // Note: Test EPUB doesn't have a cover image, so app goes directly to reader view
     // Verify we're in the reader view (chapter indicator should be present)
     expect(find.textContaining('Chapter'), findsWidgets, 
