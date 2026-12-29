@@ -30,9 +30,6 @@ void main() {
     
     final sliderRect = tester.getRect(wpmSlider);
 
-    // Get initial value
-    final Slider initialSlider = tester.widget(wpmSlider);
-
     // CRITICAL: Drag the slider with detailed logging
     await tester.dragFrom(sliderRect.center, const Offset(50, 0));
     
@@ -42,18 +39,8 @@ void main() {
     
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
 
-    // Check if slider still exists
-    final slidersAfter = find.byType(Slider);
-
-    // Get final value if slider still exists
-    if (slidersAfter.evaluate().isNotEmpty) {
-      final Slider finalSlider = tester.widget(slidersAfter.first);
-    }
-
     // Check what screen we're on
     final hasSettings = find.text('Settings').evaluate().isNotEmpty;
-    final hasLibrary = find.text('Library').evaluate().isNotEmpty;
-    final hasReadingSpeed = find.text('Reading Speed').evaluate().isNotEmpty;
 
     // This will fail, but we want to see the diagnostic output
     expect(
