@@ -22,6 +22,43 @@ class EpubParserService {
         final title = bookRef.title ?? 'Unknown Title';
         final author = bookRef.author ?? 'Unknown Author';
         
+        // Extract cover image if present
+        Uint8List? coverImageBytes;
+        try {
+          // Try to get cover from the book's content images
+          final content = bookRef.content;
+          if (content != null) {
+            final images = content.images;
+            // Look for common cover image filenames
+            const coverNames = ['cover', 'Cover', 'cover_image', 'cover-image'];
+            
+            for (final entry in images.entries) {
+              final fileName = entry.key.toLowerCase();
+              final isCoverImage = coverNames.any((name) => fileName.contains(name.toLowerCase()));
+              
+              if (isCoverImage) {
+                // In lazy loading mode, we need to read the content asynchronously
+                final imageBytes = await entry.value.readContent();
+                if (imageBytes != null) {
+                  coverImageBytes = Uint8List.fromList(imageBytes);
+                  break;
+                }
+              }
+            }
+            
+            // If no cover found by name, try to use the first image as a fallback
+            if (coverImageBytes == null && images.isNotEmpty) {
+              final firstImage = images.values.first;
+              final imageBytes = await firstImage.readContent();
+              if (imageBytes != null) {
+                coverImageBytes = Uint8List.fromList(imageBytes);
+              }
+            }
+          }
+        } catch (e) {
+          // Cover extraction failed, continue without cover
+        }
+        
         // Get chapter references without loading content
         final chapterRefs = bookRef.getChapters();
         
@@ -50,7 +87,7 @@ class EpubParserService {
           title: title,
           author: author,
           publisher: null,
-          coverImageBytes: null, // Will be extracted separately if needed
+          coverImageBytes: coverImageBytes,
           chapters: chapters,
         );
       } catch (openBookError) {
