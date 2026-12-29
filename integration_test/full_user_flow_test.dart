@@ -81,12 +81,14 @@ void main() {
     await tester.tap(playButton.first);
     await tester.pumpAndSettle();
 
-    // Wait for timing engine to start and emit first event
+    // Wait for timing engine to start
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
-    // Verify it changed to pause icon
-    expect(find.byIcon(Icons.pause), findsWidgets);
+    // Verify reading started by checking that controls are hidden
+    // (The navigation overlay with play/pause FAB is only shown when !isReading)
+    expect(find.byIcon(Icons.play_arrow), findsNothing);
+    expect(find.byType(FloatingActionButton), findsNothing);
   });
 
   testWidgets('Reader screen has all necessary controls', (WidgetTester tester) async {
