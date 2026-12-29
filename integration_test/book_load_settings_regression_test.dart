@@ -234,7 +234,14 @@ void main() {
     // Start playback so we have an active session.
     await tester.tap(find.byIcon(Icons.play_arrow));
     await tester.pumpAndSettle();
-    expect(find.byIcon(Icons.pause), findsOneWidget);
+    
+    // Wait for timing engine to start
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    
+    // Verify reading started by checking that controls are hidden
+    // (The navigation overlay with play/pause FAB is only shown when !isReading)
+    expect(find.byIcon(Icons.play_arrow), findsNothing);
     // ignore: avoid_print
     print('✅ Playback started');
 
