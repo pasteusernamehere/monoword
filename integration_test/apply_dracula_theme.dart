@@ -5,19 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:monoword/main.dart' as app;
 import 'package:monoword/app/theme/reading_themes.dart';
 
-/// Test that explicitly selects Dracula theme and verifies it's applied
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('Select Dracula theme and verify it is applied', 
-      (WidgetTester tester) async {
+  testWidgets('Select Dracula theme and verify it works', (WidgetTester tester) async {
     app.main();
     await tester.pumpAndSettle(const Duration(seconds: 3));
-
-    print('\n=== BEFORE THEME SELECTION ===');
-    var context = tester.element(find.text('Library'));
-    var currentTheme = Theme.of(context);
-    print('Current surface: ${currentTheme.colorScheme.surface}');
 
     // Navigate to Settings
     await tester.tap(find.byIcon(Icons.settings));
@@ -32,7 +25,6 @@ void main() {
     await tester.pumpAndSettle();
 
     // Select Dracula theme
-    print('\n=== SELECTING DRACULA THEME ===');
     await tester.tap(find.text('Dracula').last);
     await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
@@ -40,25 +32,40 @@ void main() {
     await tester.tap(find.byIcon(Icons.arrow_back));
     await tester.pumpAndSettle(const Duration(milliseconds: 500));
 
-    print('\n=== AFTER THEME SELECTION ===');
-    context = tester.element(find.text('Library'));
-    currentTheme = Theme.of(context);
-    
+    // Now verify Dracula colors are applied
+    final context = tester.element(find.text('Library'));
+    final currentTheme = Theme.of(context);
     final dracula = ReadingThemes.draculaDark();
-    
-    print('Current surface: ${currentTheme.colorScheme.surface}');
-    print('Expected Dracula surface: ${dracula.surface}');
-    print('Match: ${currentTheme.colorScheme.surface == dracula.surface ? "✅ YES" : "❌ NO"}');
-    
-    print('\nCurrent onSurface: ${currentTheme.colorScheme.onSurface}');
-    print('Expected Dracula onSurface: ${dracula.onSurface}');
-    print('Match: ${currentTheme.colorScheme.onSurface == dracula.onSurface ? "✅ YES" : "❌ NO"}');
 
-    // Check if the theme actually changed
+    print('\n=== AFTER SELECTING DRACULA ===');
+    print('Background matches Dracula: ${currentTheme.colorScheme.surface == dracula.surface}');
+    print('Primary (purple) matches: ${currentTheme.colorScheme.primary == dracula.primary}');
+    
+    // Check gear icon
+    final gearIcon = tester.widget<Icon>(find.byIcon(Icons.settings));
+    print('Gear icon uses onSurface: ${gearIcon.color == dracula.onSurface}');
+    
+    // Check FAB
+    final fabIcon = find.descendant(
+      of: find.byType(FloatingActionButton),
+      matching: find.byIcon(Icons.add),
+    );
+    if (fabIcon.evaluate().isNotEmpty) {
+      final iconWidget = tester.widget<Icon>(fabIcon);
+      print('FAB icon uses onPrimaryContainer: ${iconWidget.color == dracula.onPrimaryContainer}');
+    }
+
+    // Verify the theme is now Dracula
     expect(
       currentTheme.colorScheme.surface,
       equals(dracula.surface),
-      reason: 'After selecting Dracula, the surface color should match Dracula',
+      reason: 'After selecting Dracula, background should match',
+    );
+    
+    expect(
+      currentTheme.colorScheme.primary,
+      equals(dracula.primary),
+      reason: 'After selecting Dracula, primary color should be purple',
     );
   });
 }
