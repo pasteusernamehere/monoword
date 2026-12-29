@@ -109,6 +109,32 @@ void someFunction() {
 - Respects log levels (info, warning, error)
 - Doesn't trigger `avoid_print` analyzer warnings
 
+**Alternative: `debugPrint`**
+
+For simple debugging output in production code, `debugPrint` from `package:flutter/foundation.dart` is also acceptable:
+
+```dart
+import 'package:flutter/foundation.dart';
+
+void someFunction() {
+  // ✅ debugPrint is throttled and doesn't trigger analyzer warnings
+  debugPrint('Processing EPUB file');
+  
+  try {
+    final result = parseEpub();
+    debugPrint('Successfully parsed: $result');
+  } catch (e) {
+    debugPrint('Parse error: $e');
+  }
+}
+```
+
+**When to use `debugPrint`:**
+- Quick debugging output during development
+- When you don't need structured logging features
+- Simple state tracking or progress updates
+- It's throttled to prevent console flooding
+
 **Note:** In test files, continue to avoid both `print()` and `developer.log`. Use assertions (`expect()`) to verify behavior instead.
 
 ### Test Requirements
