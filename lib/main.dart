@@ -41,28 +41,7 @@ Future<void> main() async {
     debugPrint('Stack trace: $stackTrace');
   }
 
-  runApp(const ProviderScope(child: ShareImportWrapper()));
-}
-
-/// Wrapper widget that listens for share import events and shows the dialog.
-class ShareImportWrapper extends ConsumerWidget {
-  const ShareImportWrapper({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Listen to share import state and show dialog when needed
-    ref.listen<ShareImportState>(shareImportControllerProvider, (previous, next) {
-      if (next.showConfirmationDialog && context.mounted) {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => const ShareImportDialog(),
-        );
-      }
-    });
-
-    return const MonoWordApp();
-  }
+  runApp(const ProviderScope(child: MonoWordApp()));
 }
 
 class MonoWordApp extends ConsumerWidget {
@@ -73,6 +52,17 @@ class MonoWordApp extends ConsumerWidget {
     // Watch the router provider so it persists across rebuilds
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
+    
+    // Listen to share import state and show dialog when needed
+    ref.listen<ShareImportState>(shareImportControllerProvider, (previous, next) {
+      if (next.showConfirmationDialog && context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => const ShareImportDialog(),
+        );
+      }
+    });
     
     // Determine theme based on unified theme selection
     ThemeData lightTheme;
