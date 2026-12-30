@@ -55,7 +55,11 @@ void main() {
   group('SettingsController', () {
     test('manages state correctly', () async {
       final db = AppDatabase.forTesting();
-      final controller = SettingsController(db);
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(settingsControllerProvider.notifier);
 
       // Wait for initial load to complete
       await Future.delayed(Duration(milliseconds: 50));
@@ -82,7 +86,11 @@ void main() {
 
     test('updates pause multipliers', () async {
       final db = AppDatabase.forTesting();
-      final controller = SettingsController(db);
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(settingsControllerProvider.notifier);
 
       // Wait for initial load to complete
       await Future.delayed(Duration(milliseconds: 50));
@@ -98,7 +106,11 @@ void main() {
 
     test('toggles boolean settings', () async {
       final db = AppDatabase.forTesting();
-      final controller = SettingsController(db);
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      final controller = container.read(settingsControllerProvider.notifier);
 
       // Wait for initial load to complete
       await Future.delayed(Duration(milliseconds: 50));

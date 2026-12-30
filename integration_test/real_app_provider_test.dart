@@ -9,7 +9,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/library/application/library_controller.dart';
-import 'package:monoword/core/platform/providers.dart';
 
 /// Test that uses the actual app providers to simulate real app behavior.
 void main() {
@@ -104,8 +103,7 @@ void main() {
     // ignore: avoid_print
     // ignore: avoid_print
       print('\nTesting LibraryController...');
-      final documentStorage = FileSystemDocumentStorage();
-      final libraryController = LibraryController(db, documentStorage);
+      final libraryController = container.read(libraryControllerProvider.notifier);
       
       await libraryController.loadBooks();
       

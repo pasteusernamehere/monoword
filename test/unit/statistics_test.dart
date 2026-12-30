@@ -1,14 +1,27 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/reading_statistics/application/statistics_controller.dart';
 
 void main() {
   group('StatisticsController', () {
+    late ProviderContainer container;
     late StatisticsController controller;
+    late AppDatabase db;
 
-    setUp(() {
-      controller = StatisticsController(AppDatabase.forTesting());
+    setUp(() async {
+      db = AppDatabase.forTesting();
+      container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      controller = container.read(statisticsControllerProvider.notifier);
+    });
+
+    tearDown(() async {
+      await db.close();
     });
 
     test('records a reading session', () async {

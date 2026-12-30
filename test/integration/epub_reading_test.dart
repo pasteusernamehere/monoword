@@ -1,12 +1,15 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:monoword/core/services/timing_engine.dart';
 import 'package:monoword/core/services/word_tokenizer.dart';
 import 'package:monoword/core/platform/document_storage.dart';
+import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 import 'package:monoword/features/reader/application/epub_reader_controller.dart';
 import 'package:monoword/features/reader/application/progress_repository.dart';
@@ -119,13 +122,17 @@ void main() {
       // (the controller will look it up by book.title)
       mockStorage._documents[book.title] = bytes;
 
-      final controller = EpubReaderController(
-        parserService: parser,
-        timingEngine: TimingEngine(wpm: 300),
-        progressRepository: ProgressRepository.inMemory(),
-        documentStorage: mockStorage,
-        db: AppDatabase.forTesting(),
+      final container = ProviderContainer(
+        overrides: [
+          databaseProvider.overrideWithValue(AppDatabase.forTesting()),
+          documentStorageProvider.overrideWithValue(mockStorage),
+          progressRepositoryProvider.overrideWithValue(
+            ProgressRepository.inMemory(),
+          ),
+        ],
       );
+      addTearDown(container.dispose);
+      final controller = container.read(epubReaderControllerProvider.notifier);
 
       // Load the book with explicit storage key
       await controller.loadBook(book, storageKey: book.title);
@@ -154,8 +161,6 @@ void main() {
         controller.pauseReading();
         expect(controller.state.isReading, isFalse);
       }
-
-      controller.dispose();
     });
 
     test('progress repository saves and loads reading position', () async {

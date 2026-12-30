@@ -44,16 +44,21 @@ class ReadingStatistics {
 }
 
 /// Controller for managing reading statistics.
-class StatisticsController extends StateNotifier<List<ReadingSession>> {
-  StatisticsController(this._db) : super([]) {
+class StatisticsController extends Notifier<List<ReadingSession>> {
+  @override
+  List<ReadingSession> build() {
     _loadSessions();
+    return [];
   }
 
-  final AppDatabase _db;
+  AppDatabase get _db => ref.watch(databaseProvider);
 
   /// Load persisted sessions from the database.
   Future<void> _loadSessions() async {
     final rows = await _db.getSessions();
+    // The provider may have been disposed while the query was in flight;
+    // writing to `state` afterwards throws under Riverpod 3.
+    if (!ref.mounted) return;
     state = rows
         .map(
           (r) => ReadingSession(
@@ -196,7 +201,5 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
 
 /// Provider for the statistics controller.
 final statisticsControllerProvider =
-    StateNotifierProvider<StatisticsController, List<ReadingSession>>((ref) {
-      final db = ref.watch(databaseProvider);
-      return StatisticsController(db);
-    });
+    NotifierProvider<StatisticsController, List<ReadingSession>>(
+        StatisticsController.new);

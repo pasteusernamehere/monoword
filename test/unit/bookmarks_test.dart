@@ -1,16 +1,23 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:monoword/core/storage/database.dart';
+import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/bookmarks/application/bookmark_controller.dart';
 
 void main() {
   group('BookmarkController', () {
+    late ProviderContainer container;
     late BookmarkController controller;
     late AppDatabase db;
 
     setUp(() async {
       db = AppDatabase.forTesting();
-      controller = BookmarkController(db);
+      container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+      addTearDown(container.dispose);
+      controller = container.read(bookmarkControllerProvider.notifier);
     });
 
     tearDown(() async {

@@ -69,27 +69,36 @@ class EpubReaderState {
 /// Controller for reading EPUB content in RSVP mode.
 ///
 /// Manages the flow: EPUB → HTML → text → tokenize → timing engine → display
-class EpubReaderController extends StateNotifier<EpubReaderState> {
-  EpubReaderController({
-    required this.parserService,
-    required this._timingEngine,
-    required this._progressRepository,
-    required this._documentStorage,
-    required this._db,
-  }) : super(
-         const EpubReaderState(
-           book: null,
-           currentChapterIndex: 0,
-           currentWordIndex: 0,
-           isReading: false,
-         ),
-       );
+class EpubReaderController extends Notifier<EpubReaderState> {
+  @override
+  EpubReaderState build() {
+    // Cancel the timing subscription when this provider is disposed.
+    ref.onDispose(() => _timingSubscription?.cancel());
 
-  final EpubParserService parserService;
-  final TimingEngine _timingEngine;
-  final ProgressRepository _progressRepository;
-  final DocumentStorage _documentStorage;
-  final AppDatabase _db;
+    return const EpubReaderState(
+      book: null,
+      currentChapterIndex: 0,
+      currentWordIndex: 0,
+      isReading: false,
+    );
+  }
+
+  final EpubParserService parserService = EpubParserService();
+  late final TimingEngine _timingEngine = TimingEngine(
+    wpm: _initialSettings.defaultWpm,
+    pauseConfig: _initialSettings.toPauseConfig(),
+  );
+  AppDatabase get _db => ref.watch(databaseProvider);
+  DocumentStorage get _documentStorage => ref.watch(documentStorageProvider);
+  ProgressRepository get _progressRepository =>
+      ref.watch(progressRepositoryProvider);
+
+  // NOTE: Settings are read once here and pushed live via setWpm /
+  // setPauseConfig from the reader screen instead of being watched. Watching
+  // settingsControllerProvider would rebuild this provider (its state loads
+  // asynchronously) and wipe any loaded book - leaving the reader stuck on its
+  // spinner.
+  UserSettings get _initialSettings => ref.read(settingsControllerProvider);
 
   StreamSubscription<TimingEvent>? _timingSubscription;
 
@@ -118,6 +127,11 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
     // Restore progress using the real database book ID when available.
     final bookId = databaseBookId ?? book.title.hashCode;
     final savedProgress = await _progressRepository.loadProgress(bookId);
+
+    // The provider may have been disposed while the query was in flight;
+    // writing to `state` afterwards throws under Riverpod 3.
+    if (!ref.mounted) return;
+
     if (savedProgress != null) {
       // Validate that the saved chapter index is still valid and not front matter
       int restoredChapterIndex = savedProgress.chapterIndex;
@@ -197,6 +211,10 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
     // Convert HTML to plain text
     final text = _htmlToText(htmlContent);
+
+    // The provider may have been disposed while content was loading; writing
+    // to `state` afterwards throws under Riverpod 3.
+    if (!ref.mounted) return;
 
     // Tokenize the text so we can display the first word immediately
     final tokens = WordTokenizer.tokenize(text);
@@ -474,39 +492,12 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
     return text;
   }
-
-  @override
-  void dispose() {
-    _timingSubscription?.cancel();
-    super.dispose();
-  }
 }
 
 /// Provider for the EPUB reader controller.
 final epubReaderControllerProvider =
-    StateNotifierProvider<EpubReaderController, EpubReaderState>((ref) {
-      final db = ref.watch(databaseProvider);
-      final documentStorage = ref.watch(documentStorageProvider);
-
-      // NOTE: Do not ref.watch(settingsControllerProvider) here. Its state
-      // loads asynchronously (constructor starts with defaults, then updates
-      // from the database), which would recreate this StateNotifier and wipe
-      // any loaded book - leaving the reader stuck on its spinner. Settings
-      // are read once at construction and pushed live via setWpm /
-      // setPauseConfig from the reader screen instead.
-      final settings = ref.read(settingsControllerProvider);
-
-      return EpubReaderController(
-        parserService: EpubParserService(),
-        timingEngine: TimingEngine(
-          wpm: settings.defaultWpm,
-          pauseConfig: settings.toPauseConfig(),
-        ),
-        progressRepository: DatabaseProgressRepository(db),
-        documentStorage: documentStorage,
-        db: db,
-      );
-    });
+    NotifierProvider<EpubReaderController, EpubReaderState>(
+        EpubReaderController.new);
 
 /// Provider for accessing the progress repository directly.
 final progressRepositoryProvider = Provider<ProgressRepository>((ref) {

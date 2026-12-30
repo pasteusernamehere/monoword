@@ -108,12 +108,14 @@ class UserSettings {
 }
 
 /// Controller for managing user settings.
-class SettingsController extends StateNotifier<UserSettings> {
-  SettingsController(this._db) : super(const UserSettings()) {
+class SettingsController extends Notifier<UserSettings> {
+  @override
+  UserSettings build() {
     _initializeAsync();
+    return const UserSettings();
   }
 
-  final AppDatabase _db;
+  AppDatabase get _db => ref.watch(databaseProvider);
 
   /// Initialize settings asynchronously after construction.
   Future<void> _initializeAsync() async {
@@ -123,6 +125,9 @@ class SettingsController extends StateNotifier<UserSettings> {
   /// Load settings from the database.
   Future<void> _loadSettings() async {
     final settings = await _fetchSettings();
+    // The provider may have been disposed while the queries were in flight;
+    // writing to `state` afterwards throws under Riverpod 3.
+    if (!ref.mounted) return;
     state = settings;
   }
 
@@ -318,10 +323,7 @@ class SettingsController extends StateNotifier<UserSettings> {
 
 /// Provider for the settings controller.
 final settingsControllerProvider =
-    StateNotifierProvider<SettingsController, UserSettings>((ref) {
-      final db = ref.watch(databaseProvider);
-      return SettingsController(db);
-    });
+    NotifierProvider<SettingsController, UserSettings>(SettingsController.new);
 
 /// Extension to map [UserSettings] punctuation multiplier values onto a
 /// [PauseConfig] used by the timing engine.
