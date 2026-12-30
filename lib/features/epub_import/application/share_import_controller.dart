@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/platform/shared_file_receiver.dart';
 import '../../../core/platform/providers.dart';
 import '../../../core/platform/implementations/flutter_sharing_intent_receiver.dart';
+import '../../library/application/library_controller.dart';
 import 'import_controller.dart';
 
 /// Controller for handling shared EPUB files from other apps.
@@ -15,6 +16,7 @@ class ShareImportController extends Notifier<ShareImportState> {
 
   SharedFileReceiver get _sharedFileReceiver => ref.watch(sharedFileReceiverProvider);
   ImportController get _importController => ref.watch(importControllerProvider);
+  LibraryController get _libraryController => ref.read(libraryControllerProvider.notifier);
   
   StreamSubscription<SharedFile>? _subscription;
 
@@ -91,8 +93,11 @@ class ShareImportController extends Notifier<ShareImportState> {
       );
 
       if (result.isSuccess) {
-        state = const ShareImportState(); // Reset state
-        // Navigate to library or show success message
+        // Reload the library to show the new book
+        await _libraryController.loadBooks();
+        
+        // Reset state (this will close the dialog)
+        state = const ShareImportState();
       } else {
         state = state.copyWith(
           error: result.error ?? 'Failed to import book',
