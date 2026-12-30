@@ -53,17 +53,6 @@ class MonoWordApp extends ConsumerWidget {
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
     
-    // Listen to share import state and show dialog when needed
-    ref.listen<ShareImportState>(shareImportControllerProvider, (previous, next) {
-      if (next.showConfirmationDialog && context.mounted) {
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (context) => const ShareImportDialog(),
-        );
-      }
-    });
-    
     // Determine theme based on unified theme selection
     ThemeData lightTheme;
     ThemeData darkTheme;
@@ -152,6 +141,35 @@ class MonoWordApp extends ConsumerWidget {
       darkTheme: darkTheme,
       themeMode: themeMode,
       routerConfig: router,
+      builder: (context, child) {
+        // Wrap with ShareImportListener to handle shared files
+        return ShareImportListener(child: child!);
+      },
     );
+  }
+}
+
+/// Widget that listens for share import events and shows the dialog.
+///
+/// Must be placed inside a MaterialApp to have access to MaterialLocalizations.
+class ShareImportListener extends ConsumerWidget {
+  const ShareImportListener({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Listen to share import state and show dialog when needed
+    ref.listen<ShareImportState>(shareImportControllerProvider, (previous, next) {
+      if (next.showConfirmationDialog && context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => const ShareImportDialog(),
+        );
+      }
+    });
+
+    return child;
   }
 }
