@@ -24,16 +24,31 @@ void main() {
     testWidgets('shows copyright notice', (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
 
-      expect(find.textContaining('© 2026 Scott Morton'), findsOneWidget);
+      expect(find.text('Scott Morton\nIndependent Developer'), findsOneWidget);
+    });
+
+    testWidgets('displays license information card', (WidgetTester tester) async {
+      await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
+
+      // Scroll to make the license card visible
+      final licenseTitleFinder = find.text('License');
+      await tester.scrollUntilVisible(licenseTitleFinder, 200.0);
+      await tester.pumpAndSettle();
+
+      expect(find.text('License'), findsOneWidget);
+      expect(find.textContaining('MIT License'), findsOneWidget);
+      expect(find.textContaining('Permission is hereby granted'), findsOneWidget);
     });
 
     testWidgets('has license button', (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
 
-      expect(
-        find.text('View Open Source Licenses'),
-        findsOneWidget,
-      );
+      // Scroll to make the button visible
+      final buttonFinder = find.text('View Open Source Licenses');
+      await tester.scrollUntilVisible(buttonFinder, 200.0);
+      await tester.pumpAndSettle();
+
+      expect(buttonFinder, findsOneWidget);
     });
 
     testWidgets('license button opens license page', (WidgetTester tester) async {
