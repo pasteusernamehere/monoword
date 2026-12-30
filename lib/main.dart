@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import 'app/router.dart';
 import 'app/theme/app_theme.dart';
 import 'features/settings/application/settings_controller.dart';
+import 'features/epub_import/application/share_import_controller.dart';
+import 'features/epub_import/presentation/share_import_dialog.dart';
 
 // Provider to hold the router instance so it persists across rebuilds
 final routerProvider = Provider<GoRouter>((ref) {
@@ -39,7 +41,28 @@ Future<void> main() async {
     debugPrint('Stack trace: $stackTrace');
   }
 
-  runApp(const ProviderScope(child: MonoWordApp()));
+  runApp(const ProviderScope(child: ShareImportWrapper()));
+}
+
+/// Wrapper widget that listens for share import events and shows the dialog.
+class ShareImportWrapper extends ConsumerWidget {
+  const ShareImportWrapper({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Listen to share import state and show dialog when needed
+    ref.listen<ShareImportState>(shareImportControllerProvider, (previous, next) {
+      if (next.showConfirmationDialog && context.mounted) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => const ShareImportDialog(),
+        );
+      }
+    });
+
+    return const MonoWordApp();
+  }
 }
 
 class MonoWordApp extends ConsumerWidget {
