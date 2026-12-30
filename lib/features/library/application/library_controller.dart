@@ -55,12 +55,12 @@ class LibraryBook {
 }
 
 /// Controller for managing the library state.
-class LibraryController extends StateNotifier<LibraryState> {
-  LibraryController(this._db, this._documentStorage)
-    : super(const LibraryState(books: [], isLoading: false));
+class LibraryController extends Notifier<LibraryState> {
+  @override
+  LibraryState build() => const LibraryState(books: [], isLoading: false);
 
-  final AppDatabase _db;
-  final DocumentStorage _documentStorage;
+  AppDatabase get _db => ref.watch(databaseProvider);
+  DocumentStorage get _documentStorage => ref.watch(documentStorageProvider);
 
   /// Load all books from the database.
   Future<void> loadBooks() async {
@@ -90,7 +90,10 @@ class LibraryController extends StateNotifier<LibraryState> {
     } catch (e, stackTrace) {
       // Log the error for debugging
       developer.log('Error loading books: $e', name: 'LibraryController', error: e, stackTrace: stackTrace);
-      
+
+      // The provider may have been disposed while the queries were in flight;
+      // writing to `state` afterwards throws under Riverpod 3.
+      if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
@@ -141,8 +144,4 @@ class LibraryController extends StateNotifier<LibraryState> {
 
 /// Provider for the library controller.
 final libraryControllerProvider =
-    StateNotifierProvider<LibraryController, LibraryState>((ref) {
-      final db = ref.watch(databaseProvider);
-      final documentStorage = ref.watch(documentStorageProvider);
-      return LibraryController(db, documentStorage);
-    });
+    NotifierProvider<LibraryController, LibraryState>(LibraryController.new);

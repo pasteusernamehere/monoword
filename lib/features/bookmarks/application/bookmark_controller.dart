@@ -41,12 +41,14 @@ class Bookmark {
 }
 
 /// Controller for managing bookmarks.
-class BookmarkController extends StateNotifier<List<Bookmark>> {
-  BookmarkController(this._db) : super([]) {
+class BookmarkController extends Notifier<List<Bookmark>> {
+  @override
+  List<Bookmark> build() {
     _loadBookmarks();
+    return [];
   }
 
-  final AppDatabase _db;
+  AppDatabase get _db => ref.watch(databaseProvider);
 
   /// Load all bookmarks for the current user.
   Future<void> _loadBookmarks() async {
@@ -154,7 +156,4 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
 
 /// Provider for the bookmark controller.
 final bookmarkControllerProvider =
-    StateNotifierProvider<BookmarkController, List<Bookmark>>((ref) {
-      final db = ref.watch(databaseProvider);
-      return BookmarkController(db);
-    });
+    NotifierProvider<BookmarkController, List<Bookmark>>(BookmarkController.new);
