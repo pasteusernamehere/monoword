@@ -494,6 +494,84 @@ class EpubReaderController extends Notifier<EpubReaderState> {
 
     return text;
   }
+
+  /// Calculate percentage complete for current chapter (0.0 to 100.0)
+  double calculateChapterProgress(EpubReaderState state) {
+    if (state.tokenizedWords.isEmpty) return 0.0;
+    final progress = (state.currentWordIndex / state.tokenizedWords.length) * 100;
+    return progress.clamp(0.0, 100.0);
+  }
+
+  /// Calculate percentage complete for entire book (0.0 to 100.0)
+  Future<double> calculateBookProgress(EpubReaderState state) async {
+    final book = state.book;
+    if (book == null || book.chapters.isEmpty) return 0.0;
+
+    // Calculate total words in book by processing each chapter
+    int totalWordsInBook = 0;
+    int wordsCompletedBeforeCurrentChapter = 0;
+
+    for (int i = 0; i < book.chapters.length; i++) {
+      final chapter = book.chapters[i];
+
+      // If content is loaded, use tokenized word count
+      if (chapter.htmlContent != null && chapter.htmlContent!.isNotEmpty) {
+        final text = _htmlToText(chapter.htmlContent!);
+        final tokens = WordTokenizer.tokenize(text);
+
+        if (i < state.currentChapterIndex) {
+          wordsCompletedBeforeCurrentChapter += tokens.length;
+          totalWordsInBook += tokens.length;
+        } else if (i == state.currentChapterIndex) {
+          // Add current chapter's completed words to both numerator and denominator
+          totalWordsInBook += tokens.length;
+          final currentChapterProgress = calculateChapterProgress(state);
+          wordsCompletedBeforeCurrentChapter +=
+              ((currentChapterProgress / 100) * tokens.length).round();
+        } else {
+          totalWordsInBook += tokens.length;
+        }
+      } else {
+        // Content not loaded - load it lazily
+        try {
+          final key = state.storageKey ?? book.title;
+          final epubBytes = await _documentStorage.loadDocument(key);
+          if (epubBytes != null) {
+            final htmlContent = await parserService.loadChapterContent(
+              epubBytes,
+              chapter.contentFileName,
+            );
+
+            if (htmlContent != null && htmlContent.isNotEmpty) {
+              final text = _htmlToText(htmlContent);
+              final tokens = WordTokenizer.tokenize(text);
+
+              if (i < state.currentChapterIndex) {
+                wordsCompletedBeforeCurrentChapter += tokens.length;
+                totalWordsInBook += tokens.length;
+              } else if (i == state.currentChapterIndex) {
+                totalWordsInBook += tokens.length;
+                final currentChapterProgress = calculateChapterProgress(state);
+                wordsCompletedBeforeCurrentChapter +=
+                    ((currentChapterProgress / 100) * tokens.length).round();
+              } else {
+                totalWordsInBook += tokens.length;
+              }
+            }
+          }
+        } catch (e) {
+          // If loading fails, skip this chapter in calculation
+          developer.log('Error loading chapter for progress calc: $e',
+              name: 'EpubReaderController');
+        }
+      }
+    }
+
+    if (totalWordsInBook == 0) return 0.0;
+
+    final progress = (wordsCompletedBeforeCurrentChapter / totalWordsInBook) * 100;
+    return progress.clamp(0.0, 100.0);
+  }
 }
 
 /// Provider for the EPUB reader controller.

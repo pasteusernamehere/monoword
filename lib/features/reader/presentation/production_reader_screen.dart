@@ -13,6 +13,7 @@ import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
 import 'orp_word_display.dart';
+import 'widgets/chapter_indicator.dart';
 
 /// Production RSVP reader screen that uses the EpubReaderController.
 ///
@@ -449,15 +450,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Chapter selector button (opens dialog)
+            // Enhanced chapter indicator (opens dialog on tap)
             if (book != null && book.chapters.isNotEmpty)
-              ElevatedButton.icon(
-                onPressed: () => _showChapterDialog(readerState),
-                icon: const Icon(Icons.menu_book),
-                label: Text('Chapter ${currentChapter + 1} of ${book.chapters.length}'),
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                ),
+              ChapterIndicator(
+                state: readerState,
+                onTap: () => _showChapterDialog(readerState),
               ),
             const SizedBox(height: 24),
             
@@ -559,14 +556,35 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 
                 return ListTile(
                   leading: isCurrent
-                      ? Icon(Icons.play_arrow, color: Theme.of(context).colorScheme.primary)
+                      ? Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Theme.of(context).colorScheme.primaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.play_arrow,
+                            color: Theme.of(context).colorScheme.onPrimaryContainer,
+                            size: 20,
+                          ),
+                        )
                       : null,
                   title: Text(
                     title,
                     style: isCurrent
-                        ? TextStyle(fontWeight: FontWeight.bold)
+                        ? TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.primary,
+                          )
                         : null,
                   ),
+                  trailing: isCurrent
+                      ? Icon(
+                          Icons.check_circle,
+                          color: Theme.of(context).colorScheme.primary,
+                          size: 20,
+                        )
+                      : null,
                   onTap: () {
                     Navigator.of(context).pop();
                     ref.read(epubReaderControllerProvider.notifier).seekToChapter(index);
