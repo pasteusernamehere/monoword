@@ -168,6 +168,7 @@ class ShareImportListener extends ConsumerStatefulWidget {
 
 class _ShareImportListenerState extends ConsumerState<ShareImportListener> {
   bool _dialogShown = false;
+  BuildContext? _dialogContext;
 
   @override
   void initState() {
@@ -186,13 +187,22 @@ class _ShareImportListenerState extends ConsumerState<ShareImportListener> {
               showDialog(
                 context: rootNavigatorKey.currentContext!,
                 barrierDismissible: false,
-                builder: (context) => const ShareImportDialog(),
+                builder: (context) {
+                  _dialogContext = context;
+                  return const ShareImportDialog();
+                },
               ).then((_) {
                 // Reset flag when dialog is dismissed
                 _dialogShown = false;
+                _dialogContext = null;
               });
             }
           });
+        } else if (!next.showConfirmationDialog && _dialogShown && _dialogContext != null) {
+          // Dialog should be closed but isn't - pop it
+          Navigator.of(_dialogContext!).pop();
+          _dialogShown = false;
+          _dialogContext = null;
         }
       },
     );
