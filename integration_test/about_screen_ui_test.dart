@@ -98,10 +98,22 @@ void main() {
 
     // Verify copyright
     expect(find.textContaining('© 2026 Scott Morton'), findsOneWidget);
+    expect(find.textContaining('Independent Developer'), findsOneWidget);
     print('✅ Copyright notice displayed');
+
+    // Verify license card exists
+    final licenseTitle = find.text('License');
+    await tester.scrollUntilVisible(licenseTitle, 200.0);
+    await tester.pumpAndSettle();
+    expect(find.text('License'), findsOneWidget);
+    expect(find.textContaining('MonoWord is licensed under the MIT License'), findsOneWidget);
+    expect(find.text('View MIT License'), findsOneWidget);
+    print('✅ License information card displayed');
 
     // Verify license button exists
     final licenseButton = find.text('View Open Source Licenses');
+    await tester.scrollUntilVisible(licenseButton, 200.0);
+    await tester.pumpAndSettle();
     expect(licenseButton, findsOneWidget);
     print('✅ License button present');
 
