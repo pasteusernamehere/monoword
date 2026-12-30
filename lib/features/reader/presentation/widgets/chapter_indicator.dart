@@ -62,7 +62,7 @@ class ChapterIndicator extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.import_contacts, size: 20, color: Theme.of(context).colorScheme.primary),
+                Icon(Icons.import_contacts, size: 20, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
