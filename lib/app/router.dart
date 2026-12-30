@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/library/presentation/library_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/settings/presentation/about_screen.dart';
 import '../features/reader/presentation/production_reader_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_list_screen.dart';
 import '../features/reading_statistics/presentation/statistics_screen.dart';
@@ -12,6 +13,7 @@ class RouteNames {
   static const String library = 'library';
   static const String reader = 'reader';
   static const String settings = 'settings';
+  static const String about = 'about';
   static const String bookmarks = 'bookmarks';
   static const String statistics = 'statistics';
 }
@@ -23,6 +25,7 @@ class RouteNames {
 /// - `/reader/:bookId` - RSVP Reader for a specific book
 /// - `/bookmarks/:bookId` - Bookmarks list for a specific book
 /// - `/settings` - Application settings
+/// - `/about` - About screen with app info and licenses
 /// - `/statistics` - Reading statistics dashboard
 GoRouter createRouter() {
   return GoRouter(
@@ -62,6 +65,11 @@ GoRouter createRouter() {
         path: '/settings',
         name: RouteNames.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/about',
+        name: RouteNames.about,
+        builder: (context, state) => const AboutScreen(),
       ),
       GoRoute(
         path: '/statistics',

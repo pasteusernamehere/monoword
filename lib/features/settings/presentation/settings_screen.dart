@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../app/router.dart';
 import '../application/settings_controller.dart';
 
 /// Settings screen with all user-configurable options.
@@ -79,6 +80,14 @@ class SettingsScreen extends ConsumerWidget {
               title: const Text('Reset to Defaults'),
               subtitle: const Text('Restore all settings to their default values'),
               onTap: () => _showResetConfirmationDialog(context, controller),
+            ),
+          ]),
+          _buildSection(context, 'About', [
+            ListTile(
+              leading: const Icon(Icons.info_outline),
+              title: const Text('About MonoWord'),
+              subtitle: const Text('App information and open source licenses'),
+              onTap: () => context.pushNamed(RouteNames.about),
             ),
           ]),
         ],
