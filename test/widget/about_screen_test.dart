@@ -24,8 +24,7 @@ void main() {
     testWidgets('shows copyright notice', (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
 
-      expect(find.textContaining('Scott Morton'), findsOneWidget);
-      expect(find.textContaining('Independent Developer'), findsOneWidget);
+      expect(find.text('Scott Morton\nIndependent Developer'), findsOneWidget);
     });
 
     testWidgets('displays license information card', (WidgetTester tester) async {
@@ -37,8 +36,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('License'), findsOneWidget);
-      expect(find.textContaining('MonoWord is licensed under the MIT License'), findsOneWidget);
-      expect(find.text('View MIT License'), findsOneWidget);
+      expect(find.textContaining('MIT License'), findsOneWidget);
+      expect(find.textContaining('Permission is hereby granted'), findsOneWidget);
     });
 
     testWidgets('has license button', (WidgetTester tester) async {

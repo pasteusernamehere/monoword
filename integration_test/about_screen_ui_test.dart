@@ -106,8 +106,8 @@ void main() {
     await tester.scrollUntilVisible(licenseTitle, 200.0);
     await tester.pumpAndSettle();
     expect(find.text('License'), findsOneWidget);
-    expect(find.textContaining('MonoWord is licensed under the MIT License'), findsOneWidget);
-    expect(find.text('View MIT License'), findsOneWidget);
+    expect(find.textContaining('MIT License'), findsOneWidget);
+    expect(find.textContaining('Permission is hereby granted'), findsOneWidget);
     print('✅ License information card displayed');
 
     // Verify license button exists
