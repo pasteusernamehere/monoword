@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer' as developer;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -190,8 +191,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
         }
       } catch (e) {
         // If loading fails, continue with empty content
-        // ignore: avoid_print
-        print('Error loading chapter content: $e');
+        developer.log('Error loading chapter content: $e', name: 'EpubReaderController');
       }
     }
 
@@ -364,7 +364,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
   /// Navigate to the next chapter.
   Future<void> nextChapter() async {
-    pauseReading();
+    await pauseReading();
     final book = state.book;
     if (book == null) return;
 
@@ -383,7 +383,7 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
 
   /// Navigate to the previous chapter.
   Future<void> previousChapter() async {
-    pauseReading();
+    await pauseReading();
     final book = state.book;
     if (book == null) return;
 
@@ -429,28 +429,6 @@ class EpubReaderController extends StateNotifier<EpubReaderState> {
   bool _isFrontMatterChapter(EpubChapter chapter) {
     // Only skip the actual cover page
     return _isCoverChapter(chapter);
-  }
-
-  /// Skip forward within current chapter.
-  void skipForward({int words = 10}) {
-    final newIndex = (state.currentWordIndex + words).clamp(
-      0,
-      state.currentText.length,
-    );
-    state = state.copyWith(currentWordIndex: newIndex);
-    // Save progress after skipping to ensure position is persisted
-    _saveProgress();
-  }
-
-  /// Skip backward within current chapter.
-  void skipBackward({int words = 10}) {
-    final newIndex = (state.currentWordIndex - words).clamp(
-      0,
-      state.currentText.length,
-    );
-    state = state.copyWith(currentWordIndex: newIndex);
-    // Save progress after skipping to ensure position is persisted
-    _saveProgress();
   }
 
   /// Save reading progress to repository.

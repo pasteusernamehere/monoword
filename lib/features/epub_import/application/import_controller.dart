@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -82,8 +83,7 @@ class ImportController {
           );
         } catch (e) {
           // Cover save failed, continue without cover
-          // ignore: avoid_print
-          print('Failed to save cover image: $e');
+          developer.log('Failed to save cover image: $e', name: 'ImportController', error: e);
         }
       }
 
@@ -104,10 +104,7 @@ class ImportController {
       return ImportResult(isSuccess: true, book: book, storageKey: storageKey);
     } catch (e, stackTrace) {
       // Log the error for debugging
-      // ignore: avoid_print
-      print('Import failed with error: $e');
-      // ignore: avoid_print
-      print('Stack trace: $stackTrace');
+      developer.log('Import failed with error: $e', name: 'ImportController', error: e, stackTrace: stackTrace);
       
       return ImportResult(isSuccess: false, error: 'Import failed: $e');
     }

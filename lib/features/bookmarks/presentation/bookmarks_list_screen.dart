@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/utilities/date_formatter.dart';
+import '../../../app/router.dart';
 import '../application/bookmark_controller.dart';
 
 /// Screen displaying all bookmarks for a book.
@@ -93,7 +95,14 @@ class _BookmarksListScreenState extends ConsumerState<BookmarksListScreen> {
               widget.onBookmarkTap!(bookmark);
             } else {
               // Default behavior: navigate to reader with bookmark position
-              context.push('/reader/${widget.bookId}?chapter=${bookmark.chapterIndex}&word=${bookmark.wordIndex}');
+              context.pushNamed(
+                RouteNames.reader,
+                pathParameters: {'bookId': widget.bookId},
+                queryParameters: {
+                  'chapter': bookmark.chapterIndex.toString(),
+                  'word': bookmark.wordIndex.toString(),
+                },
+              );
             }
           },
           onDelete: () => controller.deleteBookmark(bookmark.id),
@@ -136,7 +145,7 @@ class _BookmarkCard extends StatelessWidget {
               ),
             const SizedBox(height: 4),
             Text(
-              _formatTimestamp(bookmark.createdAt),
+              DateFormatter.formatTimestamp(bookmark.createdAt),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -152,18 +161,4 @@ class _BookmarkCard extends StatelessWidget {
     );
   }
 
-  String _formatTimestamp(DateTime timestamp) {
-    final now = DateTime.now();
-    final difference = now.difference(timestamp);
-
-    if (difference.inDays == 0) {
-      return 'Today at ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
-    } else if (difference.inDays == 1) {
-      return 'Yesterday';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
-    } else {
-      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
-    }
-  }
 }

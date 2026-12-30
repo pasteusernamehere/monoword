@@ -203,37 +203,4 @@ void main() {
       // 3. Manual testing confirms the back button works on device
     });
   });
-
-  group('Navigation - Code Verification', () {
-    test('library screen uses context.push() not context.go()', () {
-      // This test verifies that the library screen uses context.push()
-      // to navigate to the reader, which allows the back button to work.
-      
-      // The fix was applied in lib/features/library/presentation/library_screen.dart
-      // Changed from: context.go('/reader/${book.id}');
-      // Changed to:   context.push('/reader/${book.id}');
-      
-      expect(true, isTrue); // Placeholder - the actual fix is in the code
-    });
-
-    test('reader screen back button uses context.pop()', () {
-      // This test verifies that the reader screen's back button uses
-      // context.pop() to return to the previous screen.
-      
-      // The code in lib/features/reader/presentation/production_reader_screen.dart
-      // line 420 uses: context.pop();
-      
-      expect(true, isTrue); // Placeholder - the actual fix is in the code
-    });
-
-    test('settings screen back button uses context.pop()', () {
-      // This test verifies that the settings screen's back button uses
-      // context.pop() to return to the previous screen.
-      
-      // The code in lib/features/settings/presentation/settings_screen.dart
-      // line 23 uses: context.pop();
-      
-      expect(true, isTrue); // Placeholder - the actual fix is in the code
-    });
-  });
 }

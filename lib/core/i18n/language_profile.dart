@@ -693,7 +693,7 @@ class MultilingualTokenizer {
     // Flush any dangling opening punctuation as its own token.
     if (pendingOpening != null) {
       words.add(
-        _makeWord(pendingOpening, wordIndex, profile,
+        _makeWord(pendingOpening, wordIndex++, profile,
             isParagraphStart: false),
       );
     }

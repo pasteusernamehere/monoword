@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -88,10 +89,7 @@ class LibraryController extends StateNotifier<LibraryState> {
       state = state.copyWith(books: booksWithProgress, isLoading: false);
     } catch (e, stackTrace) {
       // Log the error for debugging
-      // ignore: avoid_print
-      print('Error loading books: $e');
-      // ignore: avoid_print
-      print('Stack trace: $stackTrace');
+      developer.log('Error loading books: $e', name: 'LibraryController', error: e, stackTrace: stackTrace);
       
       state = state.copyWith(isLoading: false, error: e.toString());
     }
@@ -108,12 +106,6 @@ class LibraryController extends StateNotifier<LibraryState> {
         (progress.wordIndex / 1000.0) * 5.0; // Assume ~1000 words per chapter
 
     return (chapterProgress + wordProgress).clamp(0.0, 100.0);
-  }
-
-  /// Add a newly imported book to the library.
-  Future<void> addBook(LibraryBook book) async {
-    // Reload books from database to get the latest state
-    await loadBooks();
   }
 
   /// Remove a book from the library.
@@ -139,9 +131,7 @@ class LibraryController extends StateNotifier<LibraryState> {
       }
     } catch (e) {
       // Log error but continue - database deletion is more important
-      // Note: Using print here is acceptable for error logging in this context
-      // ignore: avoid_print
-      print('Error deleting files for book $id: $e');
+      developer.log('Error deleting files for book $id: $e', name: 'LibraryController', error: e);
     }
 
     // Reload the library to reflect the deletion

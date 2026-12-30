@@ -30,12 +30,6 @@ class MockDocumentPicker implements DocumentPicker {
       bytes: assetData.buffer.asUint8List(),
     );
   }
-
-  @override
-  Future<List<PickedFile>> pickMultipleEpubs() async {
-    final file = await pickEpub();
-    return file != null ? [file] : [];
-  }
 }
 
 /// Full UI automation test for the RSVP Reader app.

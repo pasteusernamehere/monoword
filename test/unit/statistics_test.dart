@@ -53,7 +53,8 @@ void main() {
 
       expect(stats.totalSessions, equals(2));
       expect(stats.totalWordsPresented, equals(2250));
-      expect(stats.averageWpm, equals(300));
+      // Weighted average: 2250 words / 15 minutes = 150 WPM
+      expect(stats.averageWpm, closeTo(150, 0.1));
       expect(stats.totalReadingTimeMinutes, closeTo(15, 0.1)); // ~15 minutes
     });
 
@@ -81,11 +82,13 @@ void main() {
 
       expect(book1Stats.totalSessions, equals(1));
       expect(book1Stats.totalWordsPresented, equals(1000));
-      expect(book1Stats.averageWpm, equals(250));
+      // Weighted average: 1000 words / 10 minutes = 100 WPM
+      expect(book1Stats.averageWpm, closeTo(100, 0.1));
 
       expect(book2Stats.totalSessions, equals(1));
       expect(book2Stats.totalWordsPresented, equals(500));
-      expect(book2Stats.averageWpm, equals(300));
+      // Weighted average: 500 words / 5 minutes = 100 WPM
+      expect(book2Stats.averageWpm, closeTo(100, 0.1));
     });
 
     test('returns zero stats when no sessions exist', () {

@@ -18,11 +18,6 @@ class MockDocumentPicker implements DocumentPicker {
   Future<PickedFile?> pickEpub() async {
     return fileToReturn;
   }
-
-  @override
-  Future<List<PickedFile>> pickMultipleEpubs() async {
-    return fileToReturn != null ? [fileToReturn!] : [];
-  }
 }
 
 /// Mock document storage that stores files in memory

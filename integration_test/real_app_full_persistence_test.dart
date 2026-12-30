@@ -216,10 +216,4 @@ class MockDocumentPicker implements DocumentPicker {
   Future<PickedFile?> pickEpub() async {
     return PickedFile(bytes: _bytes, name: _filename);
   }
-
-  @override
-  Future<List<PickedFile>> pickMultipleEpubs() async {
-    final file = await pickEpub();
-    return file != null ? [file] : [];
-  }
 }

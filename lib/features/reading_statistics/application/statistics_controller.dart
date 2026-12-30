@@ -126,9 +126,10 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
       (sum, session) => sum + session.wordsPresented,
     );
 
-    final averageWpm =
-        state.fold<double>(0, (sum, session) => sum + session.averageWpm) /
-        state.length;
+    // Calculate weighted average WPM: total words / total minutes
+    final averageWpm = totalReadingTimeMinutes > 0
+        ? totalWordsPresented / totalReadingTimeMinutes
+        : 0.0;
 
     return ReadingStatistics(
       totalReadingTimeMinutes: totalReadingTimeMinutes,
@@ -163,12 +164,10 @@ class StatisticsController extends StateNotifier<List<ReadingSession>> {
       (sum, session) => sum + session.wordsPresented,
     );
 
-    final averageWpm =
-        bookSessions.fold<double>(
-          0,
-          (sum, session) => sum + session.averageWpm,
-        ) /
-        bookSessions.length;
+    // Calculate weighted average WPM: total words / total minutes
+    final averageWpm = totalReadingTimeMinutes > 0
+        ? totalWordsPresented / totalReadingTimeMinutes
+        : 0.0;
 
     return ReadingStatistics(
       totalReadingTimeMinutes: totalReadingTimeMinutes,

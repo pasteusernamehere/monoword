@@ -84,8 +84,15 @@ class TimingEngine {
 
   /// Start presenting words from the beginning
   void start({required List<String> words}) {
-    // Tokenize the words if they're strings
-    _words = words.map((text) => WordTokenizer.tokenize(text).first).toList();
+    // Tokenize the words if they're strings, filtering out empty strings
+    _words = words
+        .where((text) => text.isNotEmpty)
+        .map((text) => WordTokenizer.tokenize(text).firstOrNull)
+        .whereType<TokenizedWord>()
+        .toList();
+    
+    if (_words.isEmpty) return;
+    
     _currentIndex = 0;
     _isRunning = true;
     _isPaused = false;

@@ -110,10 +110,15 @@ class UserSettings {
 /// Controller for managing user settings.
 class SettingsController extends StateNotifier<UserSettings> {
   SettingsController(this._db) : super(const UserSettings()) {
-    _loadSettings();
+    _initializeAsync();
   }
 
   final AppDatabase _db;
+
+  /// Initialize settings asynchronously after construction.
+  Future<void> _initializeAsync() async {
+    await _loadSettings();
+  }
 
   /// Load settings from the database.
   Future<void> _loadSettings() async {

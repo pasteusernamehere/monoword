@@ -29,12 +29,6 @@ class MockDocumentPicker implements DocumentPicker {
     );
     return PickedFile(name: 'alice.epub', bytes: assetData.buffer.asUint8List());
   }
-
-  @override
-  Future<List<PickedFile>> pickMultipleEpubs() async {
-    final file = await pickEpub();
-    return file == null ? <PickedFile>[] : <PickedFile>[file];
-  }
 }
 
 /// Regression tests for the settings-provider bug where watching

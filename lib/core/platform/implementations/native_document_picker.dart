@@ -20,22 +20,4 @@ class NativeDocumentPicker implements DocumentPicker {
 
     return PickedFile(name: file.name, bytes: bytes);
   }
-
-  @override
-  Future<List<PickedFile>> pickMultipleEpubs() async {
-    final result = await FilePicker.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['epub'],
-    );
-
-    if (result.isEmpty) return [];
-
-    final files = <PickedFile>[];
-    for (final file in result) {
-      final bytes = await file.readAsBytes();
-      files.add(PickedFile(name: file.name, bytes: bytes));
-    }
-
-    return files;
-  }
 }
