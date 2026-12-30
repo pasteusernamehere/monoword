@@ -97,7 +97,7 @@ void main() {
     print('✅ App description displayed');
 
     // Verify copyright
-    expect(find.textContaining('© 2026 Scott Morton'), findsOneWidget);
+    expect(find.textContaining('Scott Morton'), findsOneWidget);
     expect(find.textContaining('Independent Developer'), findsOneWidget);
     print('✅ Copyright notice displayed');
 

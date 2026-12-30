@@ -24,7 +24,7 @@ void main() {
     testWidgets('shows copyright notice', (WidgetTester tester) async {
       await tester.pumpWidget(const MaterialApp(home: AboutScreen()));
 
-      expect(find.textContaining('© 2026 Scott Morton'), findsOneWidget);
+      expect(find.textContaining('Scott Morton'), findsOneWidget);
       expect(find.textContaining('Independent Developer'), findsOneWidget);
     });
 

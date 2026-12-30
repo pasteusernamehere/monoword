@@ -98,7 +98,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '© 2026 Scott Morton\nIndependent Developer',
+                    'Scott Morton\nIndependent Developer',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -180,7 +180,7 @@ class AboutScreen extends StatelessWidget {
       context: context,
       applicationName: 'MonoWord',
       applicationVersion: '1.0.0',
-      applicationLegalese: '© 2026 Scott Morton\n\n'
+      applicationLegalese: 'Scott Morton\nIndependent Developer\n\n'
           'This software uses third-party open source components.\n'
           'See licenses below for details.',
       applicationIcon: Container(
