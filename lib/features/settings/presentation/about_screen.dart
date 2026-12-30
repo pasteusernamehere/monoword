@@ -97,7 +97,7 @@ class AboutScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    '© 2026 Scott Morton\nAll rights reserved.',
+                    '© 2026 Scott Morton\nIndependent Developer',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
