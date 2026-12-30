@@ -25,13 +25,12 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-            <!-- flutter_sharing_intent: receive shared text, URLs, images, videos and any file.
-                 Replace */* with e.g. image/* or text/plain to accept fewer types. -->
+            <!-- flutter_sharing_intent: receive shared EPUB files only.
+                 MIME type filtering ensures MonoWord only appears in share sheet for EPUBs. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
-                <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="*/*" />
+                <data android:mimeType="application/epub+zip" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

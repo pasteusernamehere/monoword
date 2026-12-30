@@ -58,6 +58,16 @@ class ShareImportController extends Notifier<ShareImportState> {
       return;
     }
 
+    // Additional MIME type validation (safety net for apps that don't set correct types)
+    if (file.mimeType != null && 
+        !file.mimeType!.contains('epub') && 
+        !file.mimeType!.contains('zip')) {
+      state = state.copyWith(
+        error: 'Invalid file type. Only EPUB files are supported.',
+      );
+      return;
+    }
+
     // Show confirmation dialog
     state = state.copyWith(
       pendingFile: file,
