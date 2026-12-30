@@ -84,21 +84,23 @@ class EpubReaderController extends Notifier<EpubReaderState> {
   }
 
   final EpubParserService parserService = EpubParserService();
+
+  // The engine starts from the app's default WPM and pause config. The reader
+  // screen pushes the user's real settings in on its first build (see
+  // setWpm / setPauseConfig), so these initial values are never used for
+  // playback. Settings are deliberately not watched here: watching
+  // settingsControllerProvider would rebuild this provider - its state loads
+  // asynchronously from the database - and wipe any loaded book, leaving the
+  // reader stuck on its spinner.
   late final TimingEngine _timingEngine = TimingEngine(
-    wpm: _initialSettings.defaultWpm,
-    pauseConfig: _initialSettings.toPauseConfig(),
+    wpm: UserSettings().defaultWpm,
+    pauseConfig: PauseConfig.defaultConfig(),
   );
+
   AppDatabase get _db => ref.watch(databaseProvider);
   DocumentStorage get _documentStorage => ref.watch(documentStorageProvider);
   ProgressRepository get _progressRepository =>
       ref.watch(progressRepositoryProvider);
-
-  // NOTE: Settings are read once here and pushed live via setWpm /
-  // setPauseConfig from the reader screen instead of being watched. Watching
-  // settingsControllerProvider would rebuild this provider (its state loads
-  // asynchronously) and wipe any loaded book - leaving the reader stuck on its
-  // spinner.
-  UserSettings get _initialSettings => ref.read(settingsControllerProvider);
 
   StreamSubscription<TimingEvent>? _timingSubscription;
 
