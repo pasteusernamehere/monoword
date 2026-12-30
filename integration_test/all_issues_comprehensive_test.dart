@@ -127,9 +127,10 @@ void main() {
     final initialWordIndex = initialState.currentWordIndex;
     print('📖 Initial state: chapter=${initialState.currentChapterIndex}, word=$initialWordIndex');
 
-    // Advance words using skipForward method directly on controller
+    // Advance words using seekToWord method directly on controller
     final controller = container.read(epubReaderControllerProvider.notifier);
-    controller.skipForward(words: 50);
+    final targetWordIndex = initialWordIndex + 50;
+    await controller.seekToWord(targetWordIndex);
     await tester.pumpAndSettle();
     await tester.pump(Duration(milliseconds: 100));
     

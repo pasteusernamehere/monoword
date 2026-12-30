@@ -1,3 +1,4 @@
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,6 +7,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/platform/providers.dart';
 import '../../../core/storage/database_provider.dart';
+import '../../../app/router.dart';
 import '../../bookmarks/application/bookmark_controller.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
@@ -65,12 +67,10 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             final stopwatch = Stopwatch()..start();
             _coverImageBytes = await storage.loadDocument(bookData.coverImagePath!);
             stopwatch.stop();
-            // ignore: avoid_print
-            print('⏱️  Cover image loaded in ${stopwatch.elapsedMilliseconds}ms');
+            developer.log('Cover image loaded in ${stopwatch.elapsedMilliseconds}ms', name: 'ProductionReaderScreen');
           } catch (e) {
             // Cover load failed, continue without cover
-            // ignore: avoid_print
-            print('Failed to load cover image: $e');
+            developer.log('Failed to load cover image: $e', name: 'ProductionReaderScreen');
           }
         }
         
@@ -82,16 +82,14 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           return;
         }
         epubStopwatch.stop();
-        // ignore: avoid_print
-        print('⏱️  EPUB bytes loaded in ${epubStopwatch.elapsedMilliseconds}ms');
+        developer.log('EPUB bytes loaded in ${epubStopwatch.elapsedMilliseconds}ms', name: 'ProductionReaderScreen');
         
         // Parse the EPUB - with timing instrumentation
         final parseStopwatch = Stopwatch()..start();
         final parser = EpubParserService();
         final epubBook = await parser.parse(epubBytes);
         parseStopwatch.stop();
-        // ignore: avoid_print
-        print('⏱️  EPUB parsed in ${parseStopwatch.elapsedMilliseconds}ms');
+        developer.log('EPUB parsed in ${parseStopwatch.elapsedMilliseconds}ms', name: 'ProductionReaderScreen');
         
         // Load the book into the controller with its storage key so
         // lazy chapter loading can find the EPUB bytes, and with the
@@ -103,8 +101,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           databaseBookId: bookData.id,
         );
         loadBookStopwatch.stop();
-        // ignore: avoid_print
-        print('⏱️  Book loaded in ${loadBookStopwatch.elapsedMilliseconds}ms');
+        developer.log('Book loaded in ${loadBookStopwatch.elapsedMilliseconds}ms', name: 'ProductionReaderScreen');
         
         // Check if there's saved progress - if so, skip cover art page
         final savedProgress = await ref.read(progressRepositoryProvider).loadProgress(bookData.id);
@@ -121,8 +118,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         }
         
       } catch (e) {
-        // ignore: avoid_print
-        print('Error loading book: $e');
+        developer.log('Error loading book: $e', name: 'ProductionReaderScreen');
         _failLoad('Error loading book: $e');
       }
     });
@@ -131,28 +127,13 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
   /// Marks the load as failed so the UI shows an error instead of spinning
   /// forever. Called on any early-return or exception path in initState.
   void _failLoad(String message) {
-    // ignore: avoid_print
-    print('Book load failed: $message');
+    developer.log('Book load failed: $message', name: 'ProductionReaderScreen');
     if (mounted) {
       setState(() {
         _showCover = false;
         _loadError = message;
       });
     }
-  }
-
-  /// Apply appearance settings (theme, colors, orientation, keep awake).
-  void _applyAppearanceSettings(UserSettings settings) {
-    // Note: These settings are applied but their actual effects depend on
-    // the app's root widget and platform plugins. This method documents
-    // where they would be wired in a full implementation.
-    
-    // themeMode: Would set MaterialApp.themeMode
-    // backgroundColor/textColor: Would be used in Scaffold/OrpWordDisplay
-    // screenOrientation: Would call SystemChrome.setPreferredOrientations()
-    // keepScreenAwake: Would call WakelockPlus.enable()/disable()
-    // showReaderControls: Would control PlaybackControls visibility
-    // autoResumeEnabled: Would control resume behavior in controller
   }
 
   @override
@@ -171,9 +152,6 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           previous.toPauseConfig() != next.toPauseConfig()) {
         controller.setPauseConfig(next.toPauseConfig());
       }
-      
-      // Apply appearance settings changes.
-      _applyAppearanceSettings(next);
     });
 
     // Apply current settings once on first build too, in case the settings
@@ -182,9 +160,6 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
     final controller = ref.read(epubReaderControllerProvider.notifier);
     controller.setWpm(settings.defaultWpm);
     controller.setPauseConfig(settings.toPauseConfig());
-    
-    // Apply appearance settings on first build.
-    _applyAppearanceSettings(settings);
 
     // Show loading state while determining whether to show cover or reader
     if (_showCover == null) {
@@ -199,7 +174,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.arrow_back),
-            onPressed: () => context.go('/'),
+            onPressed: () => context.goNamed(RouteNames.library),
             tooltip: 'Back to Library',
           ),
         ),
@@ -230,7 +205,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 ),
                 const SizedBox(height: 24),
                 FilledButton(
-                  onPressed: () => context.go('/'),
+                  onPressed: () => context.goNamed(RouteNames.library),
                   child: const Text('Back to Library'),
                 ),
               ],
@@ -333,7 +308,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 icon: Icon(Icons.arrow_back, color: Theme.of(context).colorScheme.onSurface),
                 onPressed: () {
                   // Navigate back to library using go_router
-                  context.go('/');
+                  context.goNamed(RouteNames.library);
                 },
                 tooltip: 'Back to Library',
                 style: IconButton.styleFrom(
@@ -450,7 +425,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
             IconButton(
               icon: Icon(Icons.settings, color: Theme.of(context).colorScheme.onSurface),
               onPressed: () {
-                context.push('/settings');
+                context.pushNamed(RouteNames.settings);
               },
               tooltip: 'Settings',
             ),
@@ -671,7 +646,10 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
           IconButton(
             icon: const Icon(Icons.bookmarks, size: 28),
             onPressed: () {
-              context.push('/bookmarks/${widget.bookId}');
+              context.pushNamed(
+                RouteNames.bookmarks,
+                pathParameters: {'bookId': widget.bookId},
+              );
             },
             tooltip: 'View Bookmarks',
             iconSize: 28,

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/utilities/date_formatter.dart';
 import '../application/statistics_controller.dart';
 
 /// Dashboard screen displaying reading statistics.
@@ -155,7 +156,7 @@ class StatisticsScreen extends ConsumerWidget {
               '${_formatNumber(session.wordsPresented)} words • $durationText',
             ),
             Text(
-              _formatTimestamp(session.endTime),
+              DateFormatter.formatTimestamp(session.endTime),
               style: Theme.of(context).textTheme.bodySmall
                   ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -190,18 +191,4 @@ class StatisticsScreen extends ConsumerWidget {
     }
   }
 
-  String _formatTimestamp(DateTime timestamp) {
-    final now = DateTime.now();
-    final difference = now.difference(timestamp);
-
-    if (difference.inDays == 0) {
-      return 'Today at ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
-    } else if (difference.inDays == 1) {
-      return 'Yesterday';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
-    } else {
-      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
-    }
-  }
 }

@@ -128,7 +128,7 @@ void main() {
 
     // Advance to word 50
     final controller = container.read(epubReaderControllerProvider.notifier);
-    controller.skipForward(words: 50);
+    await controller.seekToWord(50);
     await tester.pumpAndSettle();
     
     final advancedState = container.read(epubReaderControllerProvider);

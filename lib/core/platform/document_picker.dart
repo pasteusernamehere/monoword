@@ -24,9 +24,4 @@ abstract class DocumentPicker {
   ///
   /// Returns null if the user cancels the picker.
   Future<PickedFile?> pickEpub();
-
-  /// Pick multiple EPUB files from the device.
-  ///
-  /// Returns an empty list if the user cancels the picker.
-  Future<List<PickedFile>> pickMultipleEpubs();
 }

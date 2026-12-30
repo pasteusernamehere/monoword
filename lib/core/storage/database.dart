@@ -80,30 +80,35 @@ class AppDatabase extends _$AppDatabase {
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
   
   Future<void> deleteBook(int id) async {
-    // Delete related progress, bookmarks, and sessions first (foreign key constraints)
-    await (delete(readingProgress)..where((t) => t.bookId.equals(id))).go();
-    await (delete(bookmarks)..where((t) => t.bookId.equals(id))).go();
-    await (delete(readingSessions)..where((t) => t.bookId.equals(id))).go();
-    
-    // Delete the book
-    await (delete(books)..where((t) => t.id.equals(id))).go();
+    await transaction(() async {
+      // Delete related progress, bookmarks, and sessions first (foreign key constraints)
+      await (delete(readingProgress)..where((t) => t.bookId.equals(id))).go();
+      await (delete(bookmarks)..where((t) => t.bookId.equals(id))).go();
+      await (delete(readingSessions)..where((t) => t.bookId.equals(id))).go();
+      
+      // Delete the book
+      await (delete(books)..where((t) => t.id.equals(id))).go();
+    });
   }
 
   // Progress
   Future<ReadingProgressData?> getProgress(int bookId) async {
-    final results = await (select(readingProgress)
+    final result = await (select(readingProgress)
           ..where((t) => t.bookId.equals(bookId))
-          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)]))
-        .get();
-    return results.isEmpty ? null : results.first;
+          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
+          ..limit(1))
+        .getSingleOrNull();
+    return result;
   }
   
   Future<int> saveProgress(ReadingProgressCompanion progress) async {
-    // Delete any existing progress for this book to ensure only one entry per book
-    await (delete(readingProgress)..where((t) => t.bookId.equals(progress.bookId.value))).go();
-    
-    // Insert the new progress
-    return into(readingProgress).insert(progress);
+    return await transaction(() async {
+      // Delete any existing progress for this book to ensure only one entry per book
+      await (delete(readingProgress)..where((t) => t.bookId.equals(progress.bookId.value))).go();
+      
+      // Insert the new progress
+      return into(readingProgress).insert(progress);
+    });
   }
 
   // Bookmarks
@@ -111,6 +116,9 @@ class AppDatabase extends _$AppDatabase {
       (select(bookmarks)..where((t) => t.bookId.equals(bookId))).get();
   Future<int> addBookmark(BookmarksCompanion bookmark) =>
       into(bookmarks).insert(bookmark);
+  Future<void> updateBookmarkDescription(int id, String? description) =>
+      (update(bookmarks)..where((t) => t.id.equals(id)))
+          .write(BookmarksCompanion(description: Value(description)));
   Future<void> deleteBookmark(int id) =>
       (delete(bookmarks)..where((t) => t.id.equals(id))).go();
 

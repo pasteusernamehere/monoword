@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../epub_import/application/import_controller.dart';
+import '../../../app/router.dart';
 import '../application/library_controller.dart';
 import 'book_card.dart';
 
@@ -41,7 +42,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           IconButton(
             icon: Icon(Icons.settings, color: Theme.of(context).colorScheme.onSurface),
             onPressed: () {
-              context.push('/settings');
+              context.pushNamed(RouteNames.settings);
             },
             tooltip: 'Settings',
           ),
@@ -140,7 +141,10 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       books: state.books,
       onBookTap: (book) {
         // Navigate to reader screen (push onto stack so back button works)
-        context.push('/reader/${book.id}');
+        context.pushNamed(
+          RouteNames.reader,
+          pathParameters: {'bookId': book.id},
+        );
       },
     );
   }
@@ -158,7 +162,7 @@ class BookGridView extends StatelessWidget {
     return GridView.builder(
       padding: const EdgeInsets.all(16.0),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: MediaQuery.of(context).size.width ~/ 180,
+        crossAxisCount: (MediaQuery.of(context).size.width ~/ 180).clamp(1, 10),
         childAspectRatio: 0.5,
         crossAxisSpacing: 16.0,
         mainAxisSpacing: 16.0,

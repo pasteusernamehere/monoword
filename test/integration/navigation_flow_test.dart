@@ -135,21 +135,4 @@ void main() {
       // but we've verified the code change from 'Back to Library' to 'Back'.
     });
   });
-
-  group('Navigation Flow - Code Verification', () {
-    test('settings screen uses context.pop() not context.go()', () {
-      // This test verifies the code change was made correctly.
-      // The settings_screen.dart file should now use:
-      //   context.pop();
-      // instead of:
-      //   context.go('/');
-      
-      // We verify this by checking the file content directly.
-      // In a real scenario, you might use a code analysis tool or
-      // simply rely on the integration tests above.
-      
-      // For now, we'll just document that the fix has been applied.
-      expect(true, isTrue); // Placeholder - the actual fix is in the code
-    });
-  });
 }

@@ -119,8 +119,10 @@ class BookmarkController extends StateNotifier<List<Bookmark>> {
     int bookmarkId,
     String? description,
   ) async {
-    // We need an update method in AppDatabase
-    // For now, we'll use the StateNotifier state to keep UI responsive
+    // Update in database
+    await _db.updateBookmarkDescription(bookmarkId, description);
+    
+    // Update in-memory state to keep UI responsive
     state = state.map((bookmark) {
       if (bookmark.id == bookmarkId) {
         return bookmark.copyWith(description: description);

@@ -86,35 +86,6 @@ void main() {
     });
   });
 
-  group('Word-Level Resume State Management', () {
-    // Note: These tests require full controller initialization which is complex
-    // The integration test (word_resume_state_verification_test.dart) verifies
-    // the actual functionality on the device with real EPUB files
-    
-    test('skipForward logic is correct', () {
-      // The skipForward method updates the word index and saves progress:
-      // void skipForward({int words = 10}) {
-      //   final newIndex = (state.currentWordIndex + words).clamp(0, state.currentText.length);
-      //   state = state.copyWith(currentWordIndex: newIndex);
-      //   _saveProgress();  // Saves progress immediately
-      // }
-      
-      expect(true, isTrue); // Logic verification
-    });
-
-    test('pauseReading saves progress to database', () {
-      // The pauseReading method returns Future<void> and awaits _saveProgress():
-      // Future<void> pauseReading() async {
-      //   _timingEngine.pause();
-      //   state = state.copyWith(isReading: false);
-      //   await _saveProgress();  // Awaits the save operation
-      //   await _recordSessionIfComplete();
-      // }
-      
-      expect(true, isTrue); // Logic verification
-    });
-  });
-
   group('Settings Page Back Button', () {
     testWidgets('settings back button uses context.pop() for navigation', (WidgetTester tester) async {
       final db = AppDatabase.forTesting();
