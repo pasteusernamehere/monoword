@@ -48,10 +48,6 @@ app.*.map.json
 # Widget Preview related
 .widget_preview/
 
-# Test fixtures - large binary files
-test/fixtures/epubs/*.epub
-!test/fixtures/epubs/.gitkeep
-
 # Android signing configuration - NEVER commit these!
 android/key.properties
 *.jks
@@ -73,3 +69,12 @@ android/local.properties
 *.sqlite-shm
 *.sqlite-wal
 
+# Test fixtures - EPUB files for testing
+# These are small (< 50KB total) and essential for tests to run
+# Committed to ensure tests work immediately after cloning
+test/fixtures/epubs/*.epub
+!test/fixtures/epubs/.gitkeep
+!test/fixtures/epubs/alice_in_wonderland.epub
+!test/fixtures/epubs/original_test_book.epub
+!test/fixtures/epubs/moby_dick.epub
+!test/fixtures/epubs/multilingual_*.epub
