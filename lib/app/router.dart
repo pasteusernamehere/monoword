@@ -7,6 +7,7 @@ import '../features/settings/presentation/about_screen.dart';
 import '../features/reader/presentation/production_reader_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_list_screen.dart';
 import '../features/reading_statistics/presentation/statistics_screen.dart';
+import '../main.dart' show rootNavigatorKey;
 
 /// Route name constants for navigation throughout the app.
 class RouteNames {
@@ -30,6 +31,7 @@ class RouteNames {
 GoRouter createRouter() {
   return GoRouter(
     initialLocation: '/',
+    navigatorKey: rootNavigatorKey,
     errorBuilder: (context, state) => const ErrorScreen(),
     routes: [
       GoRoute(

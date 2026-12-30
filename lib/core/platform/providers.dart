@@ -7,7 +7,9 @@ import 'package:path/path.dart' as p;
 
 import 'document_picker.dart';
 import 'document_storage.dart';
+import 'shared_file_receiver.dart';
 import 'implementations/native_document_picker.dart';
+import 'implementations/flutter_sharing_intent_receiver.dart';
 
 /// Real implementation of DocumentStorage using the file system.
 class FileSystemDocumentStorage implements DocumentStorage {
@@ -112,4 +114,19 @@ final documentPickerProvider = Provider<DocumentPicker>((ref) {
 /// Uses real file system storage implementation.
 final documentStorageProvider = Provider<DocumentStorage>((ref) {
   return FileSystemDocumentStorage();
+});
+
+/// Provider for the shared file receiver.
+///
+/// Uses flutter_sharing_intent implementation by default.
+/// Can be overridden in tests with a mock implementation.
+final sharedFileReceiverProvider = Provider<SharedFileReceiver>((ref) {
+  final receiver = FlutterSharingIntentReceiver();
+  
+  // Ensure cleanup when provider is disposed
+  ref.onDispose(() {
+    receiver.dispose();
+  });
+  
+  return receiver;
 });
