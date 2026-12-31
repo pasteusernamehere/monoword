@@ -12,11 +12,8 @@ class ShareImportDialog extends ConsumerWidget {
     final state = ref.watch(shareImportControllerProvider);
     final controller = ref.read(shareImportControllerProvider.notifier);
 
-    if (!state.showConfirmationDialog || state.pendingFile == null) {
-      return const SizedBox.shrink();
-    }
-
-    final fileName = state.pendingFile!.name;
+    final fileName = state.pendingFile?.name;
+    if (fileName == null) return const SizedBox.shrink();
 
     return AlertDialog(
       title: const Text('Import Book?'),

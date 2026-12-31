@@ -7,11 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'app/router.dart';
 import 'app/theme/app_theme.dart';
 import 'features/settings/application/settings_controller.dart';
-import 'features/epub_import/application/share_import_controller.dart';
-import 'features/epub_import/presentation/share_import_dialog.dart';
-
-// Global navigator key for showing dialogs from anywhere
-final rootNavigatorKey = GlobalKey<NavigatorState>();
+import 'features/epub_import/presentation/share_import_listener.dart';
 
 // Provider to hold the router instance so it persists across rebuilds
 final routerProvider = Provider<GoRouter>((ref) {
@@ -55,6 +51,8 @@ List<DeviceOrientation> preferredOrientations(String setting) =>
         ],
       _ => DeviceOrientation.values,
     };
+
+final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
 class MonoWordApp extends ConsumerWidget {
   const MonoWordApp({super.key});
@@ -160,72 +158,14 @@ class MonoWordApp extends ConsumerWidget {
       darkTheme: darkTheme,
       themeMode: themeMode,
       routerConfig: router,
+      scaffoldMessengerKey: _messengerKey,
       builder: (context, child) {
-        // Wrap with ShareImportListener to handle shared files
-        // This must be inside MaterialApp but the listener uses PostFrameCallback
-        return ShareImportListener(child: child!);
+        return ShareImportListener(
+          navigatorKey: rootNavigatorKey,
+          messengerKey: _messengerKey,
+          child: child!,
+        );
       },
     );
-  }
-}
-
-/// Widget that listens for share import events and shows the dialog.
-///
-/// Uses PostFrameCallback and rootNavigatorKey to defer dialog showing 
-/// until after the first frame, ensuring the Navigator is available.
-class ShareImportListener extends ConsumerStatefulWidget {
-  const ShareImportListener({super.key, required this.child});
-
-  final Widget child;
-
-  @override
-  ConsumerState<ShareImportListener> createState() => _ShareImportListenerState();
-}
-
-class _ShareImportListenerState extends ConsumerState<ShareImportListener> {
-  bool _dialogShown = false;
-  BuildContext? _dialogContext;
-
-  @override
-  void initState() {
-    super.initState();
-    
-    // Listen for share import state changes
-    ref.listenManual<ShareImportState>(
-      shareImportControllerProvider,
-      (previous, next) {
-        if (next.showConfirmationDialog && !_dialogShown) {
-          _dialogShown = true;
-          
-          // Defer dialog until after the frame is complete
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted && rootNavigatorKey.currentState != null) {
-              showDialog(
-                context: rootNavigatorKey.currentContext!,
-                barrierDismissible: false,
-                builder: (context) {
-                  _dialogContext = context;
-                  return const ShareImportDialog();
-                },
-              ).then((_) {
-                // Reset flag when dialog is dismissed
-                _dialogShown = false;
-                _dialogContext = null;
-              });
-            }
-          });
-        } else if (!next.showConfirmationDialog && _dialogShown && _dialogContext != null) {
-          // Dialog should be closed but isn't - pop it
-          Navigator.of(_dialogContext!).pop();
-          _dialogShown = false;
-          _dialogContext = null;
-        }
-      },
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return widget.child;
   }
 }

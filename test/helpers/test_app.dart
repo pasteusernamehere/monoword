@@ -39,12 +39,6 @@ class FakeDocumentPicker implements DocumentPicker {
 class NoSharedFiles implements SharedFileReceiver {
   @override
   Stream<SharedFile> get sharedFiles => const Stream.empty();
-
-  @override
-  Future<SharedFile?> getInitialSharedFile() async => null;
-
-  @override
-  void dispose() {}
 }
 
 /// The real [MonoWordApp] on an in-memory database and file store.

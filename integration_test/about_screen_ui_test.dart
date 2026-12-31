@@ -21,7 +21,7 @@ void main() {
     print('\n=== ABOUT SCREEN NAVIGATION TEST ===');
 
     final db = AppDatabase.forTesting();
-    final router = createTestRouter();
+    final router = createRouter();
 
     await tester.pumpWidget(
       ProviderScope(

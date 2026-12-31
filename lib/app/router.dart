@@ -7,7 +7,9 @@ import '../features/settings/presentation/about_screen.dart';
 import '../features/reader/presentation/production_reader_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_list_screen.dart';
 import '../features/reading_statistics/presentation/statistics_screen.dart';
-import '../main.dart' show rootNavigatorKey;
+
+/// The app's navigator, for dialogs that are not opened from a screen.
+final rootNavigatorKey = GlobalKey<NavigatorState>();
 
 /// Route name constants for navigation throughout the app.
 class RouteNames {
@@ -80,11 +82,6 @@ GoRouter createRouter() {
       ),
     ],
   );
-}
-
-/// Creates a test router for unit tests.
-GoRouter createTestRouter() {
-  return createRouter();
 }
 
 /// Simple error screen shown when a route is not found.

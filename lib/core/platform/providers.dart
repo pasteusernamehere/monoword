@@ -121,12 +121,5 @@ final documentStorageProvider = Provider<DocumentStorage>((ref) {
 /// Uses flutter_sharing_intent implementation by default.
 /// Can be overridden in tests with a mock implementation.
 final sharedFileReceiverProvider = Provider<SharedFileReceiver>((ref) {
-  final receiver = FlutterSharingIntentReceiver();
-  
-  // Ensure cleanup when provider is disposed
-  ref.onDispose(() {
-    receiver.dispose();
-  });
-  
-  return receiver;
+  return FlutterSharingIntentReceiver();
 });
