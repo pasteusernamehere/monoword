@@ -22,14 +22,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    // Support all device orientations (portrait and landscape)
-    await SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
-
     // Initialize ICU4X with the lean binary, loading per-locale segmentation
     // data from assets/icu/*.postcard. The 'und' postcard carries the
     // locale-independent segmentation dictionaries; individual locales are
@@ -47,6 +39,23 @@ Future<void> main() async {
   runApp(const ProviderScope(child: MonoWordApp()));
 }
 
+/// The orientations allowed by the "Screen Orientation" setting.
+///
+/// Until a setting is applied the platform default is used, which already
+/// allows every orientation.
+List<DeviceOrientation> preferredOrientations(String setting) =>
+    switch (setting) {
+      'Portrait' => const [
+          DeviceOrientation.portraitUp,
+          DeviceOrientation.portraitDown,
+        ],
+      'Landscape' => const [
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ],
+      _ => DeviceOrientation.values,
+    };
+
 class MonoWordApp extends ConsumerWidget {
   const MonoWordApp({super.key});
 
@@ -55,6 +64,13 @@ class MonoWordApp extends ConsumerWidget {
     // Watch the router provider so it persists across rebuilds
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
+
+    ref.listen(
+      settingsControllerProvider.select((s) => s.screenOrientation),
+      (_, setting) => SystemChrome.setPreferredOrientations(
+        preferredOrientations(setting),
+      ),
+    );
     
     // Determine theme based on unified theme selection
     ThemeData lightTheme;

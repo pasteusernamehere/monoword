@@ -97,7 +97,7 @@ class SettingsController extends Notifier<UserSettings> {
     return const UserSettings();
   }
 
-  AppDatabase get _db => ref.watch(databaseProvider);
+  AppDatabase get _db => ref.read(databaseProvider);
 
   /// Initialize settings asynchronously after construction.
   Future<void> _initializeAsync() async {
@@ -113,35 +113,45 @@ class SettingsController extends Notifier<UserSettings> {
     state = settings;
   }
 
-  /// Helper to fetch and parse settings from the DB.
+  /// Reads every setting, using the default for missing or unreadable values.
   Future<UserSettings> _fetchSettings() async {
-    Future<String?> getS(String key) => _db.getSetting(key);
+    const defaults = UserSettings();
+
+    Future<String> text(String key, String fallback) async =>
+        await _db.getSetting(key) ?? fallback;
+    Future<double> number(String key, double fallback) async =>
+        double.tryParse(await _db.getSetting(key) ?? '') ?? fallback;
+    Future<bool> flag(String key, bool fallback) async =>
+        bool.tryParse(await _db.getSetting(key) ?? '') ?? fallback;
 
     return UserSettings(
-      defaultWpm: int.tryParse(await getS('defaultWpm') ?? '300') ?? 300,
-      fontSize: double.tryParse(await getS('fontSize') ?? '24.0') ?? 24.0,
-      fontFamily: await getS('fontFamily') ?? 'System',
+      defaultWpm:
+          (await number('defaultWpm', defaults.defaultWpm.toDouble())).round(),
+      fontSize: await number('fontSize', defaults.fontSize),
+      fontFamily: await text('fontFamily', defaults.fontFamily),
       commaMultiplier:
-          double.tryParse(await getS('commaMultiplier') ?? '1.5') ?? 1.5,
+          await number('commaMultiplier', defaults.commaMultiplier),
       periodMultiplier:
-          double.tryParse(await getS('periodMultiplier') ?? '2.0') ?? 2.0,
-      questionMarkMultiplier:
-          double.tryParse(await getS('questionMarkMultiplier') ?? '2.0') ?? 2.0,
+          await number('periodMultiplier', defaults.periodMultiplier),
+      questionMarkMultiplier: await number(
+          'questionMarkMultiplier', defaults.questionMarkMultiplier),
       exclamationMultiplier:
-          double.tryParse(await getS('exclamationMultiplier') ?? '2.0') ?? 2.0,
+          await number('exclamationMultiplier', defaults.exclamationMultiplier),
       semicolonMultiplier:
-          double.tryParse(await getS('semicolonMultiplier') ?? '1.75') ?? 1.75,
+          await number('semicolonMultiplier', defaults.semicolonMultiplier),
       colonMultiplier:
-          double.tryParse(await getS('colonMultiplier') ?? '1.5') ?? 1.5,
+          await number('colonMultiplier', defaults.colonMultiplier),
       paragraphMultiplier:
-          double.tryParse(await getS('paragraphMultiplier') ?? '3.0') ?? 3.0,
-      autoResumeEnabled: (await getS('autoResumeEnabled') == 'true'),
-      screenOrientation: await getS('screenOrientation') ?? 'System',
-      keepScreenAwake: (await getS('keepScreenAwake')) != 'false', // Default to true
-      backgroundColor: await getS('backgroundColor') ?? '#FFFFFF',
-      textColor: await getS('textColor') ?? '#000000',
-      themeMode: await getS('themeMode') ?? 'System',
-      themeFamily: await getS('themeFamily') ?? 'Default',
+          await number('paragraphMultiplier', defaults.paragraphMultiplier),
+      autoResumeEnabled:
+          await flag('autoResumeEnabled', defaults.autoResumeEnabled),
+      screenOrientation:
+          await text('screenOrientation', defaults.screenOrientation),
+      keepScreenAwake: await flag('keepScreenAwake', defaults.keepScreenAwake),
+      backgroundColor: await text('backgroundColor', defaults.backgroundColor),
+      textColor: await text('textColor', defaults.textColor),
+      themeMode: await text('themeMode', defaults.themeMode),
+      themeFamily: await text('themeFamily', defaults.themeFamily),
     );
   }
 
