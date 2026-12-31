@@ -7,8 +7,9 @@ import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/reader/application/epub_reader_controller.dart';
+import 'package:monoword/features/settings/application/settings_controller.dart';
 
-import '../mocks/in_memory_document_storage.dart';
+import '../helpers/fakes.dart';
 
 EpubBook book(List<String> bodies, {String? language, List<String>? titles}) =>
     EpubBook(
@@ -46,6 +47,10 @@ void main() {
     addTearDown(container.dispose);
     controller = container.read(epubReaderControllerProvider.notifier);
   });
+
+  Future<void> setWpm(int wpm) => container
+      .read(settingsControllerProvider.notifier)
+      .update(UserSettings(defaultWpm: wpm));
 
   Future<void> saveProgress({required int chapter, required int word}) =>
       db.saveProgress(
@@ -197,9 +202,19 @@ void main() {
   });
 
   group('playback', () {
+    // Database work is real and stands still in fake time.
+    Future<void> load(WidgetTester tester, String text, {int wpm = 600}) =>
+        tester.runAsync(() async {
+          await pumpEventQueue();
+          await setWpm(wpm);
+          await controller.loadBook(book(['<p>$text</p>']), databaseBookId: 1);
+        });
+
+    Future<int?> savedWord(WidgetTester tester) => tester
+        .runAsync(() async => (await db.getProgress(1))!.wordIndex);
+
     testWidgets('stops at the end of the chapter and saves', (tester) async {
-      await controller.loadBook(book(['<p>a b c</p>']), databaseBookId: 1);
-      controller.setWpm(600);
+      await load(tester, 'a b c');
       controller.startReading();
       expect(state().isReading, isTrue);
 
@@ -210,14 +225,11 @@ void main() {
 
       expect(state().isReading, isFalse);
       expect(state().currentWordIndex, 2);
-      expect((await db.getProgress(1))!.wordIndex, 2);
+      expect(await savedWord(tester), 2);
     });
 
     testWidgets('changing the speed applies while playing', (tester) async {
-      await controller.loadBook(
-        book(['<p>${List.filled(200, 'word').join(' ')}</p>']),
-        databaseBookId: 1,
-      );
+      await load(tester, 'word ' * 200, wpm: 120);
       Future<int> wordsIn3Seconds() async {
         final start = state().currentWordIndex;
         for (var i = 0; i < 30; i++) {
@@ -226,10 +238,9 @@ void main() {
         return state().currentWordIndex - start;
       }
 
-      controller.setWpm(120);
       controller.startReading();
       final slow = await wordsIn3Seconds();
-      controller.setWpm(600);
+      await tester.runAsync(() => setWpm(600));
       final fast = await wordsIn3Seconds();
       expect(slow, inInclusiveRange(4, 7));
       expect(fast, greaterThan(slow * 3));
@@ -237,11 +248,7 @@ void main() {
     });
 
     testWidgets('pausing keeps the position and saves it', (tester) async {
-      await controller.loadBook(
-        book(['<p>${List.filled(50, 'word').join(' ')}</p>']),
-        databaseBookId: 1,
-      );
-      controller.setWpm(600);
+      await load(tester, 'word ' * 50);
       controller.startReading();
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
@@ -254,7 +261,7 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       expect(state().isReading, isFalse);
       expect(state().currentWordIndex, reached);
-      expect((await db.getProgress(1))!.wordIndex, reached);
+      expect(await savedWord(tester), reached);
     });
   });
 

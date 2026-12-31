@@ -1,18 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Custom color schemes for the RSVP Reader application.
-///
-/// Uses proven color schemes optimized for extended reading sessions,
-/// based on research from e-reader applications and accessibility guidelines.
+/// The app's own colors: warm paper tones by day, soft greys by night.
 class ColorSchemes {
-  // Seed color: Warm sepia/brown for a calm, paper-like reading experience
-  // Based on Kindle and iBooks default reading themes
-  static const Color seedColor = Color(0xFF8D6E63); // Brown 400
-
-  /// Light color scheme optimized for daytime reading
-  ///
-  /// Uses warm, paper-like tones to reduce eye strain during extended reading.
-  /// Based on WCAG AA contrast standards (minimum 4.5:1 for normal text).
   static ColorScheme light() {
     return const ColorScheme(
       brightness: Brightness.light,
@@ -66,11 +55,6 @@ class ColorSchemes {
     );
   }
 
-  /// Dark color scheme optimized for extended reading sessions
-  ///
-  /// Uses dark, low-contrast tones to minimize eye strain in low-light conditions.
-  /// Based on research showing dark themes reduce eye fatigue by 30-40% during
-  /// extended reading sessions (PMC studies on digital reading).
   static ColorScheme dark() {
     return const ColorScheme(
       brightness: Brightness.dark,
@@ -122,54 +106,4 @@ class ColorSchemes {
       scrim: Color(0xFF000000),
     );
   }
-
-  /// Reading-optimized color presets for user customization
-  ///
-  /// These are proven color combinations from successful e-reader applications
-  /// and research on reading comfort.
-}
-
-/// Reading-optimized color presets for user customization.
-///
-/// These are proven color combinations from successful e-reader applications
-/// and research on reading comfort. Based on Kindle and Kobo defaults.
-class ReadingPresets {
-  /// Standard white background (Kindle default, maximum contrast)
-  /// Best for: Bright environments, users preferring standard reading experience
-  static const String highContrastLight = '#FFFFFF'; // Pure white (Kindle default)
-  
-  /// Classic paper-like light theme (like physical books)
-  /// Best for: Daytime reading, print-like experience
-  static const String classicPaper = '#FFF8E1'; // Warm cream
-  
-  /// Soft sepia theme (reduces blue light)
-  /// Best for: Extended reading sessions, sensitive eyes
-  static const String softSepia = '#F4E8D6'; // Light sepia
-  
-  /// Kindle-style black background (dark mode default)
-  /// Best for: Night reading, dark environments, OLED screens
-  static const String trueBlack = '#000000'; // Pure black (Kindle dark mode)
-  
-  /// Dark mode with slight grey (reduces halation)
-  /// Best for: Users who find pure black too harsh
-  static const String darkMode = '#1A1A1A'; // Very dark grey
-  
-  /// Dark sepia theme (warm dark mode)
-  /// Best for: Users who prefer warm tones in dark mode
-  static const String darkSepia = '#2B2416'; // Dark warm brown
-}
-
-/// Default text colors optimized for each background.
-class TextColors {
-  /// Pure black text for white backgrounds (Kindle default, maximum contrast)
-  static const String highContrastDark = '#000000'; // Pure black
-  
-  /// Dark grey text for light backgrounds (reduces glare slightly)
-  static const String darkText = '#212121'; // Dark grey
-  
-  /// Pure white text for black backgrounds (Kindle dark mode default)
-  static const String highContrastLight = '#FFFFFF'; // Pure white
-  
-  /// Light grey text for dark backgrounds (reduces glare)
-  static const String lightText = '#E0E0E0'; // Light grey
 }

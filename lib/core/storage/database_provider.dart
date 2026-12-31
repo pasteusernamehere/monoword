@@ -8,8 +8,7 @@ import 'database.dart';
 final databaseProvider = Provider<AppDatabase>((ref) {
   final db = AppDatabase();
 
-  // Ensure the database is closed when the provider is disposed.
-  ref.onDispose(() => db.closeDatabase());
+  ref.onDispose(db.close);
 
   return db;
 });

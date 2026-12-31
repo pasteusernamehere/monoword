@@ -1,13 +1,12 @@
-import 'dart:async';
 import 'dart:developer' as developer;
+import 'dart:ui' show TextDirection;
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:icu_kit/icu_kit.dart';
 
-import '../../../core/i18n/language_profile.dart';
+import '../../../core/i18n/language_detector.dart';
 import '../../../core/models/epub_book.dart';
-import '../../../core/models/pause_config.dart';
+import '../../../core/models/tokenized_word.dart';
 import '../../../core/services/html_to_text.dart';
 import '../../../core/services/timing_engine.dart';
 import '../../../core/services/word_tokenizer.dart';
@@ -25,7 +24,7 @@ class EpubReaderState {
     required this.currentChapterIndex,
     required this.currentWordIndex,
     required this.isReading,
-    this.currentText = '',
+    this.textDirection = TextDirection.ltr,
     this.storageKey,
     this.databaseBookId,
     this.tokenizedWords = const [],
@@ -35,16 +34,36 @@ class EpubReaderState {
   final int currentChapterIndex;
   final int currentWordIndex;
   final bool isReading;
-  final String currentText;
-  
+
+  /// The direction in which the current chapter's language is written.
+  final TextDirection textDirection;
+
   /// Storage key for loading EPUB bytes (needed for lazy chapter loading)
   final String? storageKey;
 
   /// The actual database row ID of the book (used for progress and bookmarks).
   final int? databaseBookId;
 
-  /// Tokenized words for the current chapter (matches timing engine's word list).
+  /// The words of the current chapter.
   final List<TokenizedWord> tokenizedWords;
+
+  /// The next chapter that is not a cover page, or null at the end.
+  int? get nextChapterIndex => _readableChapter(currentChapterIndex, 1);
+
+  /// The previous chapter that is not a cover page, or null at the start.
+  int? get previousChapterIndex => _readableChapter(currentChapterIndex, -1);
+
+  int? _readableChapter(int from, int step) {
+    final chapters = book?.chapters ?? const [];
+    for (var i = from + step; i >= 0 && i < chapters.length; i += step) {
+      if (!chapters[i].isCover) return i;
+    }
+    return null;
+  }
+
+  /// The word on screen, or an empty string in a chapter without words.
+  String get currentWord =>
+      tokenizedWords.isEmpty ? '' : tokenizedWords[currentWordIndex].text;
 
   /// How far through the current chapter the reader is (0 to 100).
   ///
@@ -72,7 +91,7 @@ class EpubReaderState {
     int? currentChapterIndex,
     int? currentWordIndex,
     bool? isReading,
-    String? currentText,
+    TextDirection? textDirection,
     String? storageKey,
     int? databaseBookId,
     List<TokenizedWord>? tokenizedWords,
@@ -82,7 +101,7 @@ class EpubReaderState {
       currentChapterIndex: currentChapterIndex ?? this.currentChapterIndex,
       currentWordIndex: currentWordIndex ?? this.currentWordIndex,
       isReading: isReading ?? this.isReading,
-      currentText: currentText ?? this.currentText,
+      textDirection: textDirection ?? this.textDirection,
       storageKey: storageKey ?? this.storageKey,
       databaseBookId: databaseBookId ?? this.databaseBookId,
       tokenizedWords: tokenizedWords ?? this.tokenizedWords,
@@ -94,12 +113,25 @@ class EpubReaderState {
 ///
 /// Manages the flow: EPUB → HTML → text → tokenize → timing engine → display
 class EpubReaderController extends Notifier<EpubReaderState> {
+  final _parser = EpubParserService();
+
+  late final _engine = TimingEngine(
+    onWord: _showWord,
+    onFinished: pauseReading,
+  );
+
+  DocumentStorage get _documentStorage => ref.read(documentStorageProvider);
+  AppDatabase get _db => ref.read(databaseProvider);
+
   @override
   EpubReaderState build() {
-    // Cancel the timing subscription when this provider is disposed.
-    ref.onDispose(() {
-      _stopPlayback();
-      _timingEngine.dispose();
+    ref.onDispose(_engine.stop);
+
+    // Listening, not watching: a rebuild would close the open book.
+    ref.listen(settingsControllerProvider, fireImmediately: true, (_, next) {
+      _engine
+        ..wpm = next.defaultWpm
+        ..pauses = next.pauses;
     });
 
     return const EpubReaderState(
@@ -108,32 +140,6 @@ class EpubReaderController extends Notifier<EpubReaderState> {
       currentWordIndex: 0,
       isReading: false,
     );
-  }
-
-  final EpubParserService parserService = EpubParserService();
-
-  // The engine starts from the app's default WPM and pause config. The reader
-  // screen pushes the user's real settings in on its first build (see
-  // setWpm / setPauseConfig), so these initial values are never used for
-  // playback. Settings are deliberately not watched here: watching
-  // settingsControllerProvider would rebuild this provider - its state loads
-  // asynchronously from the database - and wipe any loaded book, leaving the
-  // reader stuck on its spinner.
-  late final TimingEngine _timingEngine = TimingEngine(
-    wpm: UserSettings().defaultWpm,
-    pauseConfig: PauseConfig.defaultConfig(),
-  );
-
-  DocumentStorage get _documentStorage => ref.read(documentStorageProvider);
-  AppDatabase get _db => ref.read(databaseProvider);
-
-  StreamSubscription<TimingEvent>? _timingSubscription;
-  StreamSubscription<void>? _completionSubscription;
-
-  void _stopPlayback() {
-    _timingSubscription?.cancel();
-    _completionSubscription?.cancel();
-    _timingEngine.stop();
   }
 
   /// Load a book and prepare it for reading.
@@ -149,7 +155,7 @@ class EpubReaderController extends Notifier<EpubReaderState> {
   }) async {
     // Start from a clean state: positions left over from the previously opened
     // book must not leak into this one.
-    _stopPlayback();
+    _engine.stop();
     state = EpubReaderState(
       book: book,
       currentChapterIndex: 0,
@@ -184,93 +190,72 @@ class EpubReaderController extends Notifier<EpubReaderState> {
   /// The first chapter at or after [from] that is not a cover page.
   int _firstReadableChapter(EpubBook book, {required int from}) {
     for (int i = from; i < book.chapters.length; i++) {
-      if (!_isCoverChapter(book.chapters[i])) return i;
+      if (!book.chapters[i].isCover) return i;
     }
     return from;
   }
 
-  /// Load a specific chapter and prepare it for RSVP reading.
+  /// Loads a chapter and shows its word at [initialWordIndex].
   Future<void> _loadChapter(int chapterIndex, {int? initialWordIndex}) async {
     final book = state.book;
     if (book == null || chapterIndex >= book.chapters.length) return;
 
-    final chapter = book.chapters[chapterIndex];
-
-    // Load HTML content from the chapter
-    String htmlContent = chapter.htmlContent ?? '';
-
-    // If content is not already loaded, load it from document storage
-    if (htmlContent.isEmpty && chapter.contentFileName.isNotEmpty) {
-      try {
-        final key = state.storageKey ?? book.title;
-        final epubBytes = await _documentStorage.loadDocument(key);
-        if (epubBytes != null) {
-          htmlContent =
-              await parserService.loadChapterContent(
-                epubBytes,
-                chapter.contentFileName,
-              ) ??
-              '';
-        }
-      } catch (e) {
-        // If loading fails, continue with empty content
-        developer.log('Error loading chapter content: $e', name: 'EpubReaderController');
-      }
-    }
-
-    // Convert HTML to plain text
-    final text = htmlToText(htmlContent);
-
-    if (!ref.mounted) return;
-
-    // Tokenize the text so we can display the first word immediately
-    final tokens = await _tokenize(text);
+    final text = htmlToText(await _readChapter(book.chapters[chapterIndex]));
 
     // The provider may have been disposed while content was loading; writing
     // to `state` afterwards throws under Riverpod 3.
     if (!ref.mounted) return;
 
+    final language =
+        LanguageDetector.detect(text, declared: book.language);
+    final tokens = WordTokenizer.tokenize(text, language);
+
     state = state.copyWith(
       currentChapterIndex: chapterIndex,
       currentWordIndex:
           tokens.isEmpty ? 0 : (initialWordIndex ?? 0).clamp(0, tokens.length - 1),
-      currentText: text,
+      textDirection: language.direction,
       tokenizedWords: tokens,
     );
   }
 
-  /// Start reading the current chapter.
-  void startReading() {
-    final tokens = state.tokenizedWords;
-    if (tokens.isEmpty) return;
+  /// The HTML of a chapter, or an empty string if it cannot be read: the rest
+  /// of the book may still be fine.
+  Future<String> _readChapter(EpubChapter chapter) async {
+    if (chapter.htmlContent case final html?) return html;
 
-    // Listen to timing events
-    _stopPlayback();
-    _completionSubscription =
-        _timingEngine.completions.listen((_) => pauseReading());
-    _timingSubscription = _timingEngine.eventStream.listen((event) {
-      state = state.copyWith(
-        currentWordIndex: event.wordIndex,
-        isReading: true,
+    final key = state.storageKey;
+    if (key == null || chapter.contentFileName.isEmpty) return '';
+    try {
+      final bytes = await _documentStorage.loadDocument(key);
+      if (bytes == null) return '';
+      return await _parser.loadChapterContent(bytes, chapter.contentFileName) ??
+          '';
+    } catch (e) {
+      developer.log(
+        'Could not load ${chapter.contentFileName}',
+        name: 'EpubReaderController',
+        error: e,
       );
+      return '';
+    }
+  }
 
-      // Save progress periodically (every 10 words)
-      if (event.wordIndex % 10 == 0) {
-        _saveProgress();
-      }
-    });
+  /// Plays the current chapter from the current word.
+  void startReading() {
+    if (state.tokenizedWords.isEmpty) return;
+    _engine.start(state.tokenizedWords, from: state.currentWordIndex);
+  }
 
-    // Start timing engine from the current word index (resume support)
-    _timingEngine.startWithTokenizedWordsFromIndex(
-      words: tokens,
-      startIndex: state.currentWordIndex,
-    );
-    state = state.copyWith(isReading: true);
+  void _showWord(int index) {
+    state = state.copyWith(currentWordIndex: index, isReading: true);
+    // Limits what is lost if the app is killed.
+    if (index % 10 == 0) _saveProgress();
   }
 
   /// Pause reading.
   Future<void> pauseReading() async {
-    _timingEngine.pause();
+    _engine.stop();
     state = state.copyWith(isReading: false);
     await _saveProgress();
   }
@@ -293,22 +278,13 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     await _saveProgress();
   }
 
-  /// Seek to a specific word index (for progress bar tap-to-seek).
+  /// Pauses at a word of the current chapter.
   Future<void> seekToWord(int wordIndex) async {
-    if (wordIndex < 0 || wordIndex >= state.tokenizedWords.length) {
-      return;
-    }
-    
-    // Pause current reading if active
-    if (state.isReading) {
-      await pauseReading();
-    }
-    
-    // Update the timing engine to start from this word
-    _timingEngine.seekToWord(wordIndex);
-    
-    // Update state
-    state = state.copyWith(currentWordIndex: wordIndex);
+    if (wordIndex < 0 || wordIndex >= state.tokenizedWords.length) return;
+
+    _engine.stop();
+    state = state.copyWith(currentWordIndex: wordIndex, isReading: false);
+    await _saveProgress();
   }
 
   /// Rewind by N words (for rewind button).
@@ -324,74 +300,15 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     await seekToWord((state.currentWordIndex + offset).clamp(0, lastIndex));
   }
 
-  /// Update the words-per-minute rate of the timing engine.
-  ///
-  /// Takes effect at the next word boundary.
-  void setWpm(int newWpm) {
-    _timingEngine.setWpm(newWpm);
+  /// Go to the next chapter, if there is one.
+  Future<void> nextChapter() => _goTo(state.nextChapterIndex);
+
+  /// Go to the previous chapter, if there is one.
+  Future<void> previousChapter() => _goTo(state.previousChapterIndex);
+
+  Future<void> _goTo(int? chapterIndex) async {
+    if (chapterIndex != null) await seekToChapter(chapterIndex);
   }
-
-  /// Update the punctuation pause configuration of the timing engine.
-  ///
-  /// Takes effect at the next word boundary, so multiplier slider changes
-  /// apply mid-session without restarting playback.
-  void setPauseConfig(PauseConfig config) {
-    _timingEngine.setPauseConfig(config);
-  }
-
-  /// Navigate to the next chapter.
-  Future<void> nextChapter() async {
-    await pauseReading();
-    final book = state.book;
-    if (book == null) return;
-
-    // Find next non-cover chapter
-    int nextIndex = state.currentChapterIndex + 1;
-    while (nextIndex < book.chapters.length && _isCoverChapter(book.chapters[nextIndex])) {
-      nextIndex++;
-    }
-    
-    if (nextIndex < book.chapters.length) {
-      await _loadChapter(nextIndex);
-      // Save progress after navigating to ensure it's persisted
-      await _saveProgress();
-    }
-  }
-
-  /// Navigate to the previous chapter.
-  Future<void> previousChapter() async {
-    await pauseReading();
-    final book = state.book;
-    if (book == null) return;
-
-    // Find previous non-cover chapter
-    int prevIndex = state.currentChapterIndex - 1;
-    while (prevIndex >= 0 && _isCoverChapter(book.chapters[prevIndex])) {
-      prevIndex--;
-    }
-    
-    if (prevIndex >= 0) {
-      await _loadChapter(prevIndex);
-      // Save progress after navigating to ensure it's persisted
-      await _saveProgress();
-    }
-  }
-
-  /// Check if a chapter is a cover page.
-  bool _isCoverChapter(EpubChapter chapter) {
-    // Match whole titles only, so that chapters such as "The Discovery" or
-    // "Undercover" are not mistaken for a cover.
-    final title = chapter.title?.trim().toLowerCase() ?? '';
-    final fileName = chapter.contentFileName.split('/').last.toLowerCase();
-
-    return _coverTitle.hasMatch(title) ||
-        fileName.startsWith('cov') ||
-        // Generic wrapper pages used by some converters, e.g. "wrap0000".
-        (title.startsWith('wrap') && title.length <= 10);
-  }
-
-  static final _coverTitle =
-      RegExp(r'^(front |book )?cover( (page|art|image))?$');
 
   /// Saves the current position. Books that are not in the library have none.
   Future<void> _saveProgress() async {
@@ -407,40 +324,6 @@ class EpubReaderController extends Notifier<EpubReaderState> {
         percent: Value(state.bookProgress),
       ),
     );
-  }
-
-  /// The profile used to split [text] into words and time its punctuation.
-  ///
-  /// The script decides first. Latin-script languages all look alike to the
-  /// detector, so there the language declared by the book is used.
-  LanguageProfile _profileFor(String text) {
-    final detected = LanguageDetector.detect(text);
-    final declared = state.book?.language;
-    if (detected != LanguageProfiles.english || declared == null) {
-      return detected;
-    }
-    final profile = LanguageProfiles.forLocale(declared);
-    return LanguageProfiles.isLatinScript(profile) ? profile : detected;
-  }
-
-  Future<List<TokenizedWord>> _tokenize(String text) async {
-    final profile = _profileFor(text);
-    _timingEngine.languageProfile = profile;
-    try {
-      if (profile.segmentation == SegmentationStrategy.icuWordBreak) {
-        await IcuKit.preloadLocale(profile.locale);
-      }
-      return MultilingualTokenizer.tokenize(text, profile.locale);
-    } catch (e) {
-      // Without segmentation data the text is still readable, just split on
-      // whitespace instead of word by word.
-      developer.log(
-        'Word segmentation unavailable for ${profile.locale}',
-        name: 'EpubReaderController',
-        error: e,
-      );
-      return WordTokenizer.tokenize(text);
-    }
   }
 }
 

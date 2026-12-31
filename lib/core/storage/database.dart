@@ -13,8 +13,7 @@ class Books extends Table {
   TextColumn get title => text().withLength(min: 1)();
   TextColumn get author => text().nullable()();
   TextColumn get storageKey => text().withLength(min: 1)();
-  TextColumn get coverImagePath => text().nullable()();
-  BlobColumn get coverImageBytes => blob().nullable()(); // Store cover image directly in DB for instant loading
+  BlobColumn get coverImageBytes => blob().nullable()();
   DateTimeColumn get importedAt => dateTime().withDefault(currentDate)();
 }
 
@@ -37,7 +36,6 @@ class Bookmarks extends Table {
   IntColumn get bookId => integer().references(Books, #id)();
   IntColumn get chapterIndex => integer()();
   IntColumn get wordIndex => integer()();
-  TextColumn get description => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDate)();
 }
 
@@ -133,17 +131,17 @@ class AppDatabase extends _$AppDatabase {
       (delete(bookmarks)..where((t) => t.id.equals(id))).go();
 
   // Settings
-  Future<String?> getSetting(String key) async {
-    final setting = await (select(
-      settings,
-    )..where((t) => t.key.equals(key))).getSingleOrNull();
-    return setting?.value;
-  }
+  Future<Map<String, String>> getSettings() async => {
+        for (final setting in await select(settings).get())
+          setting.key: setting.value,
+      };
 
-  Future<void> setSetting(String key, String value) => into(settings).insert(
-    SettingsCompanion(key: Value(key), value: Value(value)),
-    mode: InsertMode.insertOrReplace,
-  );
+  Future<void> saveSettings(Map<String, String> values) => batch(
+        (batch) => batch.insertAllOnConflictUpdate(settings, [
+          for (final MapEntry(:key, :value) in values.entries)
+            SettingsCompanion.insert(key: key, value: value),
+        ]),
+      );
 
   @override
   int get schemaVersion => 2;
@@ -155,11 +153,10 @@ class AppDatabase extends _$AppDatabase {
         // Version 1 recorded reading sessions for the statistics screen.
         await m.deleteTable('reading_sessions');
         await m.addColumn(readingProgress, readingProgress.percent);
+        // A copy of the cover, and a text that only repeated the position.
+        await m.dropColumn(books, 'cover_image_path');
+        await m.dropColumn(bookmarks, 'description');
       }
     },
   );
-
-  Future<void> closeDatabase() async {
-    await close();
-  }
 }

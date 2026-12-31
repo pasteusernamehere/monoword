@@ -91,8 +91,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     if (state.error != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
           children: [
             Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 16),
@@ -107,6 +108,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               textAlign: TextAlign.center,
             ),
           ],
+          ),
         ),
       );
     }

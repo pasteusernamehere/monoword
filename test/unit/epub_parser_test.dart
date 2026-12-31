@@ -1,57 +1,115 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
-
+import 'package:icu_kit/icu_kit.dart';
+import 'package:monoword/core/i18n/language_detector.dart';
+import 'package:monoword/core/services/html_to_text.dart';
+import 'package:monoword/core/services/word_tokenizer.dart';
 import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 
+import '../helpers/epub_builder.dart';
+
 void main() {
-  group('EpubParserService', () {
-    late EpubParserService parser;
+  final parser = EpubParserService();
 
-    setUp(() {
-      parser = EpubParserService();
-    });
+  test('reads metadata, chapters in order and the cover', () async {
+    final book = await parser.parse(
+      buildEpub(
+        title: 'A Title',
+        author: 'An Author',
+        language: 'fr',
+        cover: pixelPng,
+        chapters: {'One': '<p>1</p>', 'Two': '<p>2</p>', 'Three': '<p>3</p>'},
+      ),
+    );
+    expect((book.title, book.author, book.language),
+        ('A Title', 'An Author', 'fr'));
+    expect(book.chapters.map((chapter) => chapter.title),
+        ['One', 'Two', 'Three']);
+    expect(book.coverImageBytes, pixelPng);
+  });
 
-    test('extracts title and author from EPUB', () async {
-      final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
-      final bytes = await file.readAsBytes();
+  test('fills in for missing metadata and a missing cover', () async {
+    final book = await parser.parse(
+      buildEpub(title: ' ', author: '', chapters: {'One': '<p>1</p>'}),
+    );
+    expect((book.title, book.author), ('Unknown Title', 'Unknown Author'));
+    expect(book.coverImageBytes, isNull);
+  });
 
+  test('loads the text of one chapter', () async {
+    final bytes = buildEpub(chapters: {'One': '<p>1</p>', 'Two': '<p>2</p>'});
+    final book = await parser.parse(bytes);
+    final html = await parser.loadChapterContent(
+      bytes,
+      book.chapters[1].contentFileName,
+    );
+    expect(htmlToText(html!), '2');
+    expect(await parser.loadChapterContent(bytes, 'none.xhtml'), isNull);
+  });
+
+  test('rejects what is not an EPUB', () {
+    expect(
+      () => parser.parse(Uint8List.fromList([1, 2, 3])),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  group('real files', () {
+    setUpAll(IcuKit.init);
+
+    Future<void> read(
+      String name, {
+      required String language,
+      required List<String> containing,
+    }) async {
+      final bytes = File('test/fixtures/epubs/$name.epub').readAsBytesSync();
       final book = await parser.parse(bytes);
-
-      expect(book.title, isNotEmpty);
-      expect(book.author, isNotEmpty);
-    });
-
-    test('extracts chapters in correct order', () async {
-      final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
-      final bytes = await file.readAsBytes();
-
-      final book = await parser.parse(bytes);
-
-      expect(book.chapters.length, greaterThan(0));
-      expect(book.chapters[0].title, isNotNull);
-    });
-
-    test('extracts cover image if present', () async {
-      final file = File('test/fixtures/epubs/alice_in_wonderland.epub');
-      final bytes = await file.readAsBytes();
-
-      final book = await parser.parse(bytes);
-
-      // Cover may or may not exist depending on test EPUB
-      if (book.coverImageBytes != null) {
-        expect(book.coverImageBytes!.length, greaterThan(0));
+      final text = StringBuffer();
+      for (final chapter in book.chapters) {
+        final html =
+            await parser.loadChapterContent(bytes, chapter.contentFileName);
+        text.writeln(htmlToText(html!));
       }
-    });
 
-    test('handles large EPUB file', () async {
-      final file = File('test/fixtures/epubs/moby_dick.epub');
-      final bytes = await file.readAsBytes();
+      final profile =
+          LanguageDetector.detect('$text', declared: book.language);
+      expect(profile.locale, language);
+      final words = WordTokenizer.tokenize('$text', profile);
+      expect(words.length, greaterThan(20));
+      expect(words.any((word) => word.pause?.endsSentence ?? false), isTrue);
+      for (final part in containing) {
+        expect('$text', contains(part));
+      }
+    }
 
-      final book = await parser.parse(bytes);
+    const files = {
+      'en': ['.'],
+      'fr': ['«', '»'],
+      'es': ['¿', '¡'],
+      'de': ['„', 'ä', 'ß'],
+      'it': ['È'],
+      'pt': ['É'],
+      'ja': ['。', '「', '」'],
+      'zh': ['。', '，', '、'],
+      'ar': ['؟', '،'],
+      'hi': ['।'],
+    };
+    for (final MapEntry(key: language, value: characters) in files.entries) {
+      test(
+        'in "$language" are recognized and split into words',
+        () => read(
+          'multilingual_$language',
+          language: language,
+          containing: characters,
+        ),
+      );
+    }
 
-      expect(book.title, isNotEmpty);
-      expect(book.chapters.length, greaterThan(0));
+    test('of many chapters', () async {
+      final bytes = File('test/fixtures/epubs/moby_dick.epub').readAsBytesSync();
+      expect((await parser.parse(bytes)).chapters, hasLength(10));
     });
   });
 }

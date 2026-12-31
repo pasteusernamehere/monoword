@@ -1,4 +1,6 @@
-import 'package:flutter/services.dart' show rootBundle, SystemChrome, DeviceOrientation;
+import 'dart:developer' as developer;
+
+import 'package:flutter/services.dart' show DeviceOrientation, SystemChrome;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:icu_kit/icu_kit.dart';
@@ -9,27 +11,18 @@ import 'app/theme/app_theme.dart';
 import 'features/settings/application/settings_controller.dart';
 import 'features/epub_import/presentation/share_import_listener.dart';
 
-// Provider to hold the router instance so it persists across rebuilds
-final routerProvider = Provider<GoRouter>((ref) {
-  return createRouter();
-});
+/// Keeps the router, and with it the current screen, across rebuilds.
+final routerProvider = Provider<GoRouter>((ref) => createRouter());
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   try {
-    // Initialize ICU4X with the lean binary, loading per-locale segmentation
-    // data from assets/icu/*.postcard. The 'und' postcard carries the
-    // locale-independent segmentation dictionaries; individual locales are
-    // preloaded lazily when a book's language is first used.
-    await IcuKit.init(
-      data: IcuData.lazy(IcuDataSource.assets(load: rootBundle.load)),
-    );
-    await IcuKit.preloadLocale('und');
+    // Splits languages written without spaces into words.
+    await IcuKit.init();
   } catch (e, stackTrace) {
-    // Log initialization errors but continue running
-    debugPrint('Initialization error: $e');
-    debugPrint('Stack trace: $stackTrace');
+    // Only books in such languages need it; the rest of the app works.
+    developer.log('ICU failed to load', error: e, stackTrace: stackTrace);
   }
 
   runApp(const ProviderScope(child: MonoWordApp()));
@@ -59,7 +52,6 @@ class MonoWordApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Watch the router provider so it persists across rebuilds
     final router = ref.watch(routerProvider);
     final settings = ref.watch(settingsControllerProvider);
 
@@ -69,94 +61,11 @@ class MonoWordApp extends ConsumerWidget {
         preferredOrientations(setting),
       ),
     );
-    
-    // Determine theme based on unified theme selection
-    ThemeData lightTheme;
-    ThemeData darkTheme;
-    ThemeMode themeMode;
-
-    switch (settings.themeMode) {
-      case 'Light':
-        lightTheme = AppTheme.light();
-        darkTheme = AppTheme.dark();
-        themeMode = ThemeMode.light;
-        break;
-      case 'Dark':
-        lightTheme = AppTheme.light();
-        darkTheme = AppTheme.dark();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Solarized Light':
-        lightTheme = AppTheme.solarizedLight();
-        darkTheme = AppTheme.solarizedDark();
-        themeMode = ThemeMode.light;
-        break;
-      case 'Solarized Dark':
-        lightTheme = AppTheme.solarizedLight();
-        darkTheme = AppTheme.solarizedDark();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Catppuccin Latte':
-        lightTheme = AppTheme.catppuccinLatte();
-        darkTheme = AppTheme.catppuccinMocha();
-        themeMode = ThemeMode.light;
-        break;
-      case 'Catppuccin Mocha':
-        lightTheme = AppTheme.catppuccinLatte();
-        darkTheme = AppTheme.catppuccinMocha();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Nord':
-        // Nord is dark-only
-        lightTheme = AppTheme.nordDark();
-        darkTheme = AppTheme.nordDark();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Gruvbox Light':
-        lightTheme = AppTheme.gruvboxLight();
-        darkTheme = AppTheme.gruvboxDark();
-        themeMode = ThemeMode.light;
-        break;
-      case 'Gruvbox Dark':
-        lightTheme = AppTheme.gruvboxLight();
-        darkTheme = AppTheme.gruvboxDark();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Dracula':
-        // Dracula is dark-only
-        lightTheme = AppTheme.draculaDark();
-        darkTheme = AppTheme.draculaDark();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Tokyo Night':
-        // Tokyo Night is dark-only
-        lightTheme = AppTheme.tokyoNightDark();
-        darkTheme = AppTheme.tokyoNightDark();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'Rosé Pine Dawn':
-        lightTheme = AppTheme.rosePineDawn();
-        darkTheme = AppTheme.rosePineMain();
-        themeMode = ThemeMode.light;
-        break;
-      case 'Rosé Pine Main':
-        lightTheme = AppTheme.rosePineDawn();
-        darkTheme = AppTheme.rosePineMain();
-        themeMode = ThemeMode.dark;
-        break;
-      case 'System':
-      default:
-        lightTheme = AppTheme.light();
-        darkTheme = AppTheme.dark();
-        themeMode = ThemeMode.system;
-        break;
-    }
 
     return MaterialApp.router(
       title: 'MonoWord',
-      theme: lightTheme,
-      darkTheme: darkTheme,
-      themeMode: themeMode,
+      theme: AppTheme.named(settings.themeMode, Brightness.light),
+      darkTheme: AppTheme.named(settings.themeMode, Brightness.dark),
       routerConfig: router,
       scaffoldMessengerKey: _messengerKey,
       builder: (context, child) {

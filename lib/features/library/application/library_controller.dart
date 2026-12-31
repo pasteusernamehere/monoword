@@ -101,18 +101,11 @@ class LibraryController extends Notifier<LibraryState> {
     // Delete the book from database (this also deletes related progress and bookmarks)
     await _db.deleteBook(id);
 
-    // Delete the EPUB file and cover image from storage
     try {
-      // Delete EPUB file
       await _documentStorage.deleteDocument(book.storageKey);
-      
-      // Delete cover image if it exists
-      if (book.coverImagePath != null) {
-        await _documentStorage.deleteDocument(book.coverImagePath!);
-      }
     } catch (e) {
-      // Log error but continue - database deletion is more important
-      developer.log('Error deleting files for book $id: $e', name: 'LibraryController', error: e);
+      // The book is gone from the library; a leftover file does no harm.
+      developer.log('Error deleting file of book $id: $e', name: 'LibraryController', error: e);
     }
 
     // Reload the library to reflect the deletion

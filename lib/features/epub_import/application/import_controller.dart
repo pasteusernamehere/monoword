@@ -3,7 +3,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
-import 'package:path/path.dart' as p;
 
 import '../../../core/models/epub_book.dart';
 import '../../../core/platform/document_picker.dart';
@@ -18,13 +17,11 @@ class ImportResult {
   const ImportResult({
     required this.isSuccess,
     this.book,
-    this.storageKey,
     this.error,
   });
 
   final bool isSuccess;
   final EpubBook? book;
-  final String? storageKey;
   final String? error;
 }
 
@@ -60,34 +57,27 @@ class ImportController {
 
   /// Imports an EPUB that has already been read into memory.
   ///
-  /// The book is parsed before anything is stored, and stored files are removed
-  /// again if a later step fails, so a failed import leaves nothing behind.
+  /// A failed import leaves nothing behind: the book is parsed before it is
+  /// stored, and removed again if it cannot be added to the library.
   Future<ImportResult> importBookFromBytes({
     required Uint8List bytes,
     required String filename,
   }) async {
-    final storedKeys = <String>[];
+    String? storageKey;
     try {
       final book = await _parserService.parse(bytes);
-
-      final storageKey = await _documentStorage.saveDocument(bytes, filename);
-      storedKeys.add(storageKey);
-
-      final coverKey = await _saveCover(book.coverImageBytes, storageKey);
-      if (coverKey != null) storedKeys.add(coverKey);
-
+      storageKey = await _documentStorage.saveDocument(bytes, filename);
       await _database.insertBook(
         BooksCompanion.insert(
           title: book.title,
           author: Value(book.author),
           storageKey: storageKey,
-          coverImagePath: Value(coverKey),
           coverImageBytes: Value(book.coverImageBytes),
         ),
       );
-      return ImportResult(isSuccess: true, book: book, storageKey: storageKey);
+      return ImportResult(isSuccess: true, book: book);
     } catch (e, stackTrace) {
-      await _removeFiles(storedKeys);
+      if (storageKey != null) await _removeFile(storageKey);
       return _failure(e, stackTrace);
     }
   }
@@ -102,28 +92,11 @@ class ImportController {
     return ImportResult(isSuccess: false, error: 'Import failed: $error');
   }
 
-  /// Stores the cover next to the book. A book without a usable cover is still
-  /// worth importing, so failures only cost the cover.
-  Future<String?> _saveCover(Uint8List? cover, String bookKey) async {
-    if (cover == null) return null;
+  Future<void> _removeFile(String key) async {
     try {
-      return await _documentStorage.saveDocument(
-        cover,
-        'cover_${p.basenameWithoutExtension(bookKey)}.jpg',
-      );
+      await _documentStorage.deleteDocument(key);
     } catch (e) {
-      developer.log('Cover not saved', name: 'ImportController', error: e);
-      return null;
-    }
-  }
-
-  Future<void> _removeFiles(List<String> keys) async {
-    for (final key in keys) {
-      try {
-        await _documentStorage.deleteDocument(key);
-      } catch (e) {
-        developer.log('Could not remove $key', name: 'ImportController', error: e);
-      }
+      developer.log('Could not remove $key', name: 'ImportController', error: e);
     }
   }
 }

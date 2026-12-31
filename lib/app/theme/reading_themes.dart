@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Open-source reading themes with official MIT-licensed color palettes.
+/// Color schemes built from well-known open-source palettes.
 ///
-/// Each theme provides light and/or dark variants optimized for long-form
-/// prose reading with WCAG AA contrast standards (4.5:1 minimum).
+/// The colors are those of the palettes, so contrast varies: some of them,
+/// such as Solarized, are deliberately softer than WCAG AA (4.5:1).
 class ReadingThemes {
   /// Solarized Light theme
   /// Source: https://ethanschoonover.com/solarized/

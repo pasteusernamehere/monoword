@@ -44,7 +44,7 @@ void main() {
       ..close();
   });
 
-  test('upgrading version 1 keeps everything except statistics', () async {
+  test('upgrading version 1 keeps the library, positions and settings', () async {
     final db = AppDatabase.forTesting(NativeDatabase(file));
     addTearDown(db.close);
 
@@ -57,13 +57,12 @@ void main() {
 
     final bookmark = (await db.getBookmarks(7)).single;
     expect((bookmark.chapterIndex, bookmark.wordIndex), (2, 9));
-    expect(bookmark.description, 'Whale');
     expect(
       bookmark.createdAt,
       DateTime.fromMillisecondsSinceEpoch(1700000000 * 1000),
     );
 
-    expect(await db.getSetting('defaultWpm'), '450');
+    expect(await db.getSettings(), {'defaultWpm': '450'});
   });
 
   test('an upgraded database has the same schema as a new one', () async {

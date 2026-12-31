@@ -1,122 +1,180 @@
-import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:monoword/core/platform/document_picker.dart';
+import 'package:icu_kit/icu_kit.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monoword/core/platform/providers.dart';
-import 'package:monoword/core/platform/shared_file_receiver.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
+import 'package:monoword/features/reader/application/epub_reader_controller.dart';
+import 'package:monoword/features/settings/application/settings_controller.dart';
 import 'package:monoword/main.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
-import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interface.dart';
 
-import '../mocks/in_memory_document_storage.dart';
+import 'epub_builder.dart';
+import 'fakes.dart';
 
-/// Records whether the screen is being kept awake.
-class FakeWakelock extends WakelockPlusPlatformInterface {
-  bool isOn = false;
-
-  @override
-  bool get isMock => true;
-
-  @override
-  Future<void> toggle({required bool enable}) async => isOn = enable;
-
-  @override
-  Future<bool> get enabled async => isOn;
-}
-
-class FakeDocumentPicker implements DocumentPicker {
-  PickedFile? file;
-
-  @override
-  Future<PickedFile?> pickEpub() async => file;
-}
-
-class NoSharedFiles implements SharedFileReceiver {
-  @override
-  Stream<SharedFile> get sharedFiles => const Stream.empty();
-}
-
-/// The real [MonoWordApp] on an in-memory database and file store.
+/// Drives the real [MonoWordApp] on an in-memory database and file store.
+///
+/// Works the same in a widget test and on a device.
 class TestApp {
-  TestApp({SharedFileReceiver? sharedFiles})
-      : sharedFiles = sharedFiles ?? NoSharedFiles() {
+  TestApp(this.tester) {
     wakelockPlusPlatformInstance = wakelock;
     addTearDown(db.close);
+    if (!isDevice) {
+      // The size of a phone; the default is a small landscape window.
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.625;
+      addTearDown(tester.view.reset);
+    }
   }
 
+  final WidgetTester tester;
   final db = AppDatabase.forTesting();
   final storage = InMemoryDocumentStorage();
   final picker = FakeDocumentPicker();
+  var shares = FakeSharedFileReceiver();
   final wakelock = FakeWakelock();
-  final SharedFileReceiver sharedFiles;
 
-  static Uint8List fixture(String name) =>
-      File('test/fixtures/epubs/$name').readAsBytesSync();
+  bool get isDevice => tester.binding is LiveTestWidgetsFlutterBinding;
 
-  /// Adds the ten-chapter Moby Dick fixture, optionally with saved progress.
-  Future<int> addBook({
-    String title = 'Moby Dick',
-    String fixtureName = 'moby_dick.epub',
-    int? chapter,
-    int word = 0,
-  }) async {
-    final key = await storage.saveDocument(
-      fixture(fixtureName),
-      '$title.epub',
-    );
-    final id = await db.insertBook(
-      BooksCompanion.insert(
-        title: title,
-        author: const Value('Author'),
-        storageKey: key,
-      ),
-    );
-    if (chapter != null) {
-      await db.saveProgress(
-        ReadingProgressCompanion.insert(
-          bookId: id,
-          chapterIndex: Value(chapter),
-          wordIndex: Value(word),
-        ),
-      );
+  static const chapterCount = 10;
+  static const wordsPerChapter = 40;
+
+  /// A ten-chapter book in which every word names its own position: "c2w7" is
+  /// word 7 of chapter index 2.
+  static final Uint8List numberedBook = buildEpub(
+    title: 'Numbered Book',
+    chapters: {
+      for (var c = 0; c < chapterCount; c++)
+        'Chapter ${c + 1}': '<p>${List.generate(
+          wordsPerChapter,
+          (w) => 'c${c}w$w',
+        ).join(' ')}</p>',
+    },
+  );
+
+  static bool _icuReady = false;
+  bool _launched = false;
+
+  /// Starts the app. Calling it again restarts the app on the same data.
+  Future<void> launch() async {
+    // Like the plugin's, the stream belongs to one run of the app.
+    if (_launched) {
+      shares = FakeSharedFileReceiver();
+      // Without this the navigator's global key would carry the old screens
+      // over into the new run.
+      await tester.pumpWidget(const SizedBox());
     }
-    return id;
-  }
+    _launched = true;
 
-  Future<void> pump(WidgetTester tester) async {
+    if (!_icuReady) {
+      _icuReady = true;
+      await tester.runAsync(IcuKit.init);
+    }
     await tester.pumpWidget(
       ProviderScope(
+        key: UniqueKey(),
         overrides: [
           databaseProvider.overrideWithValue(db),
           documentStorageProvider.overrideWithValue(storage),
           documentPickerProvider.overrideWithValue(picker),
-          sharedFileReceiverProvider.overrideWithValue(sharedFiles),
+          sharedFileReceiverProvider.overrideWithValue(shares),
         ],
         child: const MonoWordApp(),
       ),
     );
-    await settle(tester);
+    await settle();
   }
 
-  /// Lets real async work (database, EPUB parsing) finish between frames.
-  Future<void> settle(WidgetTester tester) async {
-    for (var i = 0; i < 5; i++) {
+  /// Waits until database and file work is done and nothing is animating.
+  Future<void> settle() async {
+    var quiet = 0;
+    for (var i = 0; i < 100 && quiet < 3; i++) {
+      // Real asynchronous work does not advance in a widget test's fake time.
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        () => Future<void>.delayed(const Duration(milliseconds: 5)),
       );
-      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 50));
+      quiet = tester.binding.hasScheduledFrame ? 0 : quiet + 1;
     }
   }
 
-  /// Taps a book in the library and waits for the reader.
-  Future<void> openBook(WidgetTester tester, {String title = 'Moby Dick'}) async {
-    await tester.tap(find.text(title));
-    await settle(tester);
-    await settle(tester);
+  Future<void> tap(Finder finder) async {
+    await tester.tap(finder);
+    await settle();
+  }
+
+  /// The system back button or gesture.
+  Future<void> systemBack() async {
+    await tester.binding.handlePopRoute();
+    await settle();
+  }
+
+  /// Runs real asynchronous work, such as a database query.
+  Future<T> run<T>(Future<T> Function() work) async =>
+      (await tester.runAsync(work)) as T;
+
+  /// Adds a book to the library, optionally with saved progress.
+  Future<int> addBook({
+    String title = 'Numbered Book',
+    Uint8List? epub,
+    Uint8List? cover,
+    int? chapter,
+    int word = 0,
+  }) =>
+      run(() async {
+        final id = await db.insertBook(
+          BooksCompanion.insert(
+            title: title,
+            author: const Value('Test Author'),
+            storageKey: await storage.saveDocument(
+              epub ?? numberedBook,
+              '$title.epub',
+            ),
+            coverImageBytes: Value(cover),
+          ),
+        );
+        if (chapter != null) {
+          await db.saveProgress(
+            ReadingProgressCompanion.insert(
+              bookId: id,
+              chapterIndex: Value(chapter),
+              wordIndex: Value(word),
+            ),
+          );
+        }
+        return id;
+      });
+
+  /// Launches the app and opens a new book at the given position.
+  Future<int> openReader({int chapter = 1, int word = 0}) async {
+    final id = await addBook(chapter: chapter, word: word);
+    await launch();
+    await tap(find.text('Numbered Book'));
+    return id;
+  }
+
+  ProviderContainer get container =>
+      ProviderScope.containerOf(tester.element(find.byType(MaterialApp)));
+
+  EpubReaderState get reader => container.read(epubReaderControllerProvider);
+  UserSettings get settings => container.read(settingsControllerProvider);
+
+  /// The word on the reader screen, by position.
+  (int chapter, int word) get position =>
+      (reader.currentChapterIndex, reader.currentWordIndex);
+
+  /// Lets time pass until [done] or about [limit] has passed.
+  Future<void> pumpUntil(
+    bool Function() done, {
+    Duration limit = const Duration(seconds: 60),
+  }) async {
+    const step = Duration(milliseconds: 50);
+    for (var t = Duration.zero; t < limit && !done(); t += step) {
+      await tester.pump(step);
+    }
   }
 }

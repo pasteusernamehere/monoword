@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/library/presentation/library_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/about_screen.dart';
-import '../features/reader/presentation/production_reader_screen.dart';
+import '../features/reader/presentation/rsvp_reader_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_list_screen.dart';
 
 /// The app's navigator, for dialogs that are not opened from a screen.
@@ -31,7 +31,6 @@ GoRouter createRouter() {
   return GoRouter(
     initialLocation: '/',
     navigatorKey: rootNavigatorKey,
-    errorBuilder: (context, state) => const ErrorScreen(),
     routes: [
       GoRoute(
         path: '/',
@@ -42,7 +41,9 @@ GoRouter createRouter() {
         path: '/reader/:bookId',
         name: RouteNames.reader,
         builder: (context, state) =>
-            RsvpReaderScreen(bookId: state.pathParameters['bookId']!),
+            RsvpReaderScreen(
+          bookId: int.tryParse(state.pathParameters['bookId']!) ?? 0,
+        ),
       ),
       GoRoute(
         path: '/bookmarks/:bookId',
@@ -63,39 +64,4 @@ GoRouter createRouter() {
       ),
     ],
   );
-}
-
-/// Simple error screen shown when a route is not found.
-class ErrorScreen extends StatelessWidget {
-  const ErrorScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Page Not Found'),
-      ),
-      body: const Center(
-        child: Padding(
-          padding: EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                Icons.error_outline,
-                size: 64,
-                color: Colors.grey,
-              ),
-              SizedBox(height: 16),
-              Text(
-                'The page you are looking for does not exist.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

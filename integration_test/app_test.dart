@@ -1,33 +1,24 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:integration_test/integration_test.dart';
 
-import 'package:monoword/main.dart';
+import '../test/flows/about_test.dart' as about;
+import '../test/flows/bookmarks_test.dart' as bookmarks;
+import '../test/flows/chapters_test.dart' as chapters;
+import '../test/flows/library_test.dart' as books;
+import '../test/flows/reader_test.dart' as reader;
+import '../test/flows/settings_test.dart' as settings;
+import '../test/flows/share_test.dart' as share;
+import '../test/flows/themes_test.dart' as themes;
 
+/// Runs every user flow on a device, where fonts, sizes and frames are real.
 void main() {
-  testWidgets('App launches without ProviderScope error', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
-    await tester.pumpAndSettle();
+  IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify the app loads without throwing an exception
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('Library screen displays', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
-    await tester.pumpAndSettle();
-
-    // Verify Library screen is shown
-    expect(find.text('Library'), findsOneWidget);
-  });
-
-  testWidgets('Import button exists', (WidgetTester tester) async {
-    await tester.pumpWidget(const ProviderScope(child: MonoWordApp()));
-    await tester.pumpAndSettle();
-
-    // Verify Import button is present
-    expect(find.text('Import Book'), findsOneWidget);
-    expect(find.byIcon(Icons.add), findsOneWidget);
-  });
+  about.main();
+  bookmarks.main();
+  chapters.main();
+  books.main();
+  reader.main();
+  settings.main();
+  share.main();
+  themes.main();
 }

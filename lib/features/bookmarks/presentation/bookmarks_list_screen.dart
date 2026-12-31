@@ -107,23 +107,7 @@ class _BookmarkCard extends StatelessWidget {
           'Chapter ${bookmark.chapterIndex + 1}, Word ${bookmark.wordIndex}',
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (bookmark.description != null &&
-                bookmark.description!.isNotEmpty)
-              Text(
-                bookmark.description!,
-                style: Theme.of(context).textTheme.bodyMedium,
-              ),
-            const SizedBox(height: 4),
-            Text(
-              DateFormatter.formatTimestamp(bookmark.createdAt),
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
-            ),
-          ],
-        ),
+        subtitle: Text(DateFormatter.formatTimestamp(bookmark.createdAt)),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline),
           onPressed: onDelete,

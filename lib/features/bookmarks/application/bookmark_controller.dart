@@ -22,14 +22,12 @@ class BookmarkController extends Notifier<List<Bookmark>> {
     required int bookId,
     required int chapterIndex,
     required int wordIndex,
-    String? description,
   }) async {
     await _db.addBookmark(
       BookmarksCompanion.insert(
         bookId: bookId,
         chapterIndex: chapterIndex,
         wordIndex: wordIndex,
-        description: Value(description),
         // The column's default only records the date.
         createdAt: Value(DateTime.now()),
       ),

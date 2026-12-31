@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../app/router.dart';
+import '../../../app/theme/app_theme.dart';
+import '../../../core/models/pause_config.dart';
 import '../application/settings_controller.dart';
 
 /// Settings screen with all user-configurable options.
@@ -32,9 +34,21 @@ class SettingsScreen extends ConsumerWidget {
             _buildWpmSlider(context, settings, controller),
           ]),
           _buildSection(context, 'Appearance', [
-            _buildThemeSelector(context, settings, controller),
+            _ChoiceTile(
+              title: 'Theme',
+              value: settings.themeMode,
+              choices: AppTheme.names,
+              onChanged: (value) =>
+                  controller.update(settings.copyWith(themeMode: value)),
+            ),
             _buildFontSizeSlider(context, settings, controller),
-            _buildFontFamilyDropdown(context, settings, controller),
+            _ChoiceTile(
+              title: 'Font Family',
+              value: settings.fontFamily,
+              choices: const ['System', 'Serif', 'Sans-serif', 'Monospace'],
+              onChanged: (value) =>
+                  controller.update(settings.copyWith(fontFamily: value)),
+            ),
           ]),
           _buildSection(context, 'Advanced', [
             ExpansionTile(
@@ -47,16 +61,24 @@ class SettingsScreen extends ConsumerWidget {
               title: const Text('Automatic Resume'),
               subtitle: const Text('Resume playback when returning to app'),
               value: settings.autoResumeEnabled,
-              onChanged: controller.setAutoResume,
+              onChanged: (value) =>
+                  controller.update(settings.copyWith(autoResumeEnabled: value)),
             ),
-            _buildScreenOrientationSelector(context, settings, controller),
+            _ChoiceTile(
+              title: 'Screen Orientation',
+              value: settings.screenOrientation,
+              choices: const ['System', 'Portrait', 'Landscape'],
+              onChanged: (value) =>
+                  controller.update(settings.copyWith(screenOrientation: value)),
+            ),
             SwitchListTile(
               title: const Text('Keep Screen Awake'),
               subtitle: const Text(
                 'Prevent screen from sleeping during reading',
               ),
               value: settings.keepScreenAwake,
-              onChanged: controller.setKeepScreenAwake,
+              onChanged: (value) =>
+                  controller.update(settings.copyWith(keepScreenAwake: value)),
             ),
           ]),
           _buildSection(context, 'Reset', [
@@ -155,41 +177,11 @@ class SettingsScreen extends ConsumerWidget {
             max: 1000,
             divisions: 90,
             label: '${settings.defaultWpm}',
-            onChanged: (value) => controller.setDefaultWpm(value.round()),
+            onChanged: (value) => controller.update(
+              settings.copyWith(defaultWpm: value.round()),
+            ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildThemeSelector(
-    BuildContext context,
-    UserSettings settings,
-    SettingsController controller,
-  ) {
-    return ListTile(
-      title: const Text('Theme'),
-      trailing: DropdownButton<String>(
-        value: settings.themeMode,
-        items: const [
-          DropdownMenuItem(value: 'Catppuccin Latte', child: Text('Catppuccin Latte')),
-          DropdownMenuItem(value: 'Catppuccin Mocha', child: Text('Catppuccin Mocha')),
-          DropdownMenuItem(value: 'Dark', child: Text('Dark')),
-          DropdownMenuItem(value: 'Dracula', child: Text('Dracula')),
-          DropdownMenuItem(value: 'Gruvbox Dark', child: Text('Gruvbox Dark')),
-          DropdownMenuItem(value: 'Gruvbox Light', child: Text('Gruvbox Light')),
-          DropdownMenuItem(value: 'Light', child: Text('Light')),
-          DropdownMenuItem(value: 'Nord', child: Text('Nord')),
-          DropdownMenuItem(value: 'Rosé Pine Dawn', child: Text('Rosé Pine Dawn')),
-          DropdownMenuItem(value: 'Rosé Pine Main', child: Text('Rosé Pine Main')),
-          DropdownMenuItem(value: 'Solarized Dark', child: Text('Solarized Dark')),
-          DropdownMenuItem(value: 'Solarized Light', child: Text('Solarized Light')),
-          DropdownMenuItem(value: 'System', child: Text('System')),
-          DropdownMenuItem(value: 'Tokyo Night', child: Text('Tokyo Night')),
-        ],
-        onChanged: (value) {
-          if (value != null) controller.setThemeMode(value);
-        },
       ),
     );
   }
@@ -211,31 +203,10 @@ class SettingsScreen extends ConsumerWidget {
             max: 48,
             divisions: 36,
             label: settings.fontSize.toStringAsFixed(1),
-            onChanged: controller.setFontSize,
+            onChanged: (value) =>
+                  controller.update(settings.copyWith(fontSize: value)),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildFontFamilyDropdown(
-    BuildContext context,
-    UserSettings settings,
-    SettingsController controller,
-  ) {
-    return ListTile(
-      title: const Text('Font Family'),
-      trailing: DropdownButton<String>(
-        value: settings.fontFamily,
-        items: const [
-          DropdownMenuItem(value: 'System', child: Text('System')),
-          DropdownMenuItem(value: 'Serif', child: Text('Serif')),
-          DropdownMenuItem(value: 'Sans-serif', child: Text('Sans-serif')),
-          DropdownMenuItem(value: 'Monospace', child: Text('Monospace')),
-        ],
-        onChanged: (value) {
-          if (value != null) controller.setFontFamily(value);
-        },
       ),
     );
   }
@@ -245,6 +216,10 @@ class SettingsScreen extends ConsumerWidget {
     UserSettings settings,
     SettingsController controller,
   ) {
+    final pauses = settings.pauses;
+    void update(PauseConfig pauses) =>
+        controller.update(settings.copyWith(pauses: pauses));
+
     return Padding(
       padding: const EdgeInsets.all(16.0),
       child: Column(
@@ -252,52 +227,52 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           _buildMultiplierSlider(
             'Comma',
-            settings.commaMultiplier,
+            pauses.comma,
             1.0,
             3.0,
-            (value) => controller.setPauseMultipliers(comma: value),
+            (value) => update(pauses.copyWith(comma: value)),
           ),
           _buildMultiplierSlider(
             'Period',
-            settings.periodMultiplier,
+            pauses.period,
             1.0,
             4.0,
-            (value) => controller.setPauseMultipliers(period: value),
+            (value) => update(pauses.copyWith(period: value)),
           ),
           _buildMultiplierSlider(
             'Question Mark',
-            settings.questionMarkMultiplier,
+            pauses.questionMark,
             1.0,
             4.0,
-            (value) => controller.setPauseMultipliers(questionMark: value),
+            (value) => update(pauses.copyWith(questionMark: value)),
           ),
           _buildMultiplierSlider(
             'Exclamation',
-            settings.exclamationMultiplier,
+            pauses.exclamation,
             1.0,
             4.0,
-            (value) => controller.setPauseMultipliers(exclamation: value),
+            (value) => update(pauses.copyWith(exclamation: value)),
           ),
           _buildMultiplierSlider(
             'Semicolon',
-            settings.semicolonMultiplier,
+            pauses.semicolon,
             1.0,
             3.0,
-            (value) => controller.setPauseMultipliers(semicolon: value),
+            (value) => update(pauses.copyWith(semicolon: value)),
           ),
           _buildMultiplierSlider(
             'Colon',
-            settings.colonMultiplier,
+            pauses.colon,
             1.0,
             3.0,
-            (value) => controller.setPauseMultipliers(colon: value),
+            (value) => update(pauses.copyWith(colon: value)),
           ),
           _buildMultiplierSlider(
             'Paragraph',
-            settings.paragraphMultiplier,
+            pauses.paragraph,
             1.0,
             5.0,
-            (value) => controller.setPauseMultipliers(paragraph: value),
+            (value) => update(pauses.copyWith(paragraph: value)),
           ),
         ],
       ),
@@ -329,24 +304,34 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Widget _buildScreenOrientationSelector(
-    BuildContext context,
-    UserSettings settings,
-    SettingsController controller,
-  ) {
-    return ListTile(
-      title: const Text('Screen Orientation'),
-      trailing: DropdownButton<String>(
-        value: settings.screenOrientation,
-        items: const [
-          DropdownMenuItem(value: 'System', child: Text('System')),
-          DropdownMenuItem(value: 'Portrait', child: Text('Portrait')),
-          DropdownMenuItem(value: 'Landscape', child: Text('Landscape')),
-        ],
-        onChanged: (value) {
-          if (value != null) controller.setScreenOrientation(value);
-        },
-      ),
-    );
-  }
+}
+
+/// A setting with a fixed set of values.
+class _ChoiceTile extends StatelessWidget {
+  const _ChoiceTile({
+    required this.title,
+    required this.value,
+    required this.choices,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String value;
+  final List<String> choices;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+        title: Text(title),
+        // Below the title, since both may be too wide for one line.
+        subtitle: DropdownButton<String>(
+          value: value,
+          isExpanded: true,
+          items: [
+            for (final choice in choices)
+              DropdownMenuItem(value: choice, child: Text(choice)),
+          ],
+          onChanged: (choice) => onChanged(choice!),
+        ),
+      );
 }
