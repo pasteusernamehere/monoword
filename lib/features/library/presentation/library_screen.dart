@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../epub_import/application/import_controller.dart';
+import '../../epub_import/presentation/import_error_text.dart';
 import '../../../app/router.dart';
+import '../../../l10n/l10n.dart';
 import '../application/library_controller.dart';
 import 'book_card.dart';
 
@@ -78,7 +80,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       await ref.read(libraryControllerProvider.notifier).loadBooks();
     } else {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(result.error!)),
+        SnackBar(content: Text(result.error!.text(context.l10n))),
       );
     }
   }
@@ -89,7 +91,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       return const Center(child: CircularProgressIndicator());
     }
 
-    if (state.error != null) {
+    if (state.hasError) {
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -103,7 +105,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              state.error!,
+              context.l10n.libraryLoadErrorHint,
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),

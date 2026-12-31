@@ -6,6 +6,7 @@ import 'package:monoword/core/platform/document_picker.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 import 'package:monoword/features/epub_import/application/import_controller.dart';
+import 'package:monoword/features/epub_import/application/import_error.dart';
 
 import '../helpers/epub_builder.dart';
 import '../helpers/fakes.dart';
@@ -79,7 +80,7 @@ void main() {
     final result =
         await controller(documentPicker: FailingPicker()).importBook();
     expect(result!.isSuccess, isFalse);
-    expect(result.error, contains('No file browser'));
+    expect(result.error, isA<FileUnreadable>());
   });
 
   test('an invalid EPUB is rejected and leaves no file behind', () async {
@@ -88,7 +89,7 @@ void main() {
       filename: 'broken.epub',
     );
     expect(result.isSuccess, isFalse);
-    expect(result.error, startsWith('Import failed'));
+    expect(result.error, isA<InvalidBook>());
     expect(storage.files, isEmpty);
     expect(await db.getAllBooks(), isEmpty);
   });
@@ -118,7 +119,7 @@ void main() {
       bytes: Uint8List(1),
       filename: 'a.epub',
     );
-    expect(result.error, contains('Storage full'));
+    expect(result.error, isA<BookNotSaved>());
     expect(await db.getAllBooks(), isEmpty);
   });
 }

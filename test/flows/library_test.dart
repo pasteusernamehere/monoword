@@ -120,5 +120,7 @@ void main() {
     await app.run(() => app.db.customStatement('DROP TABLE books'));
     await app.launch();
     expect(find.text('Error loading library'), findsOneWidget);
+    expect(find.textContaining('could not be read'), findsOneWidget);
+    expect(find.textContaining('SqliteException'), findsNothing);
   });
 }

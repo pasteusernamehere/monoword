@@ -11,6 +11,7 @@ import '../../../core/platform/providers.dart';
 import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
 import 'epub_parser_service.dart';
+import 'import_error.dart';
 
 /// Result of a book import operation.
 class ImportResult {
@@ -22,7 +23,7 @@ class ImportResult {
 
   final bool isSuccess;
   final EpubBook? book;
-  final String? error;
+  final ImportError? error;
 }
 
 /// Controller for orchestrating the book import workflow.
@@ -49,7 +50,7 @@ class ImportController {
     try {
       file = await _documentPicker.pickEpub();
     } catch (e, stackTrace) {
-      return _failure(e, stackTrace);
+      return _failure(const FileUnreadable(), e, stackTrace);
     }
     if (file == null) return null;
     return importBookFromBytes(bytes: file.bytes, filename: file.name);
@@ -63,9 +64,15 @@ class ImportController {
     required Uint8List bytes,
     required String filename,
   }) async {
+    final EpubBook book;
+    try {
+      book = await _parserService.parse(bytes);
+    } catch (e, stackTrace) {
+      return _failure(const InvalidBook(), e, stackTrace);
+    }
+
     String? storageKey;
     try {
-      final book = await _parserService.parse(bytes);
       storageKey = await _documentStorage.saveDocument(bytes, filename);
       await _database.insertBook(
         BooksCompanion.insert(
@@ -78,18 +85,22 @@ class ImportController {
       return ImportResult(isSuccess: true, book: book);
     } catch (e, stackTrace) {
       if (storageKey != null) await _removeFile(storageKey);
-      return _failure(e, stackTrace);
+      return _failure(const BookNotSaved(), e, stackTrace);
     }
   }
 
-  ImportResult _failure(Object error, StackTrace stackTrace) {
+  ImportResult _failure(
+    ImportError reason,
+    Object error,
+    StackTrace stackTrace,
+  ) {
     developer.log(
       'Import failed',
       name: 'ImportController',
       error: error,
       stackTrace: stackTrace,
     );
-    return ImportResult(isSuccess: false, error: 'Import failed: $error');
+    return ImportResult(isSuccess: false, error: reason);
   }
 
   Future<void> _removeFile(String key) async {

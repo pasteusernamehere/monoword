@@ -7,6 +7,7 @@ import '../../../core/platform/providers.dart';
 import '../../../core/platform/shared_file_receiver.dart';
 import '../../library/application/library_controller.dart';
 import 'import_controller.dart';
+import 'import_error.dart';
 
 /// Imports EPUB files shared from other apps, after the user confirms.
 class ShareImportController extends Notifier<ShareImportState> {
@@ -32,9 +33,7 @@ class ShareImportController extends Notifier<ShareImportState> {
         mimeType == 'application/octet-stream';
 
     if (!file.name.toLowerCase().endsWith('.epub') || !hasEpubType) {
-      state = const ShareImportState(
-        error: 'Only EPUB files can be imported.',
-      );
+      state = const ShareImportState(error: SharedFileNotEpub());
       return;
     }
     state = ShareImportState(pendingFile: file);
@@ -51,8 +50,8 @@ class ShareImportController extends Notifier<ShareImportState> {
     state = ShareImportState(
       error: switch (error) {
         MultipleFilesSharedException(:final count) =>
-          '$count files were shared. Please share one EPUB file at a time.',
-        _ => 'The shared file could not be read.',
+          MultipleFilesShared(count),
+        _ => const SharedFileUnreadable(),
       },
     );
   }
@@ -93,7 +92,7 @@ class ShareImportState {
   final bool isImporting;
 
   /// Shown in the dialog when a file is pending, otherwise as a snack bar.
-  final String? error;
+  final ImportError? error;
 }
 
 /// Provider for share import controller.

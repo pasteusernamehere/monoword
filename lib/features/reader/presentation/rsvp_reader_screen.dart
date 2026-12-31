@@ -10,8 +10,10 @@ import '../../../app/router.dart';
 import '../../../app/theme/reading_font.dart';
 import '../../../core/platform/providers.dart';
 import '../../../core/storage/database_provider.dart';
+import '../../../l10n/l10n.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
+import '../application/book_open_error.dart';
 import '../application/epub_reader_controller.dart';
 import 'widgets/book_cover.dart';
 import 'widgets/book_error.dart';
@@ -30,7 +32,7 @@ class RsvpReaderScreen extends ConsumerStatefulWidget {
 class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen>
     with WidgetsBindingObserver {
   bool _isLoading = true;
-  String? _error;
+  BookOpenError? _error;
 
   /// Set while the cover of a book that was never opened is shown.
   Uint8List? _cover;
@@ -67,7 +69,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen>
         stackTrace: stackTrace,
       );
       if (mounted) {
-        setState(() => _error = e is FormatException ? e.message : '$e');
+        setState(() => _error = e is BookOpenError ? e : BookOpenError.unreadable);
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -81,13 +83,9 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen>
     final controller = _controller;
 
     final book = await db.getBook(widget.bookId);
-    if (book == null) {
-      throw const FormatException('The book is not in the library.');
-    }
+    if (book == null) throw BookOpenError.notInLibrary;
     final bytes = await storage.loadDocument(book.storageKey);
-    if (bytes == null) {
-      throw FormatException('Could not load EPUB file for ${book.title}.');
-    }
+    if (bytes == null) throw BookOpenError.fileMissing;
 
     final isNew = await db.getProgress(book.id) == null;
     final parsed = await EpubParserService().parse(bytes);
@@ -135,7 +133,15 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen>
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
     if (_error case final error?) {
-      return BookError(message: error, onBack: _toLibrary);
+      final l10n = context.l10n;
+      return BookError(
+        message: switch (error) {
+          BookOpenError.notInLibrary => l10n.openErrorNotInLibrary,
+          BookOpenError.fileMissing => l10n.openErrorFileMissing,
+          BookOpenError.unreadable => l10n.openErrorUnreadable,
+        },
+        onBack: _toLibrary,
+      );
     }
 
     final reader = ref.watch(epubReaderControllerProvider);

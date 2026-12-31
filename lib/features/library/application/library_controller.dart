@@ -13,22 +13,24 @@ class LibraryState {
   const LibraryState({
     required this.books,
     required this.isLoading,
-    this.error,
+    this.hasError = false,
   });
 
   final List<LibraryBook> books;
   final bool isLoading;
-  final String? error;
+
+  /// Whether the books could not be loaded.
+  final bool hasError;
 
   LibraryState copyWith({
     List<LibraryBook>? books,
     bool? isLoading,
-    String? error,
+    bool hasError = false,
   }) {
     return LibraryState(
       books: books ?? this.books,
       isLoading: isLoading ?? this.isLoading,
-      error: error,
+      hasError: hasError,
     );
   }
 }
@@ -62,7 +64,7 @@ class LibraryController extends Notifier<LibraryState> {
 
   /// Load all books from the database.
   Future<void> loadBooks() async {
-    state = state.copyWith(isLoading: true, error: null);
+    state = state.copyWith(isLoading: true);
 
     try {
       final books = [
@@ -85,7 +87,7 @@ class LibraryController extends Notifier<LibraryState> {
       developer.log('Error loading books: $e', name: 'LibraryController', error: e, stackTrace: stackTrace);
 
       if (!ref.mounted) return;
-      state = state.copyWith(isLoading: false, error: e.toString());
+      state = state.copyWith(isLoading: false, hasError: true);
     }
   }
 

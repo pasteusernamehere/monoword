@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/share_import_controller.dart';
+import 'import_error_text.dart';
 
 /// Dialog shown when user shares an EPUB file to MonoWord.
 class ShareImportDialog extends ConsumerWidget {
@@ -28,10 +30,10 @@ class ShareImportDialog extends ConsumerWidget {
             const SizedBox(height: 8),
             const Text('Importing...'),
           ],
-          if (state.error != null) ...[
+          if (state.error case final error?) ...[
             const SizedBox(height: 8),
             Text(
-              state.error!,
+              error.text(context.l10n),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
