@@ -159,7 +159,7 @@ why, and how it was tested, with screenshots for visible changes. CI must pass.
 1. Raise `version` in `pubspec.yaml` and the version on the About screen.
 2. Move the entries under "Unreleased" in `CHANGELOG.md` to the new version.
 3. Run every check above, including both device suites.
-4. Run `flutter build appbundle --release -P split-per-abi=false` for Google Play
-   or `flutter build apk --release`, and try the result on a device: the release
-   build removes unused code, which the tests do not see.
+4. Run `flutter build appbundle --release` for Google Play or `flutter build apk
+   --release --split-per-abi` for direct downloads, and try the APK on a device:
+   the release build removes unused code, which the tests do not see.
 5. Tag the commit `v<version>`.

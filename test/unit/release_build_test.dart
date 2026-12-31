@@ -6,12 +6,11 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   final gradle = File('android/app/build.gradle.kts').readAsStringSync();
 
-  test('the release build is shrunk and built per ABI', () {
+  test('the release build is shrunk, and leaves splitting to Flutter', () {
     expect(gradle, contains('isMinifyEnabled = true'));
     expect(gradle, contains('isShrinkResources = true'));
-    for (final abi in ['armeabi-v7a', 'arm64-v8a', 'x86_64']) {
-      expect(gradle, contains(abi));
-    }
+    // A splits block breaks app bundles; --split-per-abi works without one.
+    expect(gradle, isNot(contains('splits {')));
   });
 
   test('signing secrets stay out of the repository', () {
