@@ -214,13 +214,13 @@ class SettingsScreen extends ConsumerWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${settings.fontSize.toStringAsFixed(1)} pt'),
+          Text(l10n.fontSizeValue(settings.fontSize)),
           Slider(
             value: settings.fontSize,
             min: 12,
             max: 48,
             divisions: 36,
-            label: settings.fontSize.toStringAsFixed(1),
+            label: l10n.fontSizeValue(settings.fontSize),
             onChanged: (value) =>
                   controller.update(settings.copyWith(fontSize: value)),
           ),
@@ -245,6 +245,7 @@ class SettingsScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildMultiplierSlider(
+            context,
             l10n.pauseComma,
             pauses.comma,
             1.0,
@@ -252,6 +253,7 @@ class SettingsScreen extends ConsumerWidget {
             (value) => update(pauses.copyWith(comma: value)),
           ),
           _buildMultiplierSlider(
+            context,
             l10n.pausePeriod,
             pauses.period,
             1.0,
@@ -259,6 +261,7 @@ class SettingsScreen extends ConsumerWidget {
             (value) => update(pauses.copyWith(period: value)),
           ),
           _buildMultiplierSlider(
+            context,
             l10n.pauseQuestionMark,
             pauses.questionMark,
             1.0,
@@ -266,6 +269,7 @@ class SettingsScreen extends ConsumerWidget {
             (value) => update(pauses.copyWith(questionMark: value)),
           ),
           _buildMultiplierSlider(
+            context,
             l10n.pauseExclamation,
             pauses.exclamation,
             1.0,
@@ -273,6 +277,7 @@ class SettingsScreen extends ConsumerWidget {
             (value) => update(pauses.copyWith(exclamation: value)),
           ),
           _buildMultiplierSlider(
+            context,
             l10n.pauseSemicolon,
             pauses.semicolon,
             1.0,
@@ -280,6 +285,7 @@ class SettingsScreen extends ConsumerWidget {
             (value) => update(pauses.copyWith(semicolon: value)),
           ),
           _buildMultiplierSlider(
+            context,
             l10n.pauseColon,
             pauses.colon,
             1.0,
@@ -287,6 +293,7 @@ class SettingsScreen extends ConsumerWidget {
             (value) => update(pauses.copyWith(colon: value)),
           ),
           _buildMultiplierSlider(
+            context,
             l10n.pauseParagraph,
             pauses.paragraph,
             1.0,
@@ -299,6 +306,7 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Widget _buildMultiplierSlider(
+    BuildContext context,
     String label,
     double value,
     double min,
@@ -318,11 +326,11 @@ class SettingsScreen extends ConsumerWidget {
                 min: min,
                 max: max,
                 divisions: ((max - min) * 10).round(),
-                label: '${value.toStringAsFixed(1)}x',
+                label: context.l10n.multiplierValue(value),
                 onChanged: onChanged,
               ),
             ),
-            SizedBox(width: 50, child: Text('${value.toStringAsFixed(1)}x')),
+            SizedBox(width: 50, child: Text(context.l10n.multiplierValue(value))),
           ],
         ),
       ],

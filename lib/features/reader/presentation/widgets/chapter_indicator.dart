@@ -23,10 +23,6 @@ class ChapterIndicator extends StatelessWidget {
     final chapter = book.chapters[currentChapter];
     final l10n = context.l10n;
 
-    // Calculate percentages
-    final chapterProgress = state.chapterProgress;
-    final bookProgress = state.bookProgress;
-
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(8),
@@ -87,7 +83,7 @@ class ChapterIndicator extends StatelessWidget {
                 Icon(Icons.timeline, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
-                  'Chapter: ${chapterProgress.toStringAsFixed(0)}%',
+                  l10n.chapterProgress(state.chapterProgress / 100),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],
@@ -101,7 +97,7 @@ class ChapterIndicator extends StatelessWidget {
                 Icon(Icons.trending_up, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
                 Text(
-                  'Book: ${bookProgress.toStringAsFixed(0)}%',
+                  l10n.bookProgress(state.bookProgress / 100),
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
               ],

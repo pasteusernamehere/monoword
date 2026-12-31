@@ -111,7 +111,14 @@ class _BookmarkCard extends StatelessWidget {
           ),
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        subtitle: Text(DateFormatter.formatTimestamp(bookmark.createdAt)),
+        subtitle: Text(
+          DateFormatter.formatTimestamp(
+            bookmark.createdAt,
+            l10n: context.l10n,
+            dates: MaterialLocalizations.of(context),
+            use24Hours: MediaQuery.alwaysUse24HourFormatOf(context),
+          ),
+        ),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline),
           onPressed: onDelete,
