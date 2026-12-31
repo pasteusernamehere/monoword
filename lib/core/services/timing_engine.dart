@@ -67,6 +67,7 @@ class TimingEngine {
   /// are never multiplied by word complexity.
   WordComplexityAnalyzer complexityAnalyzer;
   final _eventController = StreamController<TimingEvent>.broadcast();
+  final _completionController = StreamController<void>.broadcast();
   Timer? _timer;
 
   List<TokenizedWord> _words = [];
@@ -78,6 +79,9 @@ class TimingEngine {
 
   /// Stream of timing events as words are presented
   Stream<TimingEvent> get eventStream => _eventController.stream;
+
+  /// Emits once the last word has been shown for its full duration.
+  Stream<void> get completions => _completionController.stream;
 
   /// Current word index being presented
   int get currentIndex => _currentIndex;
@@ -115,6 +119,9 @@ class TimingEngine {
     required List<TokenizedWord> words,
     required int startIndex,
   }) {
+    if (words.isEmpty) return;
+
+    _timer?.cancel();
     _words = words;
     _currentIndex = startIndex.clamp(0, words.length - 1);
     _isRunning = true;
@@ -232,25 +239,31 @@ class TimingEngine {
       final presentedIndex = _currentIndex;
       _currentIndex++;
 
-      if (_currentIndex < _words.length) {
-        // Hold for the presented word's punctuation pause only (its full
-        // duration minus the base already waited above). This keeps the
-        // punctuated word on screen longer instead of delaying the next
-        // word's own display time.
-        final fullDuration = _calculateDurationForIndex(presentedIndex);
-        final pauseMs = fullDuration - baseDuration;
+      // Hold for the presented word's punctuation pause only (its full
+      // duration minus the base already waited above). This keeps the
+      // punctuated word on screen longer instead of delaying the next
+      // word's own display time.
+      final fullDuration = _calculateDurationForIndex(presentedIndex);
+      final isLastWord = _currentIndex >= _words.length;
+      // No next word follows the last one, so it gets its full time here.
+      final holdMs = isLastWord ? fullDuration : fullDuration - baseDuration;
 
-        if (pauseMs > 0) {
-          _timer = Timer(Duration(milliseconds: pauseMs), () {
-            if (_isRunning && !_isPaused) {
-              _scheduleNextWord();
-            }
-          });
-        } else {
-          _scheduleNextWord();
-        }
+      if (holdMs > 0) {
+        _timer = Timer(Duration(milliseconds: holdMs), _afterHold);
+      } else {
+        _afterHold();
       }
     });
+  }
+
+  void _afterHold() {
+    if (!_isRunning || _isPaused) return;
+    if (_currentIndex < _words.length) {
+      _scheduleNextWord();
+    } else {
+      stop();
+      _completionController.add(null);
+    }
   }
 
   /// Base duration in milliseconds for one word at the current WPM.
@@ -320,5 +333,6 @@ class TimingEngine {
   void dispose() {
     stop();
     _eventController.close();
+    _completionController.close();
   }
 }
