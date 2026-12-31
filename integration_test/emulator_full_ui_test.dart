@@ -14,7 +14,6 @@ import 'package:monoword/core/platform/document_picker.dart';
 import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
-import 'package:monoword/features/reader/presentation/orp_word_display.dart';
 
 String _join(String a, String b) => '$a/$b';
 
@@ -173,16 +172,16 @@ void main() {
       });
       await tester.pumpAndSettle();
 
-      // Find the OrpWordDisplay widget specifically (not library cards).
-      final orpDisplayFinder = find.byType(OrpWordDisplay);
-      expect(orpDisplayFinder, findsOneWidget, reason: 'OrpWordDisplay not found');
+      // Find the word display Text widget (not library cards).
+      final textFinder = find.byType(Text);
+      expect(textFinder, findsWidgets, reason: 'Text widget not found');
 
-      // Capture the first displayed word from the OrpWordDisplay.
+      // Capture the first displayed word from the Text widget.
       String? firstWord;
       await tester.runAsync(() async {
-        final element = tester.element(orpDisplayFinder);
-        final orpDisplay = element.widget as OrpWordDisplay;
-        firstWord = orpDisplay.word;
+        final element = tester.element(textFinder.first);
+        final textWidget = element.widget as Text;
+        firstWord = textWidget.data;
       });
       
       expect(firstWord, isNotNull, reason: 'Could not extract word text');

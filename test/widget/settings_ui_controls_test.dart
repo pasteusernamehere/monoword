@@ -59,20 +59,6 @@ void main() {
       expect(find.byType(DropdownButton<String>), findsWidgets);
     });
 
-    testWidgets('ORP Settings section has highlighting toggle',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
-      await tester.pumpAndSettle();
-
-      // Scroll to ORP Settings section.
-      await tester.scrollUntilVisible(find.text('ORP Highlighting'), 100);
-      await tester.pumpAndSettle();
-
-      // Verify ORP highlighting toggle exists.
-      expect(find.text('ORP Highlighting'), findsOneWidget);
-      expect(find.byType(SwitchListTile), findsWidgets);
-    });
-
     testWidgets('Advanced section has pause multipliers',
         (WidgetTester tester) async {
       await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
@@ -191,26 +177,6 @@ void main() {
       // Verify dropdown opened by checking for menu items or overlay.
       // The dropdown items may be in an overlay, so we check if any dropdown menu items exist.
       expect(find.byType(DropdownMenuItem<String>), findsWidgets);
-    });
-
-    testWidgets('ORP highlighting toggle can be tapped',
-        (WidgetTester tester) async {
-      await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
-      await tester.pumpAndSettle();
-
-      // Scroll to find it.
-      await tester.scrollUntilVisible(find.text('ORP Highlighting'), 100);
-      await tester.pumpAndSettle();
-
-      // Find the switch.
-      final switches = find.byType(SwitchListTile);
-
-      // Tap it.
-      await tester.tap(switches.first);
-      await tester.pumpAndSettle();
-
-      // Verify no crash.
-      expect(find.text('ORP Highlighting'), findsOneWidget);
     });
 
     testWidgets('reset button shows confirmation dialog',

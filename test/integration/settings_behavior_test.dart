@@ -80,7 +80,7 @@ void main() {
       final settings = container.read(settingsControllerProvider);
       expect(settings.textColor, equals('#00FF00'));
 
-      // Note: The text color is passed to OrpWordDisplay.orpColor.
+      // Note: The text color is passed to the Text widget.
       // Actual visual change verified by integration tests on device.
     });
   });

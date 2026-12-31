@@ -12,7 +12,7 @@ import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
-import 'package:monoword/features/reader/presentation/orp_word_display.dart';
+
 
 /// Comprehensive test that validates actual reading behavior with real EPUB content.
 void main() {
@@ -81,15 +81,15 @@ void main() {
     await tester.pumpAndSettle();
 
     // Find the ORP word display
-    final orpFinder = find.byType(OrpWordDisplay);
+    final orpFinder = find.byType(Text);
     expect(orpFinder, findsOneWidget, reason: 'ORP display should be present');
 
     // Get initial word
     String? initialWord;
     await tester.runAsync(() async {
       final element = tester.element(orpFinder);
-      final orpDisplay = element.widget as OrpWordDisplay;
-      initialWord = orpDisplay.word;
+      final textWidget = element.widget as Text;
+      initialWord = textWidget.data;
     });
 
     // ignore: avoid_print
@@ -120,8 +120,8 @@ void main() {
     String? wordAfterPlay;
     await tester.runAsync(() async {
       final element = tester.element(orpFinder);
-      final orpDisplay = element.widget as OrpWordDisplay;
-      wordAfterPlay = orpDisplay.word;
+      final textWidget = element.widget as Text;
+      wordAfterPlay = textWidget.data;
     });
 
     // ignore: avoid_print

@@ -94,7 +94,6 @@ void main() {
       final controller = container.read(settingsControllerProvider.notifier);
       controller.setDefaultWpm(500);
       controller.setFontSize(32.0);
-      controller.setOrpHighlighting(false);
       
       await tester.pumpAndSettle();
 
@@ -102,7 +101,6 @@ void main() {
       var state = container.read(settingsControllerProvider);
       expect(state.defaultWpm, equals(500));
       expect(state.fontSize, equals(32.0));
-      expect(state.orpHighlightingEnabled, equals(false));
 
       // Reset to defaults
       await controller.resetToDefaults();
@@ -112,8 +110,6 @@ void main() {
       state = container.read(settingsControllerProvider);
       expect(state.defaultWpm, equals(300));
       expect(state.fontSize, equals(24.0));
-      // Updated to default to OFF per user request (distraction-free reading)
-      expect(state.orpHighlightingEnabled, equals(false));
 
       await db.closeDatabase();
     });

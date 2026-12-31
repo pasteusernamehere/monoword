@@ -17,7 +17,6 @@ MonoWord (RSVP Reader) is a privacy-first Flutter application that transforms yo
 ### 🚀 RSVP Reading
 - **Rapid Serial Visual Presentation** - Words flash one at a time at your chosen speed
 - **Adjustable WPM** - Control reading speed from 100 to 1000+ words per minute
-- **ORP Highlighting** - Optional optimal recognition point highlighting for faster reading
 - **Pause Controls** - Automatic pauses at punctuation (commas, periods, paragraphs)
 - **Word Navigation** - Skip forward/backward, restart chapters
 

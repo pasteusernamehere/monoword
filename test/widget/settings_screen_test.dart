@@ -77,10 +77,6 @@ void main() {
       controller.setFontSize(32.0);
       expect(controller.state.fontSize, equals(32.0));
 
-      // Toggle ORP
-      controller.setOrpHighlighting(false);
-      expect(controller.state.orpHighlightingEnabled, isFalse);
-
       await db.close();
     });
 

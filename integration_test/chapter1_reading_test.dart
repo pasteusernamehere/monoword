@@ -12,7 +12,7 @@ import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/epub_import/application/epub_parser_service.dart';
 import 'package:monoword/features/reader/presentation/production_reader_screen.dart';
-import 'package:monoword/features/reader/presentation/orp_word_display.dart';
+
 
 /// Test that actually reads through chapter 1 and validates word advancement.
 void main() {
@@ -78,15 +78,15 @@ void main() {
     await tester.pumpAndSettle();
 
     // Find the ORP word display
-    final orpFinder = find.byType(OrpWordDisplay);
+    final orpFinder = find.byType(Text);
     expect(orpFinder, findsOneWidget, reason: 'ORP display should be present');
 
     // Get the initial word - should NOT be "Table" from Table of Contents
     String? initialWord;
     await tester.runAsync(() async {
       final element = tester.element(orpFinder);
-      final orpDisplay = element.widget as OrpWordDisplay;
-      initialWord = orpDisplay.word;
+      final textWidget = element.widget as Text;
+      initialWord = textWidget.data;
     });
 
     // ignore: avoid_print
@@ -124,8 +124,8 @@ void main() {
       String? currentWord;
       await tester.runAsync(() async {
         final element = tester.element(orpFinder);
-        final orpDisplay = element.widget as OrpWordDisplay;
-        currentWord = orpDisplay.word;
+        final textWidget = element.widget as Text;
+        currentWord = textWidget.data;
       });
       
       if (currentWord != null && currentWord!.isNotEmpty) {
