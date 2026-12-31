@@ -121,9 +121,6 @@ void main() {
       controller.setKeepScreenAwake(true);
       expect(controller.state.keepScreenAwake, isTrue);
 
-      controller.setShowReaderControls(false);
-      expect(controller.state.showReaderControls, isFalse);
-
       await db.close();
     });
   });

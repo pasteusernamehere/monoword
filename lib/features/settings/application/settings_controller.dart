@@ -8,8 +8,6 @@ import '../../../core/storage/database_provider.dart';
 class UserSettings {
   const UserSettings({
     this.defaultWpm = 300,
-    this.minWpm = 100,
-    this.maxWpm = 1000,
     this.fontSize = 24.0,
     this.fontFamily = 'System',
     // ORP highlighting defaults to OFF per user request
@@ -23,8 +21,7 @@ class UserSettings {
     this.paragraphMultiplier = 3.0,
     this.autoResumeEnabled = true,
     this.screenOrientation = 'System',
-    this.keepScreenAwake = false,
-    this.showReaderControls = true,
+    this.keepScreenAwake = true,
     // Use standard Kindle-like colors: white background, black text
     // This matches the "look before" that user preferred
     this.backgroundColor = ReadingPresets.highContrastLight, // #FFFFFF (pure white)
@@ -34,8 +31,6 @@ class UserSettings {
   });
 
   final int defaultWpm;
-  final int minWpm;
-  final int maxWpm;
   final double fontSize;
   final String fontFamily;
   final bool orpHighlightingEnabled;
@@ -49,7 +44,6 @@ class UserSettings {
   final bool autoResumeEnabled;
   final String screenOrientation;
   final bool keepScreenAwake;
-  final bool showReaderControls;
   final String backgroundColor;
   final String textColor;
   final String themeMode;
@@ -57,8 +51,6 @@ class UserSettings {
 
   UserSettings copyWith({
     int? defaultWpm,
-    int? minWpm,
-    int? maxWpm,
     double? fontSize,
     String? fontFamily,
     bool? orpHighlightingEnabled,
@@ -72,7 +64,6 @@ class UserSettings {
     bool? autoResumeEnabled,
     String? screenOrientation,
     bool? keepScreenAwake,
-    bool? showReaderControls,
     String? backgroundColor,
     String? textColor,
     String? themeMode,
@@ -80,8 +71,6 @@ class UserSettings {
   }) {
     return UserSettings(
       defaultWpm: defaultWpm ?? this.defaultWpm,
-      minWpm: minWpm ?? this.minWpm,
-      maxWpm: maxWpm ?? this.maxWpm,
       fontSize: fontSize ?? this.fontSize,
       fontFamily: fontFamily ?? this.fontFamily,
       orpHighlightingEnabled:
@@ -98,7 +87,6 @@ class UserSettings {
       autoResumeEnabled: autoResumeEnabled ?? this.autoResumeEnabled,
       screenOrientation: screenOrientation ?? this.screenOrientation,
       keepScreenAwake: keepScreenAwake ?? this.keepScreenAwake,
-      showReaderControls: showReaderControls ?? this.showReaderControls,
       backgroundColor: backgroundColor ?? this.backgroundColor,
       textColor: textColor ?? this.textColor,
       themeMode: themeMode ?? this.themeMode,
@@ -137,8 +125,6 @@ class SettingsController extends Notifier<UserSettings> {
 
     return UserSettings(
       defaultWpm: int.tryParse(await getS('defaultWpm') ?? '300') ?? 300,
-      minWpm: int.tryParse(await getS('minWpm') ?? '100') ?? 100,
-      maxWpm: int.tryParse(await getS('maxWpm') ?? '1000') ?? 1000,
       fontSize: double.tryParse(await getS('fontSize') ?? '24.0') ?? 24.0,
       fontFamily: await getS('fontFamily') ?? 'System',
       orpHighlightingEnabled: (await getS('orpHighlightingEnabled') == 'true'),
@@ -158,8 +144,7 @@ class SettingsController extends Notifier<UserSettings> {
           double.tryParse(await getS('paragraphMultiplier') ?? '3.0') ?? 3.0,
       autoResumeEnabled: (await getS('autoResumeEnabled') == 'true'),
       screenOrientation: await getS('screenOrientation') ?? 'System',
-      keepScreenAwake: (await getS('keepScreenAwake') == 'true'),
-      showReaderControls: (await getS('showReaderControls') == 'true'),
+      keepScreenAwake: (await getS('keepScreenAwake')) != 'false', // Default to true
       backgroundColor: await getS('backgroundColor') ?? '#FFFFFF',
       textColor: await getS('textColor') ?? '#000000',
       themeMode: await getS('themeMode') ?? 'System',
@@ -171,15 +156,6 @@ class SettingsController extends Notifier<UserSettings> {
   void setDefaultWpm(int wpm) {
     state = state.copyWith(defaultWpm: wpm);
     _saveSetting('defaultWpm', wpm.toString());
-  }
-
-  /// Update min/max WPM bounds.
-  void setWpmBounds({int? min, int? max}) {
-    if (min != null && max != null && min <= max) {
-      state = state.copyWith(minWpm: min, maxWpm: max);
-      _saveSetting('minWpm', min.toString());
-      _saveSetting('maxWpm', max.toString());
-    }
   }
 
   /// Update font size.
@@ -254,12 +230,6 @@ class SettingsController extends Notifier<UserSettings> {
     _saveSetting('keepScreenAwake', enabled.toString());
   }
 
-  /// Toggle reader controls visibility.
-  void setShowReaderControls(bool show) {
-    state = state.copyWith(showReaderControls: show);
-    _saveSetting('showReaderControls', show.toString());
-  }
-
   /// Update background color.
   void setBackgroundColor(String color) {
     state = state.copyWith(backgroundColor: color);
@@ -293,8 +263,6 @@ class SettingsController extends Notifier<UserSettings> {
     
     // Persist all default values to database
     await _saveSetting('defaultWpm', defaults.defaultWpm.toString());
-    await _saveSetting('minWpm', defaults.minWpm.toString());
-    await _saveSetting('maxWpm', defaults.maxWpm.toString());
     await _saveSetting('fontSize', defaults.fontSize.toString());
     await _saveSetting('fontFamily', defaults.fontFamily);
     await _saveSetting('orpHighlightingEnabled', defaults.orpHighlightingEnabled.toString());
@@ -308,7 +276,6 @@ class SettingsController extends Notifier<UserSettings> {
     await _saveSetting('autoResumeEnabled', defaults.autoResumeEnabled.toString());
     await _saveSetting('screenOrientation', defaults.screenOrientation);
     await _saveSetting('keepScreenAwake', defaults.keepScreenAwake.toString());
-    await _saveSetting('showReaderControls', defaults.showReaderControls.toString());
     await _saveSetting('backgroundColor', defaults.backgroundColor);
     await _saveSetting('textColor', defaults.textColor);
     await _saveSetting('themeMode', defaults.themeMode);

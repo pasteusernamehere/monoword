@@ -160,20 +160,6 @@ void main() {
       final dropdowns = find.byType(DropdownButton<String>);
       expect(dropdowns, findsWidgets);
     });
-
-    testWidgets('WPM Bounds section is present', 
-        (WidgetTester tester) async {
-      await tester.pumpWidget(
-        ProviderScope(
-          child: MaterialApp(
-            home: const SettingsScreen(),
-          ),
-        ),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('WPM Bounds'), findsOneWidget);
-    });
   });
 
   group('Settings Screen - Navigation', () {

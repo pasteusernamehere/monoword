@@ -39,6 +39,7 @@ dependencies:
   material_ui: any
   riverpod: ^3.5.0
   icu_kit: ^0.2.0
+  wakelock_plus: ^1.8.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
