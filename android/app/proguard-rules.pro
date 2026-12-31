@@ -1,4 +1,4 @@
-# ProGuard/R8 Rules for RSVP Reader Android Release Build
+# ProGuard/R8 Rules for MonoWord Android Release Build
 # 
 # These rules configure code shrinking, obfuscation, and optimization
 # for the release build to reduce APK size and improve performance.

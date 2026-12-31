@@ -1,4 +1,4 @@
-package com.rsvpreader.app
+package com.infinitylab.monoword
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.rsvpreader.app"
+    namespace = "com.infinitylab.monoword"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -30,9 +30,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rsvpreader.app"
+        applicationId = "com.infinitylab.monoword"
         
-        // Minimum SDK version 21 (Android 5.0) for broad device support
+        // The oldest Android that Flutter supports
         minSdk = flutter.minSdkVersion
         
         // Target latest SDK version

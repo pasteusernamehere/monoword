@@ -30,6 +30,11 @@ void main() {
     );
   });
 
+  test('the package name is the published one', () {
+    expect(gradle, contains('applicationId = "com.infinitylab.monoword"'));
+    expect(gradle, contains('namespace = "com.infinitylab.monoword"'));
+  });
+
   test('the app does not ship test files', () {
     expect(
       File('pubspec.yaml').readAsStringSync(),
