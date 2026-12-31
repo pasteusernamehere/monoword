@@ -156,7 +156,8 @@ why, and how it was tested, with screenshots for visible changes. CI must pass.
 
 ## Releases
 
-1. Raise `version` in `pubspec.yaml` and the version on the About screen.
+1. Raise `version` in `pubspec.yaml`, with a build number that Google Play has
+   not seen, and `appVersion` in `lib/app/version.dart`.
 2. Move the entries under "Unreleased" in `CHANGELOG.md` to the new version.
 3. Run every check above, including both device suites.
 4. Run `flutter build appbundle --release` for Google Play or `flutter build apk

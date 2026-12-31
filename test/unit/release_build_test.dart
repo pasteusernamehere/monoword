@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monoword/app/version.dart';
 
 /// Guards the parts of the Android build that only matter for a release.
 void main() {
@@ -44,6 +45,14 @@ void main() {
     expect(
       manifest('release'),
       matches(RegExp('android:name="$internet"\\s+tools:node="remove"')),
+    );
+  });
+
+  test('the app shows the version that is published', () {
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      matches(RegExp('^version: ${RegExp.escape(appVersion)}\\+\\d+\$',
+          multiLine: true)),
     );
   });
 

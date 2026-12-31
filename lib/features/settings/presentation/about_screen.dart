@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/version.dart';
+
 /// About screen displaying app information and open source licenses.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
@@ -33,7 +35,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Version 1.0.0',
+                  'Version $appVersion',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -154,7 +156,7 @@ class AboutScreen extends StatelessWidget {
     showLicensePage(
       context: context,
       applicationName: 'MonoWord',
-      applicationVersion: '1.0.0',
+      applicationVersion: appVersion,
       applicationLegalese: 'Scott Morton\nIndependent Developer\n\n'
           'This software uses third-party open source components.\n'
           'See licenses below for details.',
