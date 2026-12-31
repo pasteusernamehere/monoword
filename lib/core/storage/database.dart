@@ -13,8 +13,7 @@ class Books extends Table {
   TextColumn get title => text().withLength(min: 1)();
   TextColumn get author => text().nullable()();
   TextColumn get storageKey => text().withLength(min: 1)();
-  TextColumn get coverImagePath => text().nullable()();
-  BlobColumn get coverImageBytes => blob().nullable()(); // Store cover image directly in DB for instant loading
+  BlobColumn get coverImageBytes => blob().nullable()();
   DateTimeColumn get importedAt => dateTime().withDefault(currentDate)();
 }
 
@@ -25,6 +24,9 @@ class ReadingProgress extends Table {
   IntColumn get chapterIndex => integer().withDefault(Constant(0))();
   IntColumn get wordIndex => integer().withDefault(Constant(0))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDate)();
+
+  /// Share of the book that has been read (0 to 100).
+  RealColumn get percent => real().withDefault(Constant(0))();
 }
 
 /// Bookmarks table: Stores saved positions
@@ -33,18 +35,7 @@ class Bookmarks extends Table {
   IntColumn get bookId => integer().references(Books, #id)();
   IntColumn get chapterIndex => integer()();
   IntColumn get wordIndex => integer()();
-  TextColumn get description => text().nullable()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDate)();
-}
-
-/// ReadingSessions table: Tracks reading sessions for statistics
-class ReadingSessions extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  IntColumn get bookId => integer().references(Books, #id)();
-  DateTimeColumn get startTime => dateTime()();
-  DateTimeColumn get endTime => dateTime()();
-  IntColumn get wordsPresented => integer()();
-  RealColumn get averageWpm => real()();
 }
 
 /// Settings table: Key-value store for user preferences
@@ -57,7 +48,7 @@ class Settings extends Table {
 
 /// Main application database using Drift (SQLite).
 @DriftDatabase(
-  tables: [Books, ReadingProgress, Bookmarks, ReadingSessions, Settings],
+  tables: [Books, ReadingProgress, Bookmarks, Settings],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase()
@@ -76,15 +67,26 @@ class AppDatabase extends _$AppDatabase {
 
   // Books
   Future<List<Book>> getAllBooks() => select(books).get();
+
+  /// Every book with its reading progress, if it has been opened.
+  Future<List<(Book, ReadingProgressData?)>> getLibrary() async {
+    final query = select(books).join([
+      leftOuterJoin(readingProgress, readingProgress.bookId.equalsExp(books.id)),
+    ]);
+    return [
+      for (final row in await query.get())
+        (row.readTable(books), row.readTableOrNull(readingProgress)),
+    ];
+  }
+
   Future<Book?> getBook(int id) => (select(books)..where((t) => t.id.equals(id))).getSingleOrNull();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
   
   Future<void> deleteBook(int id) async {
     await transaction(() async {
-      // Delete related progress, bookmarks, and sessions first (foreign key constraints)
+      // Delete related progress and bookmarks first (foreign key constraints)
       await (delete(readingProgress)..where((t) => t.bookId.equals(id))).go();
       await (delete(bookmarks)..where((t) => t.bookId.equals(id))).go();
-      await (delete(readingSessions)..where((t) => t.bookId.equals(id))).go();
       
       // Delete the book
       await (delete(books)..where((t) => t.id.equals(id))).go();
@@ -113,37 +115,32 @@ class AppDatabase extends _$AppDatabase {
 
   // Bookmarks
   Future<List<Bookmark>> getBookmarks(int bookId) =>
-      (select(bookmarks)..where((t) => t.bookId.equals(bookId))).get();
+      (select(bookmarks)
+            ..where((t) => t.bookId.equals(bookId))
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.createdAt),
+              // Times are stored in whole seconds.
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .get();
   Future<int> addBookmark(BookmarksCompanion bookmark) =>
       into(bookmarks).insert(bookmark);
-  Future<void> updateBookmarkDescription(int id, String? description) =>
-      (update(bookmarks)..where((t) => t.id.equals(id)))
-          .write(BookmarksCompanion(description: Value(description)));
   Future<void> deleteBookmark(int id) =>
       (delete(bookmarks)..where((t) => t.id.equals(id))).go();
 
-  // Sessions
-  Future<int> recordSession(ReadingSessionsCompanion session) =>
-      into(readingSessions).insert(session);
-  Future<List<ReadingSession>> getSessions() => select(readingSessions).get();
-
   // Settings
-  Future<String?> getSetting(String key) async {
-    final setting = await (select(
-      settings,
-    )..where((t) => t.key.equals(key))).getSingleOrNull();
-    return setting?.value;
-  }
+  Future<Map<String, String>> getSettings() async => {
+        for (final setting in await select(settings).get())
+          setting.key: setting.value,
+      };
 
-  Future<void> setSetting(String key, String value) => into(settings).insert(
-    SettingsCompanion(key: Value(key), value: Value(value)),
-    mode: InsertMode.insertOrReplace,
-  );
+  Future<void> saveSettings(Map<String, String> values) => batch(
+        (batch) => batch.insertAllOnConflictUpdate(settings, [
+          for (final MapEntry(:key, :value) in values.entries)
+            SettingsCompanion.insert(key: key, value: value),
+        ]),
+      );
 
   @override
   int get schemaVersion => 1;
-
-  Future<void> closeDatabase() async {
-    await close();
-  }
 }

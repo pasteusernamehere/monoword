@@ -1,24 +1,23 @@
 /// Utility for formatting dates and timestamps in a human-readable format.
 class DateFormatter {
-  /// Format a timestamp as a human-readable string.
-  /// 
-  /// Returns:
-  /// - "Today at HH:MM" for timestamps from today
-  /// - "Yesterday" for timestamps from yesterday
-  /// - "N days ago" for timestamps within the last week
-  /// - "DD/MM/YYYY" for older timestamps
-  static String formatTimestamp(DateTime timestamp) {
-    final now = DateTime.now();
-    final difference = now.difference(timestamp);
+  /// Formats [timestamp] relative to [now], which defaults to the current time.
+  ///
+  /// Returns "Today at HH:MM", "Yesterday", "N days ago" within the last week,
+  /// and "DD/MM/YYYY" otherwise. Days are calendar days, not 24-hour periods.
+  static String formatTimestamp(DateTime timestamp, {DateTime? now}) {
+    final today = now ?? DateTime.now();
+    // UTC days are always 24 hours long, unlike local ones.
+    final days = DateTime.utc(today.year, today.month, today.day)
+        .difference(DateTime.utc(timestamp.year, timestamp.month, timestamp.day))
+        .inDays;
 
-    if (difference.inDays == 0) {
-      return 'Today at ${timestamp.hour.toString().padLeft(2, '0')}:${timestamp.minute.toString().padLeft(2, '0')}';
-    } else if (difference.inDays == 1) {
-      return 'Yesterday';
-    } else if (difference.inDays < 7) {
-      return '${difference.inDays} days ago';
-    } else {
-      return '${timestamp.day}/${timestamp.month}/${timestamp.year}';
-    }
+    String two(int value) => value.toString().padLeft(2, '0');
+
+    return switch (days) {
+      0 => 'Today at ${two(timestamp.hour)}:${two(timestamp.minute)}',
+      1 => 'Yesterday',
+      > 1 && < 7 => '$days days ago',
+      _ => '${two(timestamp.day)}/${two(timestamp.month)}/${timestamp.year}',
+    };
   }
 }

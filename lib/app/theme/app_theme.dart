@@ -4,19 +4,15 @@ import 'color_schemes.dart';
 import 'reading_themes.dart';
 import 'typography.dart' as app_typography;
 
-/// Centralized theme configuration for the RSVP Reader application.
-///
-/// Provides light and dark themes with Material 3 design system,
-/// customized for an optimal reading experience.
-class AppTheme {
+/// The themes a user can choose from.
+abstract final class AppTheme {
   /// Build a theme with common styling applied to the given color scheme.
-  static ThemeData _buildTheme(ColorScheme colorScheme, Brightness brightness) {
+  static ThemeData _buildTheme(ColorScheme colorScheme) {
     final textTheme = app_typography.Typography.textTheme();
-    final isDark = brightness == Brightness.dark;
+    final isDark = colorScheme.brightness == Brightness.dark;
 
     return ThemeData(
       useMaterial3: true,
-      brightness: brightness,
       colorScheme: colorScheme,
       textTheme: textTheme,
 
@@ -59,42 +55,34 @@ class AppTheme {
     );
   }
 
-  /// Light theme optimized for daytime reading
-  static ThemeData light() => _buildTheme(ColorSchemes.light(), Brightness.light);
+  /// The color schemes on offer, by the name shown in the settings.
+  static final Map<String, ColorScheme> _schemes = {
+    'Catppuccin Latte': ReadingThemes.catppuccinLatte(),
+    'Catppuccin Mocha': ReadingThemes.catppuccinMocha(),
+    'Dark': ColorSchemes.dark(),
+    'Dracula': ReadingThemes.draculaDark(),
+    'Gruvbox Dark': ReadingThemes.gruvboxDark(),
+    'Gruvbox Light': ReadingThemes.gruvboxLight(),
+    'Light': ColorSchemes.light(),
+    'Nord': ReadingThemes.nordDark(),
+    'Rosé Pine Dawn': ReadingThemes.rosePineDawn(),
+    'Rosé Pine Main': ReadingThemes.rosePineMain(),
+    'Solarized Dark': ReadingThemes.solarizedDark(),
+    'Solarized Light': ReadingThemes.solarizedLight(),
+    'Tokyo Night': ReadingThemes.tokyoNightDark(),
+  };
 
-  /// Dark theme optimized for extended reading sessions
-  static ThemeData dark() => _buildTheme(ColorSchemes.dark(), Brightness.dark);
+  /// Follows the device: [_schemes] "Light" by day and "Dark" by night.
+  static const system = 'System';
 
-  /// Solarized Light theme
-  static ThemeData solarizedLight() => _buildTheme(ReadingThemes.solarizedLight(), Brightness.light);
+  /// Every choice for the theme setting.
+  static List<String> get names => [system, ..._schemes.keys];
 
-  /// Solarized Dark theme
-  static ThemeData solarizedDark() => _buildTheme(ReadingThemes.solarizedDark(), Brightness.dark);
-
-  /// Catppuccin Latte (light) theme
-  static ThemeData catppuccinLatte() => _buildTheme(ReadingThemes.catppuccinLatte(), Brightness.light);
-
-  /// Catppuccin Mocha (dark) theme
-  static ThemeData catppuccinMocha() => _buildTheme(ReadingThemes.catppuccinMocha(), Brightness.dark);
-
-  /// Nord Dark theme
-  static ThemeData nordDark() => _buildTheme(ReadingThemes.nordDark(), Brightness.dark);
-
-  /// Gruvbox Light theme
-  static ThemeData gruvboxLight() => _buildTheme(ReadingThemes.gruvboxLight(), Brightness.light);
-
-  /// Gruvbox Dark theme
-  static ThemeData gruvboxDark() => _buildTheme(ReadingThemes.gruvboxDark(), Brightness.dark);
-
-  /// Dracula Dark theme
-  static ThemeData draculaDark() => _buildTheme(ReadingThemes.draculaDark(), Brightness.dark);
-
-  /// Tokyo Night Dark theme
-  static ThemeData tokyoNightDark() => _buildTheme(ReadingThemes.tokyoNightDark(), Brightness.dark);
-
-  /// Rosé Pine Dawn (light) theme
-  static ThemeData rosePineDawn() => _buildTheme(ReadingThemes.rosePineDawn(), Brightness.light);
-
-  /// Rosé Pine Main (dark) theme
-  static ThemeData rosePineMain() => _buildTheme(ReadingThemes.rosePineMain(), Brightness.dark);
+  /// The theme called [name] for a device in [brightness] mode.
+  ///
+  /// Only [system], also used for unknown names, depends on the brightness.
+  static ThemeData named(String name, Brightness brightness) => _buildTheme(
+        _schemes[name] ??
+            _schemes[brightness == Brightness.light ? 'Light' : 'Dark']!,
+      );
 }

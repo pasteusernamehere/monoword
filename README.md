@@ -1,238 +1,105 @@
+<img src="assets/images/app_icon_light.png" width="96" alt="MonoWord icon: an infinity symbol above an open book">
+
 # MonoWord
 
-**Stress-free, ad-free speed reading for your EPUB library**
+**Read EPUB books one word at a time.** Free, offline and without ads.
 
-MonoWord (RSVP Reader) is a privacy-first Flutter application that transforms your EPUB books into a rapid serial visual presentation (RSVP) experience. Read faster, focus better, and enjoy your books without distractions, ads, or tracking.
+MonoWord shows a book as single words in the middle of the screen, at the speed
+you choose. This is called rapid serial visual presentation (RSVP): your eyes
+rest while the words come to you.
 
-## 🎯 Why MonoWord?
+## Features
 
-- **100% Free & Open Source** - No hidden costs, no premium tiers
-- **Completely Ad-Free** - Never see an advertisement, ever
-- **Privacy Focused** - All data stored locally, zero tracking, zero analytics
-- **Offline First** - Works completely offline, no internet required after import
-- **Stress-Free Reading** - Clean, distraction-free interface designed for focus
+**Reading**
+- 100 to 1000 words per minute
+- Longer pauses at punctuation and paragraphs, adjustable for each kind
+- Long words and numbers stay a little longer
+- Move by words or chapters, or open the table of contents
+- Bookmarks, and your position is always kept
 
-## ✨ Features
+**Books**
+- EPUB 2 and 3, from your files or shared from another app
+- A library with covers and progress
+- Splits Chinese, Japanese and Thai into words; shows Arabic from right to left
 
-### 🚀 RSVP Reading
-- **Rapid Serial Visual Presentation** - Words flash one at a time at your chosen speed
-- **Adjustable WPM** - Control reading speed from 100 to 1000+ words per minute
-- **Pause Controls** - Automatic pauses at punctuation (commas, periods, paragraphs)
-- **Word Navigation** - Skip forward/backward, restart chapters
+**Appearance**
+- 14 themes: System, Light, Dark, Catppuccin Latte and Mocha, Dracula, Gruvbox
+  Light and Dark, Nord, Rosé Pine and Rosé Pine Dawn, Solarized Light and Dark,
+  Tokyo Night
+- Four font families, from 12 to 48 pt
+- Portrait, landscape or as the device is held
 
-### 📚 EPUB Support
-- **Import EPUB Files** - Load books directly from your device
-- **Automatic Parsing** - Extracts title, author, chapters, and cover images
-- **Chapter Navigation** - Jump to any chapter instantly
-- **Cover Art Display** - Beautiful library view with book covers
+**Privacy**
+- No accounts, analytics or ads
+- The Android app has no internet permission
 
-### 🔖 Bookmarks & Progress
-- **Save Your Place** - Automatic progress tracking across sessions
-- **Bookmark Positions** - Save specific locations for quick access
-- **Resume Reading** - Pick up exactly where you left off
-- **Reading Statistics** - Track words read, time spent, and average speed
+See the [user guide](docs/USER_GUIDE.md) for how it works.
 
-### 🎨 Beautiful Themes
-- **14 Theme Options** - Including popular open-source palettes:
-  - Catppuccin (Latte & Mocha)
-  - Dracula
-  - Gruvbox (Light & Dark)
-  - Nord
-  - Rosé Pine (Dawn & Main)
-  - Solarized (Light & Dark)
-  - Tokyo Night
-  - System, Light, and Dark modes
-- **Full Theme Compliance** - Every UI element respects your chosen theme
-- **Reading-Optimized** - WCAG AA contrast standards for comfortable reading
+## Platforms
 
-### ⚙️ Customization
-- **Font Size Control** - Adjust text size from 12pt to 48pt
-- **Font Family Selection** - Choose from system fonts
-- **Screen Orientation** - Support for all device orientations
-- **Keep Screen Awake** - Optional screen timeout prevention during reading
+| Platform | State |
+|---|---|
+| Android 7.0 and later | Supported and tested |
+| iOS 15 and later | Project included, not yet tested on a device |
+| macOS, Windows, Linux, web | Project files only, not supported |
 
-### 🔒 Privacy & Security
-- **No Analytics** - We don't track how you use the app
-- **No Ads** - Zero advertisements, ever
-- **Local Storage** - All books and progress stored on your device
-- **No Network Required** - Works completely offline after import
-- **Open Source** - Audit the code yourself
+## Build
 
-### 📴 Offline First
-- **Works Completely Offline** - No internet required after import
-- **Local Data Storage** - All books and progress on your device
-- **No Cloud Sync** - Your data stays on your device
-
-## 📱 Platform Support
-
-- **Android** - Full support with all orientations
-- **iOS** - Native iOS support (coming soon)
-
-## 🚀 Getting Started
-
-### Installation
-
-1. **Download the APK** from releases or build from source
-2. **Install on your device** (enable "Install from unknown sources" if needed)
-3. **Open MonoWord** and start importing books!
-
-### Building from Source
+You need [Flutter](https://docs.flutter.dev/get-started/install) 3.50.4 or later
+and the Android SDK.
 
 ```bash
-# Clone the repository
-git clone https://github.com/pasteusernamehere/MonoWord.git
-cd MonoWord
-
-# Install dependencies
+git clone https://github.com/pasteusernamehere/monoword.git
+cd monoword
 flutter pub get
-
-# Run on connected device/emulator
-flutter run
-
-# Build release APK
+flutter run                    # on a connected device or emulator
 flutter build apk --release
 ```
 
-### First Steps
+A release is signed with the key named in `android/key.properties`. Without that
+file the debug key is used, which is fine for your own device but not for
+publishing.
 
-1. **Import a Book** - Tap the "Import Book" button and select an EPUB file
-2. **Start Reading** - Tap any book to open it
-3. **Adjust Speed** - Use the WPM slider to find your comfortable reading speed
-4. **Enjoy** - Let MonoWord handle the rest!
-
-## 🎨 Theme Selection
-
-MonoWord includes 14 carefully crafted themes optimized for reading comfort:
-
-- **Catppuccin Latte/Mocha** - Modern, warm color palettes
-- **Dracula** - Classic dark theme with purple accents
-- **Gruvbox** - Retro groove colors (light and dark variants)
-- **Nord** - Arctic, bluish-gray theme
-- **Rosé Pine** - Soothing, pastel-inspired themes
-- **Solarized** - Precision-designed color scheme (light and dark)
-- **Tokyo Night** - Dark theme with neon accents
-
-All themes are alphabetically sorted in the settings for easy browsing.
-
-## 🔒 Privacy & Security
-
-- **No Analytics** - We don't track how you use the app
-- **No Ads** - Zero advertisements, ever
-- **Local Storage** - All books and progress stored on your device
-- **No Network Required** - Works completely offline after import
-- **Open Source** - Audit the code yourself
-
-## 🧪 Testing
-
-MonoWord has comprehensive test coverage:
+## Test
 
 ```bash
-# Run all unit and widget tests
-flutter test
-
-# Run integration tests on emulator
-flutter test integration_test/theme_compliance_test.dart -d emulator-5554
-```
-
-**Test Coverage:**
-- 600+ unit and widget tests
-- Comprehensive integration tests
-- Theme compliance validation
-- EPUB parsing verification
-- Database persistence testing
-
-## 🛠️ Development
-
-### Requirements
-
-- Flutter 3.50.4 or higher
-- Dart 3.14.4 or higher
-- Android SDK (for Android builds)
-- iOS SDK (for iOS builds, coming soon)
-
-### Code Quality
-
-```bash
-# Run analyzer (must show "No issues found!")
 flutter analyze
-
-# Run all tests
 flutter test
+
+# On a device or emulator
+flutter test integration_test/app_test.dart -d <device>
+flutter test integration_test/device_test.dart -d <device>
 ```
 
-### Project Structure
+The same user flows run as quick widget tests and on a device.
+[AGENTS.md](AGENTS.md) explains what belongs where.
 
-```
-lib/
-├── app/                    # App configuration (router, theme)
-├── core/                   # Core utilities (database, models, services)
-└── features/               # Feature modules
-    ├── bookmarks/          # Bookmark management
-    ├── epub_import/        # EPUB parsing and import
-    ├── library/            # Library screen and book cards
-    ├── reader/             # RSVP reader and playback controls
-    ├── reading_statistics/ # Reading stats and analytics
-    └── settings/           # User preferences and themes
-```
+## Documentation
 
-## 📖 Documentation
+- [User guide](docs/USER_GUIDE.md)
+- [Privacy policy](docs/PRIVACY_POLICY.md)
+- [Architecture](docs/architecture.md)
+- [Changelog](CHANGELOG.md)
+- [Brand artwork](assets/branding/README.md)
+- [Development rules](AGENTS.md)
 
-- [User Guide](docs/USER_GUIDE.md) - Complete user documentation
-- [Privacy Policy](docs/PRIVACY_POLICY.md) - How we protect your privacy
-- [CHANGELOG](CHANGELOG.md) - Version history and changes
-- [AGENTS.md](AGENTS.md) - Development guidelines and standards
-- [Architecture Docs](docs/architecture/) - Technical architecture details
+## Contribute
 
-## 🤝 Contributing
+Report bugs and suggest features in the
+[issues](https://github.com/pasteusernamehere/monoword/issues). Before you open a
+pull request, read [AGENTS.md](AGENTS.md): it covers branch names, commit
+messages, and the checks that have to pass.
 
-Contributions are welcome! Please:
+## License
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes with tests
-4. Ensure `flutter analyze` shows no issues
-5. Ensure all tests pass
-6. Submit a pull request
+[MIT](LICENSE), Copyright (c) 2026 Scott Morton.
 
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-**Copyright (c) 2026 Scott Morton**
-
-## 🙏 Acknowledgments
-
-- **EPUB Parsing** - Powered by [epub_pro](https://pub.dev/packages/epub_pro)
-- **State Management** - [Riverpod](https://riverpod.dev/)
-- **Routing** - [go_router](https://pub.dev/packages/go_router)
-- **Database** - [Drift](https://drift.simonbinder.eu/)
-- **Theme Palettes** - Official MIT-licensed palettes from:
-  - [Catppuccin](https://catppuccin.com/)
-  - [Dracula Theme](https://draculatheme.com/)
-  - [Gruvbox](https://github.com/morhetz/gruvbox)
-  - [Nord Theme](https://www.nordtheme.com/)
-  - [Rosé Pine](https://rosepinetheme.com/)
-  - [Solarized](https://ethanschoonover.com/solarized/)
-  - [Tokyo Night](https://github.com/folke/tokyonight.nvim)
-
-## 💬 Support
-
-- **Issues** - Report bugs on [GitHub Issues](https://github.com/pasteusernamehere/MonoWord/issues)
-- **Discussions** - Join conversations in [GitHub Discussions](https://github.com/pasteusernamehere/MonoWord/discussions)
-
-## 🗺️ Roadmap
-
-- [ ] iOS support
-- [ ] PDF support
-- [ ] Text-to-speech integration
-- [ ] Custom font uploads
-- [ ] Reading goals and streaks
-- [ ] Export reading statistics
-- [ ] Dictionary integration
-- [ ] Multi-language support
-
----
-
-**Read faster. Focus better. Enjoy your books.** 📚✨
-
-*MonoWord - Stress-free, ad-free speed reading*
+MonoWord builds on [epub_pro](https://pub.dev/packages/epub_pro),
+[Riverpod](https://riverpod.dev/), [go_router](https://pub.dev/packages/go_router),
+[Drift](https://drift.simonbinder.eu/) and [ICU4X](https://github.com/unicode-org/icu4x).
+The palettes come from [Catppuccin](https://catppuccin.com/),
+[Dracula](https://draculatheme.com/), [Gruvbox](https://github.com/morhetz/gruvbox),
+[Nord](https://www.nordtheme.com/), [Rosé Pine](https://rosepinetheme.com/),
+[Solarized](https://ethanschoonover.com/solarized/) and
+[Tokyo Night](https://github.com/folke/tokyonight.nvim). The app lists all licences
+under **Settings > About MonoWord**.

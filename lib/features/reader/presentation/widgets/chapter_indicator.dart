@@ -22,8 +22,8 @@ class ChapterIndicator extends StatelessWidget {
     final chapterTitle = chapter.title ?? 'Untitled Chapter ${currentChapter + 1}';
 
     // Calculate percentages
-    final chapterProgress = _calculateChapterProgress();
-    final bookProgress = _calculateBookProgress();
+    final chapterProgress = state.chapterProgress;
+    final bookProgress = state.bookProgress;
 
     return InkWell(
       onTap: onTap,
@@ -108,25 +108,5 @@ class ChapterIndicator extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  double _calculateChapterProgress() {
-    if (state.tokenizedWords.isEmpty) return 0.0;
-    final progress = (state.currentWordIndex / state.tokenizedWords.length) * 100;
-    return progress.clamp(0.0, 100.0);
-  }
-
-  double _calculateBookProgress() {
-    // Simplified calculation - assumes all chapters are roughly equal size
-    // Full implementation should use controller's calculateBookProgress()
-    if (state.book == null) return 0.0;
-
-    final totalChapters = state.book!.chapters.length;
-    if (totalChapters == 0) return 0.0;
-
-    final chapterFraction = state.currentChapterIndex / totalChapters;
-    final wordProgress = _calculateChapterProgress() / 100;
-
-    return ((chapterFraction + (wordProgress / totalChapters)) * 100).clamp(0.0, 100.0);
   }
 }

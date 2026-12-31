@@ -18,22 +18,7 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.all(16.0),
         children: [
-          // App icon/logo placeholder
-          Center(
-            child: Container(
-              width: 80,
-              height: 80,
-              decoration: BoxDecoration(
-                color: Theme.of(context).colorScheme.primaryContainer,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Icon(
-                Icons.book_outlined,
-                size: 48,
-                color: Theme.of(context).colorScheme.onPrimaryContainer,
-              ),
-            ),
-          ),
+          const Center(child: _AppIcon(size: 96)),
           const SizedBox(height: 24),
 
           // App name and version
@@ -173,19 +158,28 @@ class AboutScreen extends StatelessWidget {
       applicationLegalese: 'Scott Morton\nIndependent Developer\n\n'
           'This software uses third-party open source components.\n'
           'See licenses below for details.',
-      applicationIcon: Container(
-        width: 48,
-        height: 48,
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.primaryContainer,
-          borderRadius: BorderRadius.circular(8),
-        ),
-        child: Icon(
-          Icons.book_outlined,
-          size: 24,
-          color: Theme.of(context).colorScheme.onPrimaryContainer,
-        ),
+      applicationIcon: const Padding(
+        padding: EdgeInsets.all(8),
+        child: _AppIcon(size: 72),
       ),
+    );
+  }
+}
+
+/// The app's launcher icon, in the version that suits the theme.
+class _AppIcon extends StatelessWidget {
+  const _AppIcon({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness.name;
+    return Image.asset(
+      'assets/images/app_icon_$brightness.png',
+      width: size,
+      height: size,
+      excludeFromSemantics: true,
     );
   }
 }

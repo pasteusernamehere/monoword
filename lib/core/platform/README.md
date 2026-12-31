@@ -1,11 +1,9 @@
-# Core Platform
+# Platform
 
-Platform abstraction interfaces for cross-platform compatibility.
+Interfaces to what differs between devices, so that tests can replace it:
 
-Defines interfaces for:
-- Document picking
-- Document storage
-- Application lifecycle
-- Screen awake service
+- `DocumentPicker`: choosing a file
+- `DocumentStorage`: the app's copies of the books
+- `SharedFileReceiver`: files shared from other apps
 
-Platform-specific implementations are provided in subdirectories or via dependency injection.
+`implementations` contains the real ones, `providers.dart` connects them.

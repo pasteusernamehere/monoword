@@ -1,11 +1,5 @@
-# Core Storage
+# Storage
 
-Database and persistence layer using Drift (SQLite).
-
-Contains:
-- Database schema definitions
-- Table definitions
-- Data access objects (DAOs)
-- Repository implementations
-
-All storage is local and offline-first. No cloud dependencies.
+The SQLite database, written with Drift: books, reading progress, bookmarks and
+settings. `database.g.dart` is generated. AGENTS.md says what to do when the
+schema changes.

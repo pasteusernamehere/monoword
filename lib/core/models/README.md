@@ -1,5 +1,4 @@
-# Core Models
+# Models
 
-Domain models and data structures used throughout the application.
-
-These models are platform-independent and contain no Flutter or platform-specific dependencies.
+Plain data: `EpubBook` and its chapters, `TokenizedWord`, and `PauseConfig`, which
+holds how much longer a word stays for each kind of punctuation.

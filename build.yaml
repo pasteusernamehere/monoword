@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      # Only the database needs generated code. Without these limits every
+      # source and test file is analyzed, which takes about a minute.
+      drift_dev:
+        generate_for: [lib/core/storage/database.dart]

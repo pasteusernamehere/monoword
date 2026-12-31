@@ -1,10 +1,4 @@
-# Bookmarks Feature
+# Bookmarks
 
-Bookmark management for reading positions.
-
-Allows users to:
-- Bookmark current reading position
-- Add optional descriptions
-- View all bookmarks for a book
-- Jump to bookmarked positions
-- Delete bookmarks
+Saves the current word of a book, lists the bookmarks of a book and deletes them.
+Tapping one closes the list and hands it to the reader below.

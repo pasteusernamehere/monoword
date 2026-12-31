@@ -39,18 +39,16 @@ class LibraryBook {
     required this.id,
     required this.title,
     required this.author,
-    this.coverImagePath,
     this.coverImageBytes,
-    this.lastOpenedAt,
     this.progressPercent,
   });
 
   final String id;
   final String title;
   final String author;
-  final String? coverImagePath;
   final Uint8List? coverImageBytes; // Stored directly in DB for instant loading
-  final DateTime? lastOpenedAt;
+
+  /// Share of the book that has been read (0 to 100), or null if unread.
   final double? progressPercent;
 }
 
@@ -59,56 +57,36 @@ class LibraryController extends Notifier<LibraryState> {
   @override
   LibraryState build() => const LibraryState(books: [], isLoading: false);
 
-  AppDatabase get _db => ref.watch(databaseProvider);
-  DocumentStorage get _documentStorage => ref.watch(documentStorageProvider);
+  AppDatabase get _db => ref.read(databaseProvider);
+  DocumentStorage get _documentStorage => ref.read(documentStorageProvider);
 
   /// Load all books from the database.
   Future<void> loadBooks() async {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      final books = await _db.getAllBooks();
-
-      // Load progress for each book
-      final booksWithProgress = await Future.wait(
-        books.map((book) async {
-          final progress = await _db.getProgress(book.id);
-
-          return LibraryBook(
+      final books = [
+        for (final (book, progress) in await _db.getLibrary())
+          LibraryBook(
             id: book.id.toString(),
             title: book.title,
             author: book.author ?? 'Unknown Author',
-            coverImagePath: book.coverImagePath,
             coverImageBytes: book.coverImageBytes,
-            lastOpenedAt: progress?.updatedAt,
-            progressPercent: _calculateProgress(progress),
-          );
-        }),
-      );
+            progressPercent: progress?.percent,
+          ),
+      ];
 
-      state = state.copyWith(books: booksWithProgress, isLoading: false);
+      // The provider may have been disposed while the query was in flight;
+      // writing to `state` afterwards throws under Riverpod 3.
+      if (!ref.mounted) return;
+      state = state.copyWith(books: books, isLoading: false);
     } catch (e, stackTrace) {
       // Log the error for debugging
       developer.log('Error loading books: $e', name: 'LibraryController', error: e, stackTrace: stackTrace);
 
-      // The provider may have been disposed while the queries were in flight;
-      // writing to `state` afterwards throws under Riverpod 3.
       if (!ref.mounted) return;
       state = state.copyWith(isLoading: false, error: e.toString());
     }
-  }
-
-  /// Calculate reading progress percentage.
-  double? _calculateProgress(ReadingProgressData? progress) {
-    if (progress == null) return null;
-
-    // Simple calculation based on chapter and word index
-    // In a real app, you'd want to track total chapters/words
-    final chapterProgress = progress.chapterIndex * 10.0; // Assume ~10 chapters
-    final wordProgress =
-        (progress.wordIndex / 1000.0) * 5.0; // Assume ~1000 words per chapter
-
-    return (chapterProgress + wordProgress).clamp(0.0, 100.0);
   }
 
   /// Remove a book from the library.
@@ -120,21 +98,14 @@ class LibraryController extends Notifier<LibraryState> {
     final book = await _db.getBook(id);
     if (book == null) return;
 
-    // Delete the book from database (this also deletes related progress, bookmarks, sessions)
+    // Delete the book from database (this also deletes related progress and bookmarks)
     await _db.deleteBook(id);
 
-    // Delete the EPUB file and cover image from storage
     try {
-      // Delete EPUB file
       await _documentStorage.deleteDocument(book.storageKey);
-      
-      // Delete cover image if it exists
-      if (book.coverImagePath != null) {
-        await _documentStorage.deleteDocument(book.coverImagePath!);
-      }
     } catch (e) {
-      // Log error but continue - database deletion is more important
-      developer.log('Error deleting files for book $id: $e', name: 'LibraryController', error: e);
+      // The book is gone from the library; a leftover file does no harm.
+      developer.log('Error deleting file of book $id: $e', name: 'LibraryController', error: e);
     }
 
     // Reload the library to reflect the deletion

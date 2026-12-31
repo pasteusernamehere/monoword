@@ -1,11 +1,7 @@
-# Reader Feature
+# Reader
 
-RSVP (Rapid Serial Visual Presentation) reading interface.
-
-The core reading experience:
-- Display one word at a time with ORP alignment
-- Playback controls (play/pause, skip, speed adjustment)
-- Progress tracking and persistence
-- Chapter navigation
-
-This is the heart of the application - the defining feature.
+- `epub_reader_controller.dart`: opens a book, plays its words, moves between
+  words and chapters, and saves the position
+- `rsvp_reader_screen.dart`: the current word, and the controls while paused
+- `widgets`: cover page, controls, chapter name, table of contents and the error
+  page

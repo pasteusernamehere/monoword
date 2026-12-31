@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.rsvpreader" "\0"
-            VALUE "FileDescription", "rsvp_reader" "\0"
+            VALUE "CompanyName", "InfinityLab" "\0"
+            VALUE "FileDescription", "MonoWord" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "rsvp_reader" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.rsvpreader. All rights reserved." "\0"
-            VALUE "OriginalFilename", "rsvp_reader.exe" "\0"
-            VALUE "ProductName", "rsvp_reader" "\0"
+            VALUE "InternalName", "monoword" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Scott Morton. All rights reserved." "\0"
+            VALUE "OriginalFilename", "monoword.exe" "\0"
+            VALUE "ProductName", "MonoWord" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

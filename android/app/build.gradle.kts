@@ -17,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.rsvpreader.app"
+    namespace = "com.infinitylab.monoword"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -30,9 +30,9 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.rsvpreader.app"
+        applicationId = "com.infinitylab.monoword"
         
-        // Minimum SDK version 21 (Android 5.0) for broad device support
+        // The oldest Android that Flutter supports
         minSdk = flutter.minSdkVersion
         
         // Target latest SDK version
@@ -79,17 +79,6 @@ android {
         debug {
             // Debug build uses debug signing by default
             // No additional configuration needed
-        }
-    }
-
-    // Optimize APK splits for different ABIs
-    // Note: Disable splits when building app bundles (required by Google Play)
-    splits {
-        abi {
-            isEnable = !project.hasProperty("split-per-abi") || project.property("split-per-abi") != "false"
-            reset()
-            include("armeabi-v7a", "arm64-v8a", "x86_64")
-            isUniversalApk = true
         }
     }
 

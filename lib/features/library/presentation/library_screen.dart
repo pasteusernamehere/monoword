@@ -50,34 +50,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       ),
       body: _buildBody(context, libraryState),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () async {
-          // Import a book
-          final importController = ref.read(importControllerProvider);
-          
-          try {
-            final result = await importController.importBook();
-            
-            if (!context.mounted) return;
-            
-            if (result.isSuccess && result.book != null) {
-              // Reload the library to show the new book
-              await ref.read(libraryControllerProvider.notifier).loadBooks();
-              
-              // Note: No success toast - user can see the book in the library
-            } else if (result.error != null) {
-              if (!context.mounted) return;
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(result.error!)),
-              );
-            }
-          } catch (e) {
-            if (context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Import failed: $e')),
-              );
-            }
-          }
-        },
+        onPressed: _importBook,
         icon: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimaryContainer),
         label: Text(
           'Import Book',
@@ -87,15 +60,40 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
+  Future<void> _openBook(LibraryBook book) async {
+    await context.pushNamed(
+      RouteNames.reader,
+      pathParameters: {'bookId': book.id},
+    );
+    // Reading changed the book's progress.
+    if (mounted) await ref.read(libraryControllerProvider.notifier).loadBooks();
+  }
+
+  Future<void> _importBook() async {
+    final result = await ref.read(importControllerProvider).importBook();
+    if (!mounted || result == null) return;
+
+    if (result.isSuccess) {
+      // The new book appearing in the library is the confirmation.
+      await ref.read(libraryControllerProvider.notifier).loadBooks();
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(result.error!)),
+      );
+    }
+  }
+
   Widget _buildBody(BuildContext context, LibraryState state) {
-    if (state.isLoading) {
+    // Refreshing keeps the books, and the scroll position, on screen.
+    if (state.isLoading && state.books.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
     if (state.error != null) {
       return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
           children: [
             Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 16),
@@ -110,6 +108,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               textAlign: TextAlign.center,
             ),
           ],
+          ),
         ),
       );
     }
@@ -139,13 +138,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     return BookGridView(
       books: state.books,
-      onBookTap: (book) {
-        // Navigate to reader screen (push onto stack so back button works)
-        context.pushNamed(
-          RouteNames.reader,
-          pathParameters: {'bookId': book.id},
-        );
-      },
+      onBookTap: _openBook,
     );
   }
 }

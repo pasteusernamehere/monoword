@@ -1,106 +1,74 @@
-/// Represents a single tokenized word with punctuation information.
-class TokenizedWord {
-  const TokenizedWord({
-    required this.text,
-    required this.wordIndex,
-    this.hasComma = false,
-    this.hasPeriod = false,
-    this.hasQuestionMark = false,
-    this.hasExclamation = false,
-    this.hasSemicolon = false,
-    this.hasColon = false,
-    this.isParagraphStart = false,
-  });
+import 'package:icu_kit/icu_kit.dart';
 
-  /// The word text including any attached punctuation
-  final String text;
+import '../i18n/language_profile.dart';
+import '../models/tokenized_word.dart';
 
-  /// Position of this word in the sequence (0-based)
-  final int wordIndex;
+/// Splits text into the words shown one after another.
+abstract final class WordTokenizer {
+  static final _paragraphBreak = RegExp(r'\n\s*\n');
+  static final _spaces = RegExp(r'\s+');
+  static final _segmenters = <String, IcuSegmenter>{};
 
-  /// Whether this word has a comma
-  final bool hasComma;
-
-  /// Whether this word has a period
-  final bool hasPeriod;
-
-  /// Whether this word has a question mark
-  final bool hasQuestionMark;
-
-  /// Whether this word has an exclamation mark
-  final bool hasExclamation;
-
-  /// Whether this word has a semicolon
-  final bool hasSemicolon;
-
-  /// Whether this word has a colon
-  final bool hasColon;
-
-  /// Whether this word starts a new paragraph (preceded by double newline)
-  final bool isParagraphStart;
-
-  @override
-  String toString() => 'TokenizedWord(text: $text, index: $wordIndex)';
-}
-
-/// Tokenizes text into individual words while preserving punctuation.
-///
-/// This is the first step in the RSVP reading pipeline. Words are split
-/// on whitespace while keeping attached punctuation with their words.
-class WordTokenizer {
-  /// Tokenize a string into a list of [TokenizedWord] objects.
+  /// Splits [text] into words by the conventions of [language].
   ///
-  /// - Splits on whitespace (spaces, tabs, newlines)
-  /// - Preserves punctuation attached to words
-  /// - Detects paragraph boundaries (double newlines)
-  /// - Handles Unicode text correctly
-  static List<TokenizedWord> tokenize(String text) {
-    if (text.isEmpty) return [];
-
+  /// Free-standing punctuation never becomes a word of its own: opening marks
+  /// join the following word, all others the preceding one.
+  static List<TokenizedWord> tokenize(
+    String text, [
+    LanguageProfile language = LanguageProfile.english,
+  ]) {
     final words = <TokenizedWord>[];
-
-    // Split into lines to detect paragraph boundaries
-    final lines = text.split('\n');
-    int wordIndex = 0;
-    bool previousLineEmpty = false;
-
-    for (int lineIdx = 0; lineIdx < lines.length; lineIdx++) {
-      final line = lines[lineIdx];
-
-      // Check if this is a paragraph start (previous line was empty)
-      final isParagraphStart = previousLineEmpty && line.trim().isNotEmpty;
-
-      // Split line by whitespace
-      final parts = line.split(RegExp(r'\s+'));
-
-      for (final part in parts) {
-        if (part.isEmpty) continue;
-
-        words.add(_createTokenizedWord(part, wordIndex++, isParagraphStart));
+    for (final paragraph in text.split(_paragraphBreak)) {
+      final isFirstParagraph = words.isEmpty;
+      for (final (i, word) in _attach(paragraph, language).indexed) {
+        words.add(
+          TokenizedWord(
+            word,
+            pause: language.pauseAfter(word),
+            isParagraphStart: i == 0 && !isFirstParagraph,
+          ),
+        );
       }
-
-      previousLineEmpty = line.trim().isEmpty;
     }
-
     return words;
   }
 
-  /// Create a [TokenizedWord] from a text part, detecting punctuation.
-  static TokenizedWord _createTokenizedWord(
-    String text,
-    int wordIndex,
-    bool isParagraphStart,
-  ) {
-    return TokenizedWord(
-      text: text,
-      wordIndex: wordIndex,
-      hasComma: text.contains(','),
-      hasPeriod: text.contains('.'),
-      hasQuestionMark: text.contains('?'),
-      hasExclamation: text.contains('!'),
-      hasSemicolon: text.contains(';'),
-      hasColon: text.contains(':'),
-      isParagraphStart: isParagraphStart,
-    );
+  static Iterable<String> _split(String text, LanguageProfile language) {
+    if (language.hasSpaces) return text.split(_spaces);
+    return _segmenters
+        .putIfAbsent(
+          language.locale,
+          () => IcuSegmenter.word(locale: language.locale),
+        )
+        .segments(text)
+        .map((segment) => segment.text.trim());
+  }
+
+  static List<String> _attach(String paragraph, LanguageProfile language) {
+    final separator = language.hasSpaces ? ' ' : '';
+    final words = <String>[];
+    var opening = '';
+
+    for (final token in _split(paragraph, language)) {
+      if (token.isEmpty) continue;
+
+      final marks = [
+        for (final rune in token.runes)
+          language.punctuation[String.fromCharCode(rune)],
+      ];
+      if (marks.every((mark) => mark == Punctuation.opening)) {
+        opening += token + separator;
+      } else if (opening.isEmpty &&
+          words.isNotEmpty &&
+          marks.every((mark) => mark != null && mark != Punctuation.dash)) {
+        words.last += separator + token;
+      } else {
+        words.add(opening + token);
+        opening = '';
+      }
+    }
+
+    if (opening.isNotEmpty) words.add(opening.trim());
+    return words;
   }
 }

@@ -1,11 +1,11 @@
 {
-    "name": "rsvp_reader",
-    "short_name": "rsvp_reader",
+    "name": "MonoWord",
+    "short_name": "MonoWord",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#F2F7FF",
+    "theme_color": "#F2F7FF",
+    "description": "Read EPUB books one word at a time, offline.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

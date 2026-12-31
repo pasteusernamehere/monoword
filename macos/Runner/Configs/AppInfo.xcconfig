@@ -5,10 +5,10 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = rsvp_reader
+PRODUCT_NAME = monoword
 
 // The application's bundle identifier
-PRODUCT_BUNDLE_IDENTIFIER = com.rsvpreader.rsvpReader
+PRODUCT_BUNDLE_IDENTIFIER = com.infinitylab.monoword
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 com.rsvpreader. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Scott Morton. All rights reserved.
