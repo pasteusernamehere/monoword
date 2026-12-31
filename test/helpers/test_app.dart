@@ -20,7 +20,10 @@ import 'fakes.dart';
 ///
 /// Works the same in a widget test and on a device.
 class TestApp {
-  TestApp(this.tester) {
+  TestApp(this.tester, {Locale locale = const Locale('en', 'US')}) {
+    // The tests look for text, whatever the language of the device.
+    tester.platformDispatcher.localesTestValue = [locale];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     wakelockPlusPlatformInstance = wakelock;
     addTearDown(db.close);
     if (!isDevice) {
