@@ -5,3 +5,4 @@
 - `settings_screen.dart`: theme, speed, font, pauses, automatic resume,
   orientation and keeping the screen awake
 - `about_screen.dart`: version, licence and the licences of all packages
+- `privacy_policy_screen.dart`: shows `docs/PRIVACY_POLICY.md`

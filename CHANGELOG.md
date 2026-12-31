@@ -18,6 +18,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Books in the library show how much of them has been read.
 - Arabic is laid out from right to left.
 - Separate pauses for question marks and exclamation marks.
+- The privacy policy can be read in the app, under About.
 
 ### Fixed
 

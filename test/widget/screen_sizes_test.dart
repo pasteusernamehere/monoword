@@ -24,6 +24,21 @@ void main() {
       await app.addBook(title: title, cover: pixelPng);
       await app.addBook(title: 'Second', chapter: 1);
       await app.launch();
+      await app.tap(find.byTooltip('Settings'));
+      for (final link in ['About MonoWord', 'Read Privacy Policy']) {
+        await tester.scrollUntilVisible(
+          find.text(link),
+          200,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.ensureVisible(find.text(link));
+        await app.settle();
+        await app.tap(find.text(link));
+      }
+      expect(find.textContaining('collects no data'), findsOneWidget);
+      await app.tap(find.byTooltip('Back'));
+      await app.tap(find.byTooltip('Back'));
+      await app.tap(find.byTooltip('Back'));
       await tester.ensureVisible(find.text(title));
       await app.settle();
       await app.tap(find.text(title));
