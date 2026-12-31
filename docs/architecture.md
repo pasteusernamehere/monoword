@@ -13,6 +13,7 @@ lib/
 │   ├── platform/        interfaces to plugins, and their implementations
 │   ├── services/        HTML to text, tokenizer, word complexity, timing
 │   └── storage/         the Drift database
+├── l10n/                the app's text in each language, and the generated code
 └── features/
     ├── epub_import/     parsing, importing from the picker or a share
     ├── library/         the list of books
@@ -75,6 +76,10 @@ The EPUB files are next to it.
   highlighted a letter, which was removed.
 - **ICU data comes with the native library.** Smaller data files were bundled
   once, but they lacked the word segmentation.
+- **The app follows the device's language**, or the one chosen for it in the
+  settings of Android 13 and iOS, so it has no setting of its own. The country is
+  kept, because it decides the order of a date. This is separate from the
+  language of a book, which `core/i18n` handles.
 - **The licence page builds itself.** `showLicensePage` lists the licence of every
   package in the app, including indirect ones.
 

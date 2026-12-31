@@ -24,6 +24,7 @@ If a check fails or was not run, say so. Do not claim success.
 ```bash
 flutter pub get
 dart run build_runner build        # after changing lib/core/storage/database.dart
+flutter gen-l10n                   # after changing lib/l10n/*.arb
 flutter analyze
 flutter test                       # unit, widget and flow tests, under a minute
 flutter test test/flows/reader_test.dart --plain-name 'part of a test name'
@@ -54,6 +55,7 @@ If Android resource linking fails after files under `res/` were removed, run
 - Reach plugins through the interfaces in `core/platform`, so tests can replace
   them.
 - Log with `developer.log(..., name: 'ClassName')`. No `print()`.
+- Text comes from `context.l10n`; see [Text and languages](#text-and-languages).
 - Colours come from the theme. Do not hard-code them in widgets.
 - Delete code that nothing uses, along with its tests, settings and packages.
 - Comments explain why, not what. `// ignore:` needs a reason beside it.
@@ -67,6 +69,22 @@ The app has not been released, so there is nothing to upgrade: change the tables
 leave `schemaVersion` at 1, and clear the app's data on your test devices. From
 the first release on, every schema change raises `schemaVersion` and needs a
 migration, with a test that upgrades a database with data in it.
+
+### Text and languages
+
+English is in `lib/l10n/app_en.arb`, each translation in `app_<language>.arb`.
+The Dart files that `flutter gen-l10n` makes from them are committed.
+
+- Add a message to every language in the same change; `l10n_test.dart` fails if
+  one lacks it, or if a widget contains text of its own.
+- Notifiers and services report what happened as a type, such as `ImportError`,
+  and the widgets put it into words.
+- Store values that do not depend on the language, and translate them when they
+  are shown.
+- Let the text wrap: German and French need more room than English.
+- A new language also needs `docs/PRIVACY_POLICY.<language>.md` (listed in
+  `pubspec.yaml`), `locales_config.xml` for Android, and `CFBundleLocalizations`
+  and `knownRegions` for iOS. Have a fluent speaker read it before a release.
 
 ### Privacy
 

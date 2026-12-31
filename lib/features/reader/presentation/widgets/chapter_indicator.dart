@@ -82,9 +82,11 @@ class ChapterIndicator extends StatelessWidget {
               children: [
                 Icon(Icons.timeline, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
-                Text(
-                  l10n.chapterProgress(state.chapterProgress / 100),
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Flexible(
+                  child: Text(
+                    l10n.chapterProgress(state.chapterProgress / 100),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
               ],
             ),
@@ -96,9 +98,11 @@ class ChapterIndicator extends StatelessWidget {
               children: [
                 Icon(Icons.trending_up, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
-                Text(
-                  l10n.bookProgress(state.bookProgress / 100),
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Flexible(
+                  child: Text(
+                    l10n.bookProgress(state.bookProgress / 100),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
               ],
             ),
