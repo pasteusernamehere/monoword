@@ -10,8 +10,6 @@ class UserSettings {
     this.defaultWpm = 300,
     this.fontSize = 24.0,
     this.fontFamily = 'System',
-    // ORP highlighting defaults to OFF per user request
-    this.orpHighlightingEnabled = false,
     this.commaMultiplier = 1.5,
     this.periodMultiplier = 2.0,
     this.questionMarkMultiplier = 2.0,
@@ -33,7 +31,6 @@ class UserSettings {
   final int defaultWpm;
   final double fontSize;
   final String fontFamily;
-  final bool orpHighlightingEnabled;
   final double commaMultiplier;
   final double periodMultiplier;
   final double questionMarkMultiplier;
@@ -53,7 +50,6 @@ class UserSettings {
     int? defaultWpm,
     double? fontSize,
     String? fontFamily,
-    bool? orpHighlightingEnabled,
     double? commaMultiplier,
     double? periodMultiplier,
     double? questionMarkMultiplier,
@@ -73,8 +69,6 @@ class UserSettings {
       defaultWpm: defaultWpm ?? this.defaultWpm,
       fontSize: fontSize ?? this.fontSize,
       fontFamily: fontFamily ?? this.fontFamily,
-      orpHighlightingEnabled:
-          orpHighlightingEnabled ?? this.orpHighlightingEnabled,
       commaMultiplier: commaMultiplier ?? this.commaMultiplier,
       periodMultiplier: periodMultiplier ?? this.periodMultiplier,
       questionMarkMultiplier:
@@ -127,7 +121,6 @@ class SettingsController extends Notifier<UserSettings> {
       defaultWpm: int.tryParse(await getS('defaultWpm') ?? '300') ?? 300,
       fontSize: double.tryParse(await getS('fontSize') ?? '24.0') ?? 24.0,
       fontFamily: await getS('fontFamily') ?? 'System',
-      orpHighlightingEnabled: (await getS('orpHighlightingEnabled') == 'true'),
       commaMultiplier:
           double.tryParse(await getS('commaMultiplier') ?? '1.5') ?? 1.5,
       periodMultiplier:
@@ -168,12 +161,6 @@ class SettingsController extends Notifier<UserSettings> {
   void setFontFamily(String family) {
     state = state.copyWith(fontFamily: family);
     _saveSetting('fontFamily', family);
-  }
-
-  /// Toggle ORP highlighting.
-  void setOrpHighlighting(bool enabled) {
-    state = state.copyWith(orpHighlightingEnabled: enabled);
-    _saveSetting('orpHighlightingEnabled', enabled.toString());
   }
 
   /// Update punctuation pause multipliers.
@@ -265,7 +252,6 @@ class SettingsController extends Notifier<UserSettings> {
     await _saveSetting('defaultWpm', defaults.defaultWpm.toString());
     await _saveSetting('fontSize', defaults.fontSize.toString());
     await _saveSetting('fontFamily', defaults.fontFamily);
-    await _saveSetting('orpHighlightingEnabled', defaults.orpHighlightingEnabled.toString());
     await _saveSetting('commaMultiplier', defaults.commaMultiplier.toString());
     await _saveSetting('periodMultiplier', defaults.periodMultiplier.toString());
     await _saveSetting('questionMarkMultiplier', defaults.questionMarkMultiplier.toString());

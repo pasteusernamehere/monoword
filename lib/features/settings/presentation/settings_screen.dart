@@ -36,14 +36,6 @@ class SettingsScreen extends ConsumerWidget {
             _buildFontSizeSlider(context, settings, controller),
             _buildFontFamilyDropdown(context, settings, controller),
           ]),
-          _buildSection(context, 'ORP Settings', [
-            SwitchListTile(
-              title: const Text('ORP Highlighting'),
-              subtitle: const Text('Highlight pivot point in words'),
-              value: settings.orpHighlightingEnabled,
-              onChanged: controller.setOrpHighlighting,
-            ),
-          ]),
           _buildSection(context, 'Advanced', [
             ExpansionTile(
               title: const Text('Pause Multipliers'),

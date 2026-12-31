@@ -13,7 +13,6 @@ import '../../bookmarks/application/bookmark_controller.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import '../application/epub_reader_controller.dart';
-import 'orp_word_display.dart';
 import 'widgets/chapter_indicator.dart';
 
 /// Production RSVP reader screen that uses the EpubReaderController.
@@ -368,14 +367,19 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
         behavior: HitTestBehavior.translucent,
         child: Stack(
           children: [
-            // Word display - FIXED POSITION (doesn't move)
+            // Word display - centered text
             Positioned.fill(
               child: Center(
-                child: OrpWordDisplay(
-                  word: _getCurrentWord(readerState),
-                  fontSize: settings.fontSize,
-                  showOrpHighlight: settings.orpHighlightingEnabled,
-                  orpColor: Theme.of(context).colorScheme.primary,
+                child: Text(
+                  _getCurrentWord(readerState),
+                  style: TextStyle(
+                    fontSize: settings.fontSize,
+                    fontWeight: FontWeight.w500,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                  textAlign: TextAlign.center,
+                  softWrap: false,
+                  maxLines: 1,
                 ),
               ),
             ),

@@ -27,16 +27,6 @@ void main() {
       // Verified: fontFamily is used in orp_word_display.dart line 102-104
     });
 
-    test('ORP settings have defaults and can be updated', () {
-      const settings = UserSettings();
-      
-      // This setting is fully implemented with setter.
-      // Updated to default to OFF per user request (distraction-free reading)
-      expect(settings.orpHighlightingEnabled, isFalse);
-      
-      // Verified: orpHighlightingEnabled is used in production_reader_screen.dart line 381
-    });
-
     test('pause multiplier settings have defaults and can be updated', () {
       const settings = UserSettings();
       
@@ -134,15 +124,12 @@ void main() {
     test('settings are wired to UI', () {
       // Verified by code inspection:
       // 1. production_reader_screen.dart line 380: fontSize: settings.fontSize
-      // 2. production_reader_screen.dart line 381: showOrpHighlight: settings.orpHighlightingEnabled
-      // 3. orp_word_display.dart line 66: effectiveFontSize = config?.fontSize ?? fontSize
-      // 4. orp_word_display.dart line 102-104: fontFamily from config
+      // 2. Text widget uses settings.fontSize for display
       
-      const settings = UserSettings(fontSize: 72.0, orpHighlightingEnabled: false);
+      const settings = UserSettings(fontSize: 72.0);
       
       expect(settings.fontSize, equals(72.0));
-      expect(settings.orpHighlightingEnabled, isFalse);
-      // These values are passed to OrpWordDisplay widget.
+      // This value is passed to the Text widget in production_reader_screen.dart.
     });
 
     test('settings persist to database', () {
@@ -202,18 +189,6 @@ void main() {
       // - User was actively reading before backgrounding
       // - Setting is enabled
     });
-
-    test('orpHighlightingEnabled now uses theme primary color for visibility', () {
-      const settings = UserSettings();
-      
-      // This setting was previously implemented but visually ineffective.
-      // Fixed by changing orpColor from Theme.of(context).colorScheme.onSurface 
-      // to Theme.of(context).colorScheme.primary in production_reader_screen.dart line 378.
-      expect(settings.orpHighlightingEnabled, isFalse);
-      
-      // Verified: When enabled, ORP pivot character now uses theme's primary accent color
-      // making it visually distinct from regular text (previously matched text color).
-    });
   });
 
   group('Settings Audit - Removed Settings (Dec 2026)', () {
@@ -262,7 +237,7 @@ void main() {
       
       // 2. textColor (String hex color) - default: '#000000'
       //    - Setter: setTextColor(String color) ✓ EXISTS
-      //    - Behavior needed: Wire to OrpWordDisplay text color
+      //    - Behavior needed: Wire to Text widget color
       expect(settings.textColor, equals('#000000'));
       
       // 3. themeMode (String: 'System', 'Light', 'Dark') - default: 'System'

@@ -14,7 +14,7 @@ import 'package:monoword/core/platform/document_picker.dart';
 import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
-import 'package:monoword/features/reader/presentation/orp_word_display.dart';
+
 
 import '../test/mocks/in_memory_document_storage.dart';
 
@@ -142,9 +142,9 @@ void main() {
       reason: 'Reader is stuck on spinner - book load was wiped',
     );
     expect(
-      find.byType(OrpWordDisplay),
+      find.byType(Text),
       findsOneWidget,
-      reason: 'OrpWordDisplay not found - reader did not load the book',
+      reason: 'Text widget not found - reader did not load the book',
     );
     // ignore: avoid_print
     print('✅ Book loaded into reader (no stuck spinner)');
@@ -188,7 +188,7 @@ void main() {
       findsNothing,
       reason: 'Reader stuck on spinner after settings load',
     );
-    expect(find.byType(OrpWordDisplay), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
     // ignore: avoid_print
     print('✅ Book loaded despite concurrent settings load');
 
@@ -229,7 +229,7 @@ void main() {
     });
     await tester.pumpAndSettle();
 
-    expect(find.byType(OrpWordDisplay), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
 
     // Start playback so we have an active session.
     await tester.tap(find.byIcon(Icons.play_arrow));
@@ -255,7 +255,7 @@ void main() {
 
     // Reader must still be showing the same book - no reload, no spinner.
     expect(find.byType(CircularProgressIndicator), findsNothing);
-    expect(find.byType(OrpWordDisplay), findsOneWidget);
+    expect(find.byType(Text), findsOneWidget);
     // ignore: avoid_print
     print('✅ Playback session remained stable');
 
