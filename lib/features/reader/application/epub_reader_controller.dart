@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:icu_kit/icu_kit.dart';
 
@@ -12,7 +13,7 @@ import '../../../core/services/timing_engine.dart';
 import '../../../core/services/word_tokenizer.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
-import 'progress_repository.dart';
+import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
 import '../../../core/platform/document_storage.dart';
 import '../../../core/platform/providers.dart';
@@ -46,9 +47,14 @@ class EpubReaderState {
   final List<TokenizedWord> tokenizedWords;
 
   /// How far through the current chapter the reader is (0 to 100).
-  double get chapterProgress => tokenizedWords.isEmpty
-      ? 0
-      : (currentWordIndex / tokenizedWords.length * 100).clamp(0, 100);
+  ///
+  /// Showing the last word counts as finished.
+  double get chapterProgress {
+    final lastIndex = tokenizedWords.length - 1;
+    if (lastIndex < 0) return 0;
+    if (currentWordIndex >= lastIndex) return 100;
+    return currentWordIndex / lastIndex * 100;
+  }
 
   /// How far through the book the reader is (0 to 100).
   ///
@@ -119,8 +125,7 @@ class EpubReaderController extends Notifier<EpubReaderState> {
   );
 
   DocumentStorage get _documentStorage => ref.read(documentStorageProvider);
-  ProgressRepository get _progressRepository =>
-      ref.read(progressRepositoryProvider);
+  AppDatabase get _db => ref.read(databaseProvider);
 
   StreamSubscription<TimingEvent>? _timingSubscription;
   StreamSubscription<void>? _completionSubscription;
@@ -156,7 +161,7 @@ class EpubReaderController extends Notifier<EpubReaderState> {
 
     final saved = databaseBookId == null
         ? null
-        : await _progressRepository.loadProgress(databaseBookId);
+        : await _db.getProgress(databaseBookId);
 
     // The provider may have been disposed while the query was in flight;
     // writing to `state` afterwards throws under Riverpod 3.
@@ -270,8 +275,8 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     await _saveProgress();
   }
 
-  /// Seek to a specific chapter (for chapter selector navigation).
-  Future<void> seekToChapter(int chapterIndex) async {
+  /// Jump to a chapter, at [wordIndex] if given.
+  Future<void> seekToChapter(int chapterIndex, {int wordIndex = 0}) async {
     if (chapterIndex < 0 || chapterIndex >= (state.book?.chapters.length ?? 0)) {
       return;
     }
@@ -282,7 +287,7 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     }
     
     // Load the new chapter
-    await _loadChapter(chapterIndex);
+    await _loadChapter(chapterIndex, initialWordIndex: wordIndex);
     
     if (!ref.mounted) return;
     await _saveProgress();
@@ -388,17 +393,19 @@ class EpubReaderController extends Notifier<EpubReaderState> {
   static final _coverTitle =
       RegExp(r'^(front |book )?cover( (page|art|image))?$');
 
-  /// Save reading progress to repository.
+  /// Saves the current position. Books that are not in the library have none.
   Future<void> _saveProgress() async {
-    final book = state.book;
-    if (book == null) return;
-
     final bookId = state.databaseBookId;
-    if (bookId == null) return;
-    await _progressRepository.saveProgress(
-      bookId: bookId,
-      chapterIndex: state.currentChapterIndex,
-      wordIndex: state.currentWordIndex,
+    if (state.book == null || bookId == null) return;
+
+    await _db.saveProgress(
+      ReadingProgressCompanion.insert(
+        bookId: bookId,
+        chapterIndex: Value(state.currentChapterIndex),
+        wordIndex: Value(state.currentWordIndex),
+        updatedAt: Value(DateTime.now()),
+        percent: Value(state.bookProgress),
+      ),
     );
   }
 
@@ -441,9 +448,3 @@ class EpubReaderController extends Notifier<EpubReaderState> {
 final epubReaderControllerProvider =
     NotifierProvider<EpubReaderController, EpubReaderState>(
         EpubReaderController.new);
-
-/// Provider for accessing the progress repository directly.
-final progressRepositoryProvider = Provider<ProgressRepository>((ref) {
-  final db = ref.watch(databaseProvider);
-  return DatabaseProgressRepository(db);
-});

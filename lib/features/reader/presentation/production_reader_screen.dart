@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/platform/providers.dart';
+import '../../../core/storage/database.dart' show Bookmark;
 import '../../../core/storage/database_provider.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/reading_font.dart';
@@ -21,15 +22,11 @@ import 'widgets/chapter_indicator.dart';
 /// This screen displays EPUB content in RSVP mode with ORP (Optimal Recognition Point) highlighting.
 class RsvpReaderScreen extends ConsumerStatefulWidget {
   const RsvpReaderScreen({
-    super.key, 
+    super.key,
     required this.bookId,
-    this.initialChapterIndex,
-    this.initialWordIndex,
   });
 
   final String bookId;
-  final int? initialChapterIndex;
-  final int? initialWordIndex;
 
   @override
   ConsumerState<RsvpReaderScreen> createState() => _RsvpReaderScreenState();
@@ -108,17 +105,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
         developer.log('Book loaded in ${loadBookStopwatch.elapsedMilliseconds}ms', name: 'ProductionReaderScreen');
         
         // Check if there's saved progress - if so, skip cover art page
-        final savedProgress = await ref.read(progressRepositoryProvider).loadProgress(bookData.id);
+        final savedProgress = await db.getProgress(bookData.id);
         if (mounted) {
           setState(() {
             _showCover = savedProgress == null; // Show cover only if no saved progress
           });
-        }
-        
-        // If initial position was provided (from bookmark), seek to it
-        if (widget.initialChapterIndex != null && widget.initialWordIndex != null) {
-          await controller.seekToChapter(widget.initialChapterIndex!);
-          await controller.seekToWord(widget.initialWordIndex!);
         }
         
       } catch (e) {
@@ -677,11 +668,8 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
           IconButton(
             icon: const Icon(Icons.bookmark_add, size: 28),
             onPressed: () async {
-              if (readerState.book == null) return;
-
-              final bookId =
-                  readerState.databaseBookId ??
-                  readerState.book!.title.hashCode;
+              final bookId = readerState.databaseBookId;
+              if (bookId == null) return;
 
               await ref
                   .read(bookmarkControllerProvider.notifier)
@@ -706,10 +694,16 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
           // View bookmarks button
           IconButton(
             icon: const Icon(Icons.bookmarks, size: 28),
-            onPressed: () {
-              context.pushNamed(
+            onPressed: () async {
+              final controller = ref.read(epubReaderControllerProvider.notifier);
+              final bookmark = await context.pushNamed<Bookmark>(
                 RouteNames.bookmarks,
                 pathParameters: {'bookId': widget.bookId},
+              );
+              if (bookmark == null) return;
+              await controller.seekToChapter(
+                bookmark.chapterIndex,
+                wordIndex: bookmark.wordIndex,
               );
             },
             tooltip: 'View Bookmarks',

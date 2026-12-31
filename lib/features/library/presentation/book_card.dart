@@ -34,6 +34,12 @@ class _BookCardState extends ConsumerState<BookCard> {
               ),
             ),
 
+            if (widget.book.progressPercent case final percent?)
+              LinearProgressIndicator(
+                value: percent / 100,
+                semanticsLabel: 'Reading progress',
+              ),
+
             // Book info - less space needed
             Flexible(
               child: Padding(

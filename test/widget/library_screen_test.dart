@@ -1,56 +1,109 @@
-import 'package:material_ui/material_ui.dart';
-import 'package:flutter_test/flutter_test.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:typed_data';
 
-import 'package:monoword/core/storage/database_provider.dart';
-import 'package:monoword/core/storage/database.dart';
-import 'package:monoword/features/library/presentation/library_screen.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:icu_kit/icu_kit.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:monoword/core/platform/document_picker.dart';
+
+import '../helpers/test_app.dart';
 
 void main() {
-  // Helper to wrap widget with material_ui MaterialApp and localizations
-  Widget wrapWithMaterialApp(Widget child) {
-    return ProviderScope(
-      overrides: [
-        databaseProvider.overrideWithValue(AppDatabase.forTesting()),
-      ],
-      child: MaterialApp(
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('en', 'US')],
-        home: child,
-      ),
-    );
+  setUpAll(IcuKit.init);
+
+  double? progress(WidgetTester tester) {
+    final bar = find.byType(LinearProgressIndicator);
+    if (bar.evaluate().isEmpty) return null;
+    return tester.widget<LinearProgressIndicator>(bar).value;
   }
 
-  group('LibraryScreen', () {
-    testWidgets('displays empty state when no books', (tester) async {
-      await tester.pumpWidget(wrapWithMaterialApp(const LibraryScreen()));
+  testWidgets('an empty library explains how to start', (tester) async {
+    await TestApp().pump(tester);
+    expect(find.text('Your library is empty'), findsOneWidget);
+    expect(find.text('Import an EPUB to get started'), findsOneWidget);
+  });
 
-      // Pump a few frames to let the app initialize
-      await tester.pump();
-      await tester.pump(Duration(milliseconds: 100));
+  testWidgets('importing adds the picked book', (tester) async {
+    final app = TestApp();
+    app.picker.file = PickedFile(
+      name: 'moby.epub',
+      bytes: TestApp.fixture('moby_dick.epub'),
+    );
+    await app.pump(tester);
+    await tester.tap(find.text('Import Book'));
+    await app.settle(tester);
+    await app.settle(tester);
 
-      expect(find.text('Your library is empty'), findsOneWidget);
-      expect(find.text('Import an EPUB to get started'), findsOneWidget);
+    expect(find.textContaining('Moby'), findsOneWidget);
+    expect(find.text('Your library is empty'), findsNothing);
+  });
+
+  testWidgets('a failed import says so; a cancelled one says nothing',
+      (tester) async {
+    final app = TestApp();
+    await app.pump(tester);
+    await tester.tap(find.text('Import Book'));
+    await app.settle(tester);
+    expect(find.byType(SnackBar), findsNothing);
+
+    app.picker.file = PickedFile(name: 'x.epub', bytes: Uint8List(4));
+    await tester.tap(find.text('Import Book'));
+    await app.settle(tester);
+    expect(find.textContaining('Import failed'), findsOneWidget);
+  });
+
+  testWidgets('progress appears after reading and matches the position',
+      (tester) async {
+    final app = TestApp();
+    await app.addBook();
+    await app.pump(tester);
+    expect(progress(tester), isNull, reason: 'the book is unread');
+
+    await app.openBook(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.byTooltip('Next chapter'));
+      await app.settle(tester);
+    }
+    await tester.tap(find.byTooltip('Back'));
+    await app.settle(tester);
+
+    // The start of chapter 5 of 10.
+    expect(find.text('Library'), findsOneWidget);
+    expect(progress(tester), closeTo(0.4, 0.001));
+  });
+
+  testWidgets('a removed book takes its file and data with it',
+      (tester) async {
+    final app = TestApp();
+    final id = await app.addBook(chapter: 2);
+    final key = (await app.db.getBook(id))!.storageKey;
+    await app.pump(tester);
+
+    Future<void> remove(String answer) async {
+      await tester.longPress(find.text('Moby Dick'));
+      await app.settle(tester);
+      await tester.tap(find.text('Remove from Library'));
+      await app.settle(tester);
+      expect(find.textContaining('Are you sure'), findsOneWidget);
+      await tester.tap(find.text(answer));
+      await app.settle(tester);
+    }
+
+    await remove('Cancel');
+    expect(find.text('Moby Dick'), findsOneWidget);
+
+    await remove('Remove');
+    expect(find.text('Moby Dick'), findsNothing);
+    await tester.runAsync(() async {
+      expect(await app.db.getBook(id), isNull);
+      expect(await app.db.getProgress(id), isNull);
+      expect(await app.storage.loadDocument(key), isNull);
     });
+  });
 
-    testWidgets('displays import button', (tester) async {
-      await tester.pumpWidget(wrapWithMaterialApp(const LibraryScreen()));
-
-      await tester.pump();
-      await tester.pump(Duration(milliseconds: 100));
-
-      expect(find.byIcon(Icons.add), findsOneWidget);
-      expect(find.text('Import Book'), findsOneWidget);
-    });
-
-    testWidgets('has app bar with settings button', (tester) async {
-      await tester.pumpWidget(wrapWithMaterialApp(const LibraryScreen()));
-
-      await tester.pump();
-      await tester.pump(Duration(milliseconds: 100));
-
-      expect(find.text('Library'), findsOneWidget);
-      expect(find.byIcon(Icons.settings), findsOneWidget);
-    });
+  testWidgets('a database failure is shown', (tester) async {
+    final app = TestApp();
+    await app.db.customStatement('DROP TABLE books');
+    await app.pump(tester);
+    expect(find.text('Error loading library'), findsOneWidget);
   });
 }

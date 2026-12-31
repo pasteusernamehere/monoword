@@ -28,7 +28,7 @@ void main() {
           databaseProvider.overrideWithValue(db),
         ],
         child: MaterialApp(
-          home: BookmarksListScreen(bookId: '1'),
+          home: BookmarksListScreen(bookId: 1),
         ),
       ),
     );
@@ -83,7 +83,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: BookmarksListScreen(bookId: bookId.toString()),
+          home: BookmarksListScreen(bookId: bookId),
         ),
       ),
     );
@@ -144,7 +144,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: BookmarksListScreen(bookId: bookId.toString()),
+          home: BookmarksListScreen(bookId: bookId),
         ),
       ),
     );
@@ -222,7 +222,7 @@ void main() {
       UncontrolledProviderScope(
         container: container,
         child: MaterialApp(
-          home: BookmarksListScreen(bookId: bookId1.toString()),
+          home: BookmarksListScreen(bookId: bookId1),
         ),
       ),
     );

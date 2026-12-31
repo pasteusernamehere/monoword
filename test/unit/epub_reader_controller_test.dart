@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:icu_kit/icu_kit.dart';
@@ -6,7 +7,6 @@ import 'package:monoword/core/platform/providers.dart';
 import 'package:monoword/core/storage/database.dart';
 import 'package:monoword/core/storage/database_provider.dart';
 import 'package:monoword/features/reader/application/epub_reader_controller.dart';
-import 'package:monoword/features/reader/application/progress_repository.dart';
 
 import '../mocks/in_memory_document_storage.dart';
 
@@ -29,25 +29,32 @@ void main() {
   setUpAll(IcuKit.init);
 
   late ProviderContainer container;
-  late ProgressRepository progress;
+  late AppDatabase db;
   late EpubReaderController controller;
 
   EpubReaderState state() => container.read(epubReaderControllerProvider);
 
   setUp(() {
-    progress = ProgressRepository.inMemory();
-    final db = AppDatabase.forTesting();
+    db = AppDatabase.forTesting();
     container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
         documentStorageProvider.overrideWithValue(InMemoryDocumentStorage()),
-        progressRepositoryProvider.overrideWithValue(progress),
       ],
     );
     addTearDown(db.close);
     addTearDown(container.dispose);
     controller = container.read(epubReaderControllerProvider.notifier);
   });
+
+  Future<void> saveProgress({required int chapter, required int word}) =>
+      db.saveProgress(
+        ReadingProgressCompanion.insert(
+          bookId: 1,
+          chapterIndex: Value(chapter),
+          wordIndex: Value(word),
+        ),
+      );
 
   List<String> words() => state().tokenizedWords.map((w) => w.text).toList();
 
@@ -89,7 +96,7 @@ void main() {
     });
 
     test('restores saved progress', () async {
-      await progress.saveProgress(bookId: 1, chapterIndex: 1, wordIndex: 2);
+      await saveProgress(chapter: 1, word: 2);
       await controller.loadBook(
         book(['<p>a b c</p>', '<p>d e f g</p>']),
         databaseBookId: 1,
@@ -99,13 +106,13 @@ void main() {
     });
 
     test('clamps saved progress that points past the chapter end', () async {
-      await progress.saveProgress(bookId: 1, chapterIndex: 0, wordIndex: 99);
+      await saveProgress(chapter: 0, word: 99);
       await controller.loadBook(book(['<p>a b c</p>']), databaseBookId: 1);
       expect(state().currentWordIndex, 2);
     });
 
     test('falls back to the first chapter when the saved one is gone', () async {
-      await progress.saveProgress(bookId: 1, chapterIndex: 9, wordIndex: 0);
+      await saveProgress(chapter: 9, word: 0);
       await controller.loadBook(
         book(['<p>cover</p>', '<p>a b</p>'], titles: ['Cover', 'One']),
         databaseBookId: 1,
@@ -165,7 +172,7 @@ void main() {
       );
       await controller.nextChapter();
       expect(state().currentChapterIndex, 2);
-      expect((await progress.loadProgress(1))!.chapterIndex, 2);
+      expect((await db.getProgress(1))!.chapterIndex, 2);
 
       await controller.nextChapter();
       expect(state().currentChapterIndex, 2);
@@ -182,7 +189,7 @@ void main() {
         databaseBookId: 1,
       );
       await controller.seekToChapter(2);
-      expect((await progress.loadProgress(1))!.chapterIndex, 2);
+      expect((await db.getProgress(1))!.chapterIndex, 2);
 
       await controller.seekToChapter(7);
       expect(state().currentChapterIndex, 2);
@@ -203,7 +210,30 @@ void main() {
 
       expect(state().isReading, isFalse);
       expect(state().currentWordIndex, 2);
-      expect((await progress.loadProgress(1))!.wordIndex, 2);
+      expect((await db.getProgress(1))!.wordIndex, 2);
+    });
+
+    testWidgets('changing the speed applies while playing', (tester) async {
+      await controller.loadBook(
+        book(['<p>${List.filled(200, 'word').join(' ')}</p>']),
+        databaseBookId: 1,
+      );
+      Future<int> wordsIn3Seconds() async {
+        final start = state().currentWordIndex;
+        for (var i = 0; i < 30; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        return state().currentWordIndex - start;
+      }
+
+      controller.setWpm(120);
+      controller.startReading();
+      final slow = await wordsIn3Seconds();
+      controller.setWpm(600);
+      final fast = await wordsIn3Seconds();
+      expect(slow, inInclusiveRange(4, 7));
+      expect(fast, greaterThan(slow * 3));
+      await tester.runAsync(controller.pauseReading);
     });
 
     testWidgets('pausing keeps the position and saves it', (tester) async {
@@ -224,14 +254,14 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       expect(state().isReading, isFalse);
       expect(state().currentWordIndex, reached);
-      expect((await progress.loadProgress(1))!.wordIndex, reached);
+      expect((await db.getProgress(1))!.wordIndex, reached);
     });
   });
 
   group('progress', () {
     test('book progress weighs chapters equally', () async {
       await controller.loadBook(
-        book(['<p>a b</p>', '<p>a b c d</p>']),
+        book(['<p>a b</p>', '<p>a b c d e</p>']),
         databaseBookId: 1,
       );
       expect(state().bookProgress, 0);
@@ -239,6 +269,31 @@ void main() {
       await controller.seekToWord(2);
       expect(state().chapterProgress, 50);
       expect(state().bookProgress, 75);
+      await controller.nextChapter();
+      expect((await db.getProgress(1))!.percent, 75);
+    });
+
+    test('the last word of the last chapter completes the book', () async {
+      await controller.loadBook(
+        book(['<p>a b</p>', '<p>a b c</p>']),
+        databaseBookId: 1,
+      );
+      await controller.seekToChapter(1, wordIndex: 2);
+      expect(state().bookProgress, 100);
+      expect((await db.getProgress(1))!.percent, 100);
+    });
+
+    test('each book keeps its own progress', () async {
+      final content = book(['<p>a b c</p>', '<p>d e f</p>']);
+      await controller.loadBook(content, databaseBookId: 1);
+      await controller.seekToChapter(1, wordIndex: 1);
+      await controller.loadBook(content, databaseBookId: 2);
+      await controller.seekToChapter(0, wordIndex: 2);
+
+      await controller.loadBook(content, databaseBookId: 1);
+      expect((state().currentChapterIndex, state().currentWordIndex), (1, 1));
+      await controller.loadBook(content, databaseBookId: 2);
+      expect((state().currentChapterIndex, state().currentWordIndex), (0, 2));
     });
 
     test('progress is zero without a book', () {

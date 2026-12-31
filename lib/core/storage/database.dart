@@ -25,6 +25,10 @@ class ReadingProgress extends Table {
   IntColumn get chapterIndex => integer().withDefault(Constant(0))();
   IntColumn get wordIndex => integer().withDefault(Constant(0))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDate)();
+
+  /// Share of the book that has been read (0 to 100). Null for positions saved
+  /// before version 2.
+  RealColumn get percent => real().nullable()();
 }
 
 /// Bookmarks table: Stores saved positions
@@ -67,6 +71,18 @@ class AppDatabase extends _$AppDatabase {
 
   // Books
   Future<List<Book>> getAllBooks() => select(books).get();
+
+  /// Every book with its reading progress, if it has been opened.
+  Future<List<(Book, ReadingProgressData?)>> getLibrary() async {
+    final query = select(books).join([
+      leftOuterJoin(readingProgress, readingProgress.bookId.equalsExp(books.id)),
+    ]);
+    return [
+      for (final row in await query.get())
+        (row.readTable(books), row.readTableOrNull(readingProgress)),
+    ];
+  }
+
   Future<Book?> getBook(int id) => (select(books)..where((t) => t.id.equals(id))).getSingleOrNull();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
   
@@ -103,12 +119,16 @@ class AppDatabase extends _$AppDatabase {
 
   // Bookmarks
   Future<List<Bookmark>> getBookmarks(int bookId) =>
-      (select(bookmarks)..where((t) => t.bookId.equals(bookId))).get();
+      (select(bookmarks)
+            ..where((t) => t.bookId.equals(bookId))
+            ..orderBy([
+              (t) => OrderingTerm.desc(t.createdAt),
+              // Times are stored in whole seconds.
+              (t) => OrderingTerm.desc(t.id),
+            ]))
+          .get();
   Future<int> addBookmark(BookmarksCompanion bookmark) =>
       into(bookmarks).insert(bookmark);
-  Future<void> updateBookmarkDescription(int id, String? description) =>
-      (update(bookmarks)..where((t) => t.id.equals(id)))
-          .write(BookmarksCompanion(description: Value(description)));
   Future<void> deleteBookmark(int id) =>
       (delete(bookmarks)..where((t) => t.id.equals(id))).go();
 
@@ -134,6 +154,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         // Version 1 recorded reading sessions for the statistics screen.
         await m.deleteTable('reading_sessions');
+        await m.addColumn(readingProgress, readingProgress.percent);
       }
     },
   );

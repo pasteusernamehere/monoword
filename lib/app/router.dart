@@ -24,7 +24,7 @@ class RouteNames {
 /// Routes:
 /// - `/` - Library (home screen)
 /// - `/reader/:bookId` - RSVP Reader for a specific book
-/// - `/bookmarks/:bookId` - Bookmarks list for a specific book
+/// - `/bookmarks/:bookId` - Bookmarks of a book; pops with the tapped bookmark
 /// - `/settings` - Application settings
 /// - `/about` - About screen with app info and licenses
 GoRouter createRouter() {
@@ -41,26 +41,15 @@ GoRouter createRouter() {
       GoRoute(
         path: '/reader/:bookId',
         name: RouteNames.reader,
-        builder: (context, state) {
-          final bookId = state.pathParameters['bookId']!;
-          // Extract optional bookmark position from query parameters
-          final chapterIndex = state.uri.queryParameters['chapter'];
-          final wordIndex = state.uri.queryParameters['word'];
-          
-          return RsvpReaderScreen(
-            bookId: bookId,
-            initialChapterIndex: chapterIndex != null ? int.tryParse(chapterIndex) : null,
-            initialWordIndex: wordIndex != null ? int.tryParse(wordIndex) : null,
-          );
-        },
+        builder: (context, state) =>
+            RsvpReaderScreen(bookId: state.pathParameters['bookId']!),
       ),
       GoRoute(
         path: '/bookmarks/:bookId',
         name: RouteNames.bookmarks,
-        builder: (context, state) {
-          final bookId = state.pathParameters['bookId']!;
-          return BookmarksListScreen(bookId: bookId);
-        },
+        builder: (context, state) => BookmarksListScreen(
+          bookId: int.tryParse(state.pathParameters['bookId']!) ?? 0,
+        ),
       ),
       GoRoute(
         path: '/settings',

@@ -60,6 +60,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
   }
 
+  Future<void> _openBook(LibraryBook book) async {
+    await context.pushNamed(
+      RouteNames.reader,
+      pathParameters: {'bookId': book.id},
+    );
+    // Reading changed the book's progress.
+    if (mounted) await ref.read(libraryControllerProvider.notifier).loadBooks();
+  }
+
   Future<void> _importBook() async {
     final result = await ref.read(importControllerProvider).importBook();
     if (!mounted || result == null) return;
@@ -75,7 +84,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Widget _buildBody(BuildContext context, LibraryState state) {
-    if (state.isLoading) {
+    // Refreshing keeps the books, and the scroll position, on screen.
+    if (state.isLoading && state.books.isEmpty) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -126,13 +136,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
     return BookGridView(
       books: state.books,
-      onBookTap: (book) {
-        // Navigate to reader screen (push onto stack so back button works)
-        context.pushNamed(
-          RouteNames.reader,
-          pathParameters: {'bookId': book.id},
-        );
-      },
+      onBookTap: _openBook,
     );
   }
 }
