@@ -25,9 +25,8 @@ class ReadingProgress extends Table {
   IntColumn get wordIndex => integer().withDefault(Constant(0))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDate)();
 
-  /// Share of the book that has been read (0 to 100). Null for positions saved
-  /// before version 2.
-  RealColumn get percent => real().nullable()();
+  /// Share of the book that has been read (0 to 100).
+  RealColumn get percent => real().withDefault(Constant(0))();
 }
 
 /// Bookmarks table: Stores saved positions
@@ -61,9 +60,8 @@ class AppDatabase extends _$AppDatabase {
         }),
       );
 
-  /// Create a database for testing, in memory unless [executor] is given.
-  AppDatabase.forTesting([QueryExecutor? executor])
-    : super(executor ?? NativeDatabase.memory());
+  /// Create an in-memory database for testing.
+  AppDatabase.forTesting() : super(NativeDatabase.memory());
 
   // --- DAOs / Accessors ---
 
@@ -144,19 +142,5 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
-
-  @override
-  MigrationStrategy get migration => MigrationStrategy(
-    onUpgrade: (m, from, to) async {
-      if (from < 2) {
-        // Version 1 recorded reading sessions for the statistics screen.
-        await m.deleteTable('reading_sessions');
-        await m.addColumn(readingProgress, readingProgress.percent);
-        // A copy of the cover, and a text that only repeated the position.
-        await m.dropColumn(books, 'cover_image_path');
-        await m.dropColumn(bookmarks, 'description');
-      }
-    },
-  );
+  int get schemaVersion => 1;
 }

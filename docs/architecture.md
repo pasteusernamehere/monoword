@@ -59,8 +59,7 @@ A SQLite database, `db.sqlite`, in the app's documents folder:
 | `bookmarks` | chapter and word |
 | `settings` | one row per setting |
 
-The EPUB files are next to it. Schema version 2 removed the reading statistics,
-the unused cover path and the bookmark descriptions.
+The EPUB files are next to it.
 
 ## Decisions
 

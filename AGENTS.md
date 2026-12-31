@@ -61,12 +61,12 @@ If Android resource linking fails after files under `res/` were removed, run
 ### Database
 
 `lib/core/storage/database.dart` is the Drift schema; `database.g.dart` is
-generated and committed. When the schema changes:
+generated and committed. Run `build_runner` after changing the schema.
 
-1. raise `schemaVersion` and add a step to the migration,
-2. run `build_runner`,
-3. extend `test/unit/database_migration_test.dart`, which covers a new install
-   and an upgrade with data in it.
+The app has not been released, so there is nothing to upgrade: change the tables,
+leave `schemaVersion` at 1, and clear the app's data on your test devices. From
+the first release on, every schema change raises `schemaVersion` and needs a
+migration, with a test that upgrades a database with data in it.
 
 ### Privacy
 
@@ -79,7 +79,7 @@ generated and committed. When the schema changes:
 
 | Where | What |
 |---|---|
-| `test/unit` | Logic without screens: parser, tokenizer, timing, controllers, migrations |
+| `test/unit` | Logic without screens: parser, tokenizer, timing, controllers |
 | `test/flows` | What a user does, in the real app with an in-memory database |
 | `test/widget` | Every screen at different sizes and text scales |
 | `integration_test/app_test.dart` | Runs `test/flows` on a device |

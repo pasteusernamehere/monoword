@@ -495,9 +495,10 @@ class $ReadingProgressTable extends ReadingProgress
   late final GeneratedColumn<double> percent = GeneratedColumn<double>(
     'percent',
     aliasedName,
-    true,
+    false,
     type: DriftSqlType.double,
     requiredDuringInsert: false,
+    defaultValue: Constant(0),
   );
   @override
   List<GeneratedColumn> get $columns => [
@@ -590,7 +591,7 @@ class $ReadingProgressTable extends ReadingProgress
       percent: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}percent'],
-      ),
+      )!,
     );
   }
 
@@ -608,16 +609,15 @@ class ReadingProgressData extends DataClass
   final int wordIndex;
   final DateTime updatedAt;
 
-  /// Share of the book that has been read (0 to 100). Null for positions saved
-  /// before version 2.
-  final double? percent;
+  /// Share of the book that has been read (0 to 100).
+  final double percent;
   const ReadingProgressData({
     required this.id,
     required this.bookId,
     required this.chapterIndex,
     required this.wordIndex,
     required this.updatedAt,
-    this.percent,
+    required this.percent,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -627,9 +627,7 @@ class ReadingProgressData extends DataClass
     map['chapter_index'] = Variable<int>(chapterIndex);
     map['word_index'] = Variable<int>(wordIndex);
     map['updated_at'] = Variable<DateTime>(updatedAt);
-    if (!nullToAbsent || percent != null) {
-      map['percent'] = Variable<double>(percent);
-    }
+    map['percent'] = Variable<double>(percent);
     return map;
   }
 
@@ -640,9 +638,7 @@ class ReadingProgressData extends DataClass
       chapterIndex: Value(chapterIndex),
       wordIndex: Value(wordIndex),
       updatedAt: Value(updatedAt),
-      percent: percent == null && nullToAbsent
-          ? const Value.absent()
-          : Value(percent),
+      percent: Value(percent),
     );
   }
 
@@ -657,7 +653,7 @@ class ReadingProgressData extends DataClass
       chapterIndex: serializer.fromJson<int>(json['chapterIndex']),
       wordIndex: serializer.fromJson<int>(json['wordIndex']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
-      percent: serializer.fromJson<double?>(json['percent']),
+      percent: serializer.fromJson<double>(json['percent']),
     );
   }
   @override
@@ -669,7 +665,7 @@ class ReadingProgressData extends DataClass
       'chapterIndex': serializer.toJson<int>(chapterIndex),
       'wordIndex': serializer.toJson<int>(wordIndex),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
-      'percent': serializer.toJson<double?>(percent),
+      'percent': serializer.toJson<double>(percent),
     };
   }
 
@@ -679,14 +675,14 @@ class ReadingProgressData extends DataClass
     int? chapterIndex,
     int? wordIndex,
     DateTime? updatedAt,
-    Value<double?> percent = const Value.absent(),
+    double? percent,
   }) => ReadingProgressData(
     id: id ?? this.id,
     bookId: bookId ?? this.bookId,
     chapterIndex: chapterIndex ?? this.chapterIndex,
     wordIndex: wordIndex ?? this.wordIndex,
     updatedAt: updatedAt ?? this.updatedAt,
-    percent: percent.present ? percent.value : this.percent,
+    percent: percent ?? this.percent,
   );
   ReadingProgressData copyWithCompanion(ReadingProgressCompanion data) {
     return ReadingProgressData(
@@ -735,7 +731,7 @@ class ReadingProgressCompanion extends UpdateCompanion<ReadingProgressData> {
   final Value<int> chapterIndex;
   final Value<int> wordIndex;
   final Value<DateTime> updatedAt;
-  final Value<double?> percent;
+  final Value<double> percent;
   const ReadingProgressCompanion({
     this.id = const Value.absent(),
     this.bookId = const Value.absent(),
@@ -776,7 +772,7 @@ class ReadingProgressCompanion extends UpdateCompanion<ReadingProgressData> {
     Value<int>? chapterIndex,
     Value<int>? wordIndex,
     Value<DateTime>? updatedAt,
-    Value<double?>? percent,
+    Value<double>? percent,
   }) {
     return ReadingProgressCompanion(
       id: id ?? this.id,
@@ -1828,7 +1824,7 @@ typedef $$ReadingProgressTableCreateCompanionBuilder =
       Value<int> chapterIndex,
       Value<int> wordIndex,
       Value<DateTime> updatedAt,
-      Value<double?> percent,
+      Value<double> percent,
     });
 typedef $$ReadingProgressTableUpdateCompanionBuilder =
     ReadingProgressCompanion Function({
@@ -1837,7 +1833,7 @@ typedef $$ReadingProgressTableUpdateCompanionBuilder =
       Value<int> chapterIndex,
       Value<int> wordIndex,
       Value<DateTime> updatedAt,
-      Value<double?> percent,
+      Value<double> percent,
     });
 
 final class $$ReadingProgressTableReferences
@@ -2072,7 +2068,7 @@ class $$ReadingProgressTableTableManager
                 Value<int> chapterIndex = const Value.absent(),
                 Value<int> wordIndex = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<double?> percent = const Value.absent(),
+                Value<double> percent = const Value.absent(),
               }) => ReadingProgressCompanion(
                 id: id,
                 bookId: bookId,
@@ -2088,7 +2084,7 @@ class $$ReadingProgressTableTableManager
                 Value<int> chapterIndex = const Value.absent(),
                 Value<int> wordIndex = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
-                Value<double?> percent = const Value.absent(),
+                Value<double> percent = const Value.absent(),
               }) => ReadingProgressCompanion.insert(
                 id: id,
                 bookId: bookId,
