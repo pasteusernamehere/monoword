@@ -68,8 +68,10 @@ the unused cover path and the bookmark descriptions.
   reader's notifier and drop the open book.
 - **The position is saved** on pause, when moving to another word or chapter, and
   when the app goes to the background.
-- **The cover is a chapter.** It is shown as a picture and does not count towards
-  the progress.
+- **The cover is a chapter.** It is shown as a picture and skipped when moving
+  between chapters.
+- **Every chapter counts the same** in the progress of a book. Real lengths would
+  mean reading the whole book first.
 - **No fixed reading point (ORP).** Words are centred. An earlier version
   highlighted a letter, which was removed.
 - **ICU data comes with the native library.** Smaller data files were bundled
