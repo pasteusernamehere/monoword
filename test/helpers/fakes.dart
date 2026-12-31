@@ -10,6 +10,9 @@ import 'package:wakelock_plus_platform_interface/wakelock_plus_platform_interfac
 class InMemoryDocumentStorage implements DocumentStorage {
   final files = <String, Uint8List>{};
 
+  /// Loading a document first waits for its entry here, like a slow device.
+  final delays = <String, Future<void>>{};
+
   @override
   Future<String> saveDocument(Uint8List bytes, String filename) async {
     files[filename] = bytes;
@@ -17,7 +20,10 @@ class InMemoryDocumentStorage implements DocumentStorage {
   }
 
   @override
-  Future<Uint8List?> loadDocument(String storageKey) async => files[storageKey];
+  Future<Uint8List?> loadDocument(String storageKey) async {
+    await delays[storageKey];
+    return files[storageKey];
+  }
 
   @override
   Future<void> deleteDocument(String storageKey) async =>

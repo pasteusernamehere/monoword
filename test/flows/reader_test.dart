@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -220,6 +221,28 @@ void main() {
       await app.tap(find.text('Numbered Book'));
       await expectError(app, 'Failed to parse EPUB');
     });
+  });
+
+  testWidgets('a slow book left with Back does not replace the next one',
+      (tester) async {
+    final app = TestApp(tester);
+    await app.addBook(title: 'Slow Book');
+    final id = await app.addBook(title: 'Quick Book');
+    final arrival = Completer<void>();
+    app.storage.delays['Slow Book.epub'] = arrival.future;
+    await app.launch();
+
+    await tester.tap(find.text('Slow Book'));
+    await app.pumpUntil(
+      () => find.byType(CircularProgressIndicator).evaluate().isNotEmpty,
+    );
+    await app.systemBack();
+    await app.tap(find.text('Quick Book'));
+    expect(app.reader.databaseBookId, id);
+
+    arrival.complete();
+    await app.settle();
+    expect(app.reader.databaseBookId, id);
   });
 
   testWidgets('a chapter without words can be opened and left', (tester) async {

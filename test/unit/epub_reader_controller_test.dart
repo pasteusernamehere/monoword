@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,17 +12,6 @@ import 'package:monoword/features/reader/application/epub_reader_controller.dart
 import 'package:monoword/features/settings/application/settings_controller.dart';
 
 import '../helpers/fakes.dart';
-
-/// Hands out documents only once [gate] opens, like a slow device.
-class SlowDocumentStorage extends InMemoryDocumentStorage {
-  final gate = Completer<void>();
-
-  @override
-  Future<Uint8List?> loadDocument(String storageKey) async {
-    await gate.future;
-    return super.loadDocument(storageKey);
-  }
-}
 
 /// A book whose chapters have to be read from storage.
 const storedBook = EpubBook(
@@ -52,14 +40,14 @@ void main() {
 
   late ProviderContainer container;
   late AppDatabase db;
-  late SlowDocumentStorage storage;
+  late InMemoryDocumentStorage storage;
   late EpubReaderController controller;
 
   EpubReaderState state() => container.read(epubReaderControllerProvider);
 
   setUp(() {
     db = AppDatabase.forTesting();
-    storage = SlowDocumentStorage();
+    storage = InMemoryDocumentStorage();
     container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
@@ -124,11 +112,13 @@ void main() {
     });
 
     test('a slow book does not replace one that was opened later', () async {
+      final gate = Completer<void>();
+      storage.delays['slow'] = gate.future;
       final slow =
           controller.loadBook(storedBook, storageKey: 'slow', databaseBookId: 1);
       await pumpEventQueue();
       await controller.loadBook(book(['<p>x y z</p>']), databaseBookId: 2);
-      storage.gate.complete();
+      gate.complete();
       await slow;
 
       expect(state().databaseBookId, 2);
@@ -136,6 +126,8 @@ void main() {
     });
 
     test('a chapter that arrives during playback stops it', () async {
+      final gate = Completer<void>();
+      storage.delays['slow'] = gate.future;
       final mixed = EpubBook(
         title: 'Mixed',
         author: 'Author',
@@ -150,7 +142,7 @@ void main() {
       await pumpEventQueue();
       controller.startReading();
       expect(state().isReading, isTrue);
-      storage.gate.complete();
+      gate.complete();
       await next;
 
       expect(state().currentChapterIndex, 1);

@@ -90,8 +90,12 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen>
     }
 
     final isNew = await db.getProgress(book.id) == null;
+    final parsed = await EpubParserService().parse(bytes);
+    // The user may have left and opened another book in the same controller.
+    if (!mounted) return null;
+
     await controller.loadBook(
-      await EpubParserService().parse(bytes),
+      parsed,
       storageKey: book.storageKey,
       databaseBookId: book.id,
     );
