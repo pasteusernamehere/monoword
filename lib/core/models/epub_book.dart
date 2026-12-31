@@ -6,6 +6,7 @@ class EpubBook {
     required this.title,
     required this.author,
     this.publisher,
+    this.language,
     this.coverImageBytes,
     required this.chapters,
   });
@@ -18,6 +19,9 @@ class EpubBook {
 
   /// Publisher (optional)
   final String? publisher;
+
+  /// BCP-47 language tag declared by the book (optional)
+  final String? language;
 
   /// Cover image bytes (optional)
   final Uint8List? coverImageBytes;

@@ -1,241 +1,85 @@
+import 'dart:developer' as developer;
 import 'dart:typed_data';
 
 import 'package:epub_pro/epub_pro.dart' as epub;
 
 import '../../../core/models/epub_book.dart' as models;
 
-/// Service for parsing EPUB files and extracting metadata and content.
-///
-/// Uses epub_pro with lazy loading for better memory performance
-/// on large EPUB files. Chapter content is loaded on-demand via loadChapterContent().
+/// Parses EPUB files into metadata, chapter references and chapter content.
 class EpubParserService {
-  /// Parse an EPUB file from bytes and extract book information.
+  /// Reads the metadata, cover and chapter list of an EPUB.
   ///
-  /// Returns a [models.EpubBook] with title, author, chapters, and optional cover image.
-  /// Uses lazy loading - chapter content is NOT loaded during parse.
+  /// Chapter content is not loaded; use [loadChapterContent] when a chapter is
+  /// opened, so that large books stay cheap to open.
   Future<models.EpubBook> parse(Uint8List bytes) async {
     try {
-      // Try using openBook first (lazy loading) which may be more lenient with malformed EPUBs
-      try {
-        final bookRef = await epub.EpubReader.openBook(bytes);
-        
-        final title = bookRef.title ?? 'Unknown Title';
-        final author = bookRef.author ?? 'Unknown Author';
-        
-        // Extract cover image if present
-        Uint8List? coverImageBytes;
-        try {
-          // Try to get cover from the book's content images
-          final content = bookRef.content;
-          if (content != null) {
-            final images = content.images;
-            // Look for common cover image filenames
-            const coverNames = ['cover', 'Cover', 'cover_image', 'cover-image'];
-            
-            for (final entry in images.entries) {
-              final fileName = entry.key.toLowerCase();
-              final isCoverImage = coverNames.any((name) => fileName.contains(name.toLowerCase()));
-              
-              if (isCoverImage) {
-                // In lazy loading mode, we need to read the content asynchronously
-                final imageBytes = await entry.value.readContent();
-                coverImageBytes = Uint8List.fromList(imageBytes);
-                break;
-              }
-            }
-            
-            // If no cover found by name, try to use the first image as a fallback
-            if (coverImageBytes == null && images.isNotEmpty) {
-              final firstImage = images.values.first;
-              final imageBytes = await firstImage.readContent();
-              coverImageBytes = Uint8List.fromList(imageBytes);
-            }
-          }
-        } catch (e) {
-          // Cover extraction failed, continue without cover
-        }
-        
-        // Get chapter references without loading content
-        final chapterRefs = bookRef.getChapters();
-        
-        final chapters = <models.EpubChapter>[];
-        
-        void extractChapters(epub.EpubChapterRef chapterRef) {
-          chapters.add(
-            models.EpubChapter(
-              title: chapterRef.title ?? 'Chapter',
-              contentFileName: chapterRef.contentFileName ?? '',
-              htmlContent: null, // Lazy load later
-            ),
-          );
-          
-          // Handle sub-chapters
-          for (final subChapter in chapterRef.subChapters) {
-            extractChapters(subChapter);
-          }
-        }
-        
-        for (final chapterRef in chapterRefs) {
-          extractChapters(chapterRef);
-        }
-        
-        return models.EpubBook(
-          title: title,
-          author: author,
-          publisher: null,
-          coverImageBytes: coverImageBytes,
-          chapters: chapters,
-        );
-      } catch (openBookError) {
-        // Fallback to readBook (eager loading)
-        final epubBook = await epub.EpubReader.readBook(bytes);
+      final book = await epub.EpubReader.openBook(bytes);
+      final languages = book.schema?.package?.metadata?.languages ?? const [];
 
-        // Extract basic metadata (epub_pro uses camelCase)
-        final title = epubBook.title ?? 'Unknown Title';
-        final author = epubBook.author ?? 'Unknown Author';
-        const publisher = null; // Publisher not directly available in this version
-
-        // Extract cover image if present
-        Uint8List? coverImageBytes;
-        try {
-          // Try to get cover from the book's content images
-          // The cover is typically referenced in the OPF manifest or can be found by convention
-          final content = epubBook.content;
-          if (content != null) {
-            final images = content.images;
-            // Look for common cover image filenames
-            const coverNames = ['cover', 'Cover', 'cover_image', 'cover-image'];
-            
-            for (final entry in images.entries) {
-              final fileName = entry.key.toLowerCase();
-              final isCoverImage = coverNames.any((name) => fileName.contains(name.toLowerCase()));
-              
-              if (isCoverImage && entry.value.content != null) {
-                coverImageBytes = Uint8List.fromList(entry.value.content!);
-                break;
-              }
-            }
-            
-            // If no cover found by name, try to use the first image as a fallback
-            if (coverImageBytes == null && images.isNotEmpty) {
-              final firstImage = images.values.first;
-              if (firstImage.content != null) {
-                coverImageBytes = Uint8List.fromList(firstImage.content!);
-              }
-            }
-          }
-        } catch (e) {
-          // Cover extraction failed, continue without cover
-        }
-
-        // Extract chapters WITHOUT loading content (lazy load later)
-        final chapters = <models.EpubChapter>[];
-
-        void extractChapters(epub.EpubChapter? chapter) {
-          if (chapter == null) return;
-
-          chapters.add(
-            models.EpubChapter(
-              title: chapter.title ?? 'Chapter',
-              contentFileName: chapter.contentFileName ?? '',
-              // Don't load HTML content - lazy load when needed via loadChapterContent()
-              htmlContent: null,
-            ),
-          );
-
-          // Handle sub-chapters
-          for (final subChapter in chapter.subChapters) {
-            extractChapters(subChapter);
-          }
-        }
-
-        for (final chapter in epubBook.chapters) {
-          extractChapters(chapter);
-        }
-
-        return models.EpubBook(
-          title: title,
-          author: author,
-          publisher: publisher,
-          coverImageBytes: coverImageBytes,
-          chapters: chapters,
-        );
-      }
+      return models.EpubBook(
+        title: _orDefault(book.title, 'Unknown Title'),
+        author: _orDefault(book.author, 'Unknown Author'),
+        language: languages.firstOrNull,
+        coverImageBytes: await _readCover(book),
+        chapters: _flatten(book.getChapters())
+            .map(
+              (chapter) => models.EpubChapter(
+                title: chapter.title ?? 'Chapter',
+                contentFileName: chapter.contentFileName ?? '',
+              ),
+            )
+            .toList(),
+      );
     } catch (e) {
-      // Handle malformed EPUB files that epub_pro rejects but other readers accept
-      final errorMessage = e.toString();
-      
-      // Check for common manifest/navigation errors
-      if (errorMessage.contains('Incorrect EPUB manifest') || 
-          errorMessage.contains('is missing') ||
-          errorMessage.contains('ChapterReader')) {
-        
-        // Try to extract just the basic metadata without chapter parsing
-        try {
-          // Use a more lenient approach - try to read just the OPF metadata
-          final epubBook = await epub.EpubReader.readBook(bytes);
-          
-          final title = epubBook.title ?? 'Unknown Title';
-          final author = epubBook.author ?? 'Unknown Author';
-          
-          // Create a minimal book structure with what we can extract
-          return models.EpubBook(
-            title: title,
-            author: author,
-            publisher: null,
-            coverImageBytes: null,
-            chapters: [], // Empty chapters - user can still access content if available
-          );
-        } catch (fallbackError) {
-          throw Exception('Failed to parse EPUB file (malformed manifest): $e\n'
-              'This EPUB file has structural issues that prevent proper parsing.\n'
-              'Original error: $errorMessage');
-        }
-      }
-      
-      // Re-throw with more context for other errors
-      throw Exception('Failed to parse EPUB file: $e');
+      throw FormatException('Failed to parse EPUB file: $e');
     }
   }
 
-  /// Load the HTML content for a specific chapter.
+  /// Loads the HTML of the chapter stored in [contentFileName].
   ///
-  /// This is separated from parse() to support lazy loading.
-  /// Loads only the requested chapter's content to save memory on large EPUBs.
+  /// Returns null when the book has no such chapter.
   Future<String?> loadChapterContent(
     Uint8List epubBytes,
     String contentFileName,
   ) async {
-    // Use readBook but only extract the specific chapter we need
-    final epubBook = await epub.EpubReader.readBook(epubBytes);
-
-    try {
-      // Search through chapters to find the one with matching content file
-      epub.EpubChapter? findChapter(epub.EpubChapter? chapter) {
-        if (chapter == null) return null;
-
-        if (chapter.contentFileName == contentFileName) {
-          return chapter;
-        }
-
-        for (final subChapter in chapter.subChapters) {
-          final found = findChapter(subChapter);
-          if (found != null) return found;
-        }
-
-        return null;
+    final book = await epub.EpubReader.openBook(epubBytes);
+    for (final chapter in _flatten(book.getChapters())) {
+      if (chapter.contentFileName == contentFileName) {
+        return chapter.readHtmlContent();
       }
-
-      for (final chapter in epubBook.chapters) {
-        final found = findChapter(chapter);
-        if (found != null && found.htmlContent != null) {
-          return found.htmlContent;
-        }
-      }
-    } catch (e) {
-      // Return null if content can't be loaded
     }
-
     return null;
   }
+
+  /// Chapters and their sub-chapters in reading order.
+  Iterable<epub.EpubChapterRef> _flatten(
+    List<epub.EpubChapterRef> chapters,
+  ) sync* {
+    for (final chapter in chapters) {
+      yield chapter;
+      yield* _flatten(chapter.subChapters);
+    }
+  }
+
+  /// The image named like a cover, or else the first image in the book.
+  ///
+  /// A broken cover must not prevent the book from being read.
+  Future<Uint8List?> _readCover(epub.EpubBookRef book) async {
+    try {
+      final images = book.content?.images ?? const {};
+      if (images.isEmpty) return null;
+
+      final cover = images.entries
+              .where((image) => image.key.toLowerCase().contains('cover'))
+              .firstOrNull ??
+          images.entries.first;
+      return Uint8List.fromList(await cover.value.readContent());
+    } catch (e) {
+      developer.log('Could not read cover', name: 'EpubParserService', error: e);
+      return null;
+    }
+  }
+
+  String _orDefault(String? value, String fallback) =>
+      value == null || value.trim().isEmpty ? fallback : value;
 }
