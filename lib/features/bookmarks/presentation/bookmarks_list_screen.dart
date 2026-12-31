@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/utilities/date_formatter.dart';
+import '../../../l10n/l10n.dart';
 import '../../../core/storage/database.dart' show Bookmark;
 import '../application/bookmark_controller.dart';
 
@@ -37,7 +38,7 @@ class _BookmarksListScreenState extends ConsumerState<BookmarksListScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Bookmarks')),
+      appBar: AppBar(title: Text(context.l10n.bookmarks)),
       body: bookmarks.isEmpty
           ? _buildEmptyState(context)
           : _buildBookmarksList(bookmarks),
@@ -52,13 +53,13 @@ class _BookmarksListScreenState extends ConsumerState<BookmarksListScreen> {
           Icon(Icons.bookmark_border, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
           const SizedBox(height: 16),
           Text(
-            'No bookmarks yet',
+            context.l10n.bookmarksEmpty,
             style: Theme.of(context).textTheme.titleLarge
                 ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
           ),
           const SizedBox(height: 8),
           Text(
-            'Bookmark positions while reading to save them here',
+            context.l10n.bookmarksEmptyHint,
             style: Theme.of(context).textTheme.bodyMedium
                 ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             textAlign: TextAlign.center,
@@ -104,14 +105,17 @@ class _BookmarkCard extends StatelessWidget {
       child: ListTile(
         leading: Icon(Icons.bookmark, color: Theme.of(context).colorScheme.primary),
         title: Text(
-          'Chapter ${bookmark.chapterIndex + 1}, Word ${bookmark.wordIndex}',
+          context.l10n.bookmarkPosition(
+            bookmark.chapterIndex + 1,
+            bookmark.wordIndex,
+          ),
           style: Theme.of(context).textTheme.titleSmall,
         ),
         subtitle: Text(DateFormatter.formatTimestamp(bookmark.createdAt)),
         trailing: IconButton(
           icon: const Icon(Icons.delete_outline),
           onPressed: onDelete,
-          tooltip: 'Delete bookmark',
+          tooltip: context.l10n.deleteBookmark,
         ),
         onTap: onTap,
       ),

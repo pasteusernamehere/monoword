@@ -11,6 +11,7 @@ class ShareImportDialog extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final state = ref.watch(shareImportControllerProvider);
     final controller = ref.read(shareImportControllerProvider.notifier);
 
@@ -18,22 +19,22 @@ class ShareImportDialog extends ConsumerWidget {
     if (fileName == null) return const SizedBox.shrink();
 
     return AlertDialog(
-      title: const Text('Import Book?'),
+      title: Text(l10n.importBookQuestion),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('You shared: $fileName'),
+          Text(l10n.sharedFile(fileName)),
           const SizedBox(height: 8),
           if (state.isImporting) ...[
             const LinearProgressIndicator(),
             const SizedBox(height: 8),
-            const Text('Importing...'),
+            Text(l10n.importing),
           ],
           if (state.error case final error?) ...[
             const SizedBox(height: 8),
             Text(
-              error.text(context.l10n),
+              error.text(l10n),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           ],
@@ -42,11 +43,11 @@ class ShareImportDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: state.isImporting ? null : () => controller.cancelImport(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
         FilledButton(
           onPressed: state.isImporting ? null : () => controller.confirmImport(),
-          child: const Text('Import'),
+          child: Text(l10n.import),
         ),
       ],
     );

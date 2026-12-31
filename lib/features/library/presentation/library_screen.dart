@@ -31,13 +31,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final libraryState = ref.watch(libraryControllerProvider);
 
     return Scaffold(
       backgroundColor: Theme.of(context).colorScheme.surface,
       appBar: AppBar(
         title: Text(
-          'Library',
+          l10n.library,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         ),
         actions: [
@@ -46,7 +47,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             onPressed: () {
               context.pushNamed(RouteNames.settings);
             },
-            tooltip: 'Settings',
+            tooltip: l10n.settings,
           ),
         ],
       ),
@@ -55,7 +56,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         onPressed: _importBook,
         icon: Icon(Icons.add, color: Theme.of(context).colorScheme.onPrimaryContainer),
         label: Text(
-          'Import Book',
+          l10n.importBook,
           style: TextStyle(color: Theme.of(context).colorScheme.onPrimaryContainer),
         ),
       ),
@@ -86,6 +87,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 
   Widget _buildBody(BuildContext context, LibraryState state) {
+    final l10n = context.l10n;
     // Refreshing keeps the books, and the scroll position, on screen.
     if (state.isLoading && state.books.isEmpty) {
       return const Center(child: CircularProgressIndicator());
@@ -100,12 +102,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             Icon(Icons.error_outline, size: 64, color: Theme.of(context).colorScheme.error),
             const SizedBox(height: 16),
             Text(
-              'Error loading library',
+              l10n.libraryLoadError,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 8),
             Text(
-              context.l10n.libraryLoadErrorHint,
+              l10n.libraryLoadErrorHint,
               style: Theme.of(context).textTheme.bodyMedium,
               textAlign: TextAlign.center,
             ),
@@ -123,13 +125,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             Icon(Icons.menu_book, size: 64, color: Theme.of(context).colorScheme.onSurfaceVariant),
             const SizedBox(height: 16),
             Text(
-              'Your library is empty',
+              l10n.libraryEmpty,
               style: Theme.of(context).textTheme.titleLarge
                   ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
             const SizedBox(height: 8),
             Text(
-              'Import an EPUB to get started',
+              l10n.libraryEmptyHint,
               style: Theme.of(context).textTheme.bodyMedium
                   ?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),

@@ -80,7 +80,7 @@ void main() {
       final expected = values()..[i] = max;
       await scrollTo(app, tester, find.text(label));
       final row = find
-          .ancestor(of: find.text(label), matching: find.byType(Row))
+          .ancestor(of: find.text(label), matching: find.byType(Column))
           .first;
       await dragToEnd(
         app,

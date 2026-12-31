@@ -16,10 +16,11 @@ class TableOfContentsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     final colors = Theme.of(context).colorScheme;
 
     return AlertDialog(
-      title: const Text('Table of Contents'),
+      title: Text(l10n.tableOfContents),
       content: SizedBox(
         width: double.maxFinite,
         child: ListView.builder(
@@ -29,7 +30,7 @@ class TableOfContentsDialog extends StatelessWidget {
             final isCurrent = index == currentIndex;
             return ListTile(
               title: Text(
-                context.l10n.chapterTitle(chapters[index].title, index),
+                l10n.chapterTitle(chapters[index].title, index),
               ),
               titleTextStyle: isCurrent
                   ? Theme.of(context).textTheme.bodyLarge?.copyWith(
@@ -48,7 +49,7 @@ class TableOfContentsDialog extends StatelessWidget {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
+          child: Text(l10n.cancel),
         ),
       ],
     );

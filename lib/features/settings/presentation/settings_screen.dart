@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/app_theme.dart';
 import '../../../core/models/pause_config.dart';
+import '../../../l10n/l10n.dart';
 import '../application/settings_controller.dart';
 
 /// Settings screen with all user-configurable options.
@@ -13,87 +14,104 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     final settings = ref.watch(settingsControllerProvider);
     final controller = ref.read(settingsControllerProvider.notifier);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Settings'),
+        title: Text(l10n.settings),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () {
             // Go back to previous screen (not always library)
             context.pop();
           },
-          tooltip: 'Back',
+          tooltip: l10n.back,
         ),
       ),
       body: ListView(
         children: [
-          _buildSection(context, 'Reading Speed', [
+          _buildSection(context, l10n.sectionReadingSpeed, [
             _buildWpmSlider(context, settings, controller),
           ]),
-          _buildSection(context, 'Appearance', [
+          _buildSection(context, l10n.sectionAppearance, [
             _ChoiceTile(
-              title: 'Theme',
+              title: l10n.theme,
               value: settings.themeMode,
-              choices: AppTheme.names,
+              choices: {
+                for (final name in AppTheme.names)
+                  name: switch (name) {
+                    AppTheme.system => l10n.optionSystem,
+                    'Light' => l10n.themeLight,
+                    'Dark' => l10n.themeDark,
+                    // The others are the names of published palettes.
+                    _ => name,
+                  },
+              },
               onChanged: (value) =>
                   controller.update(settings.copyWith(themeMode: value)),
             ),
             _buildFontSizeSlider(context, settings, controller),
             _ChoiceTile(
-              title: 'Font Family',
+              title: l10n.fontFamily,
               value: settings.fontFamily,
-              choices: const ['System', 'Serif', 'Sans-serif', 'Monospace'],
+              choices: {
+                'System': l10n.optionSystem,
+                'Serif': l10n.fontSerif,
+                'Sans-serif': l10n.fontSansSerif,
+                'Monospace': l10n.fontMonospace,
+              },
               onChanged: (value) =>
                   controller.update(settings.copyWith(fontFamily: value)),
             ),
           ]),
-          _buildSection(context, 'Advanced', [
+          _buildSection(context, l10n.sectionAdvanced, [
             ExpansionTile(
-              title: const Text('Pause Multipliers'),
+              title: Text(l10n.pauseMultipliers),
               children: [
                 _buildMultiplierSliders(context, settings, controller),
               ],
             ),
             SwitchListTile(
-              title: const Text('Automatic Resume'),
-              subtitle: const Text('Resume playback when returning to app'),
+              title: Text(l10n.autoResume),
+              subtitle: Text(l10n.autoResumeHint),
               value: settings.autoResumeEnabled,
               onChanged: (value) =>
                   controller.update(settings.copyWith(autoResumeEnabled: value)),
             ),
             _ChoiceTile(
-              title: 'Screen Orientation',
+              title: l10n.screenOrientation,
               value: settings.screenOrientation,
-              choices: const ['System', 'Portrait', 'Landscape'],
+              choices: {
+                'System': l10n.optionSystem,
+                'Portrait': l10n.orientationPortrait,
+                'Landscape': l10n.orientationLandscape,
+              },
               onChanged: (value) =>
                   controller.update(settings.copyWith(screenOrientation: value)),
             ),
             SwitchListTile(
-              title: const Text('Keep Screen Awake'),
-              subtitle: const Text(
-                'Prevent screen from sleeping during reading',
-              ),
+              title: Text(l10n.keepScreenAwake),
+              subtitle: Text(l10n.keepScreenAwakeHint),
               value: settings.keepScreenAwake,
               onChanged: (value) =>
                   controller.update(settings.copyWith(keepScreenAwake: value)),
             ),
           ]),
-          _buildSection(context, 'Reset', [
+          _buildSection(context, l10n.sectionReset, [
             ListTile(
               leading: const Icon(Icons.restore),
-              title: const Text('Reset to Defaults'),
-              subtitle: const Text('Restore all settings to their default values'),
+              title: Text(l10n.resetToDefaults),
+              subtitle: Text(l10n.resetToDefaultsHint),
               onTap: () => _showResetConfirmationDialog(context, controller),
             ),
           ]),
-          _buildSection(context, 'About', [
+          _buildSection(context, l10n.sectionAbout, [
             ListTile(
               leading: const Icon(Icons.info_outline),
-              title: const Text('About MonoWord'),
-              subtitle: const Text('App information and open source licenses'),
+              title: Text(l10n.aboutMonoWord),
+              subtitle: Text(l10n.aboutMonoWordHint),
               onTap: () => context.pushNamed(RouteNames.about),
             ),
           ]),
@@ -106,23 +124,21 @@ class SettingsScreen extends ConsumerWidget {
     BuildContext context,
     SettingsController controller,
   ) async {
+    final l10n = context.l10n;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          title: const Text('Reset All Settings'),
-          content: const Text(
-            'This will restore all settings to their default values. '
-            'This action cannot be undone.',
-          ),
+          title: Text(l10n.resetAllSettings),
+          content: Text(l10n.resetWarning),
           actions: <Widget>[
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Cancel'),
+              child: Text(l10n.cancel),
             ),
             FilledButton(
               onPressed: () => Navigator.of(context).pop(true),
-              child: const Text('Reset'),
+              child: Text(l10n.reset),
             ),
           ],
         );
@@ -133,7 +149,7 @@ class SettingsScreen extends ConsumerWidget {
       await controller.resetToDefaults();
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Settings reset to defaults')),
+          SnackBar(content: Text(l10n.settingsReset)),
         );
       }
     }
@@ -165,12 +181,13 @@ class SettingsScreen extends ConsumerWidget {
     UserSettings settings,
     SettingsController controller,
   ) {
+    final l10n = context.l10n;
     return ListTile(
-      title: const Text('Default WPM'),
+      title: Text(l10n.defaultWpm),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${settings.defaultWpm} words per minute'),
+          Text(l10n.wordsPerMinute(settings.defaultWpm)),
           Slider(
             value: settings.defaultWpm.toDouble(),
             min: 100,
@@ -191,8 +208,9 @@ class SettingsScreen extends ConsumerWidget {
     UserSettings settings,
     SettingsController controller,
   ) {
+    final l10n = context.l10n;
     return ListTile(
-      title: const Text('Font Size'),
+      title: Text(l10n.fontSize),
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -216,6 +234,7 @@ class SettingsScreen extends ConsumerWidget {
     UserSettings settings,
     SettingsController controller,
   ) {
+    final l10n = context.l10n;
     final pauses = settings.pauses;
     void update(PauseConfig pauses) =>
         controller.update(settings.copyWith(pauses: pauses));
@@ -226,49 +245,49 @@ class SettingsScreen extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildMultiplierSlider(
-            'Comma',
+            l10n.pauseComma,
             pauses.comma,
             1.0,
             3.0,
             (value) => update(pauses.copyWith(comma: value)),
           ),
           _buildMultiplierSlider(
-            'Period',
+            l10n.pausePeriod,
             pauses.period,
             1.0,
             4.0,
             (value) => update(pauses.copyWith(period: value)),
           ),
           _buildMultiplierSlider(
-            'Question Mark',
+            l10n.pauseQuestionMark,
             pauses.questionMark,
             1.0,
             4.0,
             (value) => update(pauses.copyWith(questionMark: value)),
           ),
           _buildMultiplierSlider(
-            'Exclamation',
+            l10n.pauseExclamation,
             pauses.exclamation,
             1.0,
             4.0,
             (value) => update(pauses.copyWith(exclamation: value)),
           ),
           _buildMultiplierSlider(
-            'Semicolon',
+            l10n.pauseSemicolon,
             pauses.semicolon,
             1.0,
             3.0,
             (value) => update(pauses.copyWith(semicolon: value)),
           ),
           _buildMultiplierSlider(
-            'Colon',
+            l10n.pauseColon,
             pauses.colon,
             1.0,
             3.0,
             (value) => update(pauses.copyWith(colon: value)),
           ),
           _buildMultiplierSlider(
-            'Paragraph',
+            l10n.pauseParagraph,
             pauses.paragraph,
             1.0,
             5.0,
@@ -286,20 +305,26 @@ class SettingsScreen extends ConsumerWidget {
     double max,
     ValueChanged<double> onChanged,
   ) {
-    return Row(
+    // The label has its own line, since it is long in some languages.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(width: 120, child: Text(label)),
-        Expanded(
-          child: Slider(
-            value: value,
-            min: min,
-            max: max,
-            divisions: ((max - min) * 10).round(),
-            label: '${value.toStringAsFixed(1)}x',
-            onChanged: onChanged,
-          ),
+        Text(label),
+        Row(
+          children: [
+            Expanded(
+              child: Slider(
+                value: value,
+                min: min,
+                max: max,
+                divisions: ((max - min) * 10).round(),
+                label: '${value.toStringAsFixed(1)}x',
+                onChanged: onChanged,
+              ),
+            ),
+            SizedBox(width: 50, child: Text('${value.toStringAsFixed(1)}x')),
+          ],
         ),
-        SizedBox(width: 50, child: Text('${value.toStringAsFixed(1)}x')),
       ],
     );
   }
@@ -317,7 +342,9 @@ class _ChoiceTile extends StatelessWidget {
 
   final String title;
   final String value;
-  final List<String> choices;
+
+  /// The stored values, which never change, with their labels.
+  final Map<String, String> choices;
   final ValueChanged<String> onChanged;
 
   @override
@@ -328,8 +355,8 @@ class _ChoiceTile extends StatelessWidget {
           value: value,
           isExpanded: true,
           items: [
-            for (final choice in choices)
-              DropdownMenuItem(value: choice, child: Text(choice)),
+            for (final MapEntry(key: choice, value: label) in choices.entries)
+              DropdownMenuItem(value: choice, child: Text(label)),
           ],
           onChanged: (choice) => onChanged(choice!),
         ),

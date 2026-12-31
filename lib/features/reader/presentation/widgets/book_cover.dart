@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/l10n.dart';
+
 /// The cover of a book that is opened for the first time.
 class BookCover extends StatelessWidget {
   const BookCover({
@@ -61,7 +63,7 @@ class BookCover extends StatelessWidget {
                   child: IconButton(
                     icon: const Icon(Icons.arrow_back),
                     onPressed: onBack,
-                    tooltip: 'Back to Library',
+                    tooltip: context.l10n.backToLibrary,
                     style: IconButton.styleFrom(
                       foregroundColor: theme.colorScheme.onSurface,
                       backgroundColor: surface.withValues(alpha: 0.5),
@@ -83,7 +85,7 @@ class BookCover extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onStart,
                   icon: const Icon(Icons.play_arrow),
-                  label: const Text('Start Reading'),
+                  label: Text(context.l10n.startReading),
                 ),
                 const SizedBox(height: 16),
               ],

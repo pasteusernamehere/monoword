@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Shows the published privacy policy, which ships with the app because the
 /// app cannot go online.
 class PrivacyPolicyScreen extends StatefulWidget {
@@ -17,13 +19,14 @@ class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Privacy policy'),
+        title: Text(l10n.privacyPolicy),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Back',
+          tooltip: l10n.back,
         ),
       ),
       body: FutureBuilder(

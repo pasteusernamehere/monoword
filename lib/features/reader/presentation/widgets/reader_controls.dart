@@ -75,7 +75,7 @@ class _TopBar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.arrow_back),
             onPressed: () => context.pop(),
-            tooltip: 'Back',
+            tooltip: context.l10n.back,
           ),
           Expanded(
             child: Text(
@@ -88,7 +88,7 @@ class _TopBar extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.settings),
             onPressed: () => context.pushNamed(RouteNames.settings),
-            tooltip: 'Settings',
+            tooltip: context.l10n.settings,
           ),
         ],
       );
@@ -111,31 +111,31 @@ class _PlaybackButtons extends StatelessWidget {
             onPressed: state.previousChapterIndex == null
                 ? null
                 : controller.previousChapter,
-            tooltip: 'Previous chapter',
+            tooltip: context.l10n.previousChapter,
             iconSize: 32,
           ),
           IconButton(
             icon: const Icon(Icons.fast_rewind),
             onPressed: () => controller.rewindWords(_wordsPerSkip),
-            tooltip: 'Back $_wordsPerSkip words',
+            tooltip: context.l10n.backWords(_wordsPerSkip),
             iconSize: 32,
           ),
           FloatingActionButton(
             onPressed: controller.startReading,
-            tooltip: 'Play',
+            tooltip: context.l10n.play,
             child: const Icon(Icons.play_arrow, size: 32),
           ),
           IconButton(
             icon: const Icon(Icons.fast_forward),
             onPressed: () => controller.forwardWords(_wordsPerSkip),
-            tooltip: 'Forward $_wordsPerSkip words',
+            tooltip: context.l10n.forwardWords(_wordsPerSkip),
             iconSize: 32,
           ),
           IconButton(
             icon: const Icon(Icons.skip_next),
             onPressed:
                 state.nextChapterIndex == null ? null : controller.nextChapter,
-            tooltip: 'Next chapter',
+            tooltip: context.l10n.nextChapter,
             iconSize: 32,
           ),
         ],
@@ -156,19 +156,19 @@ class _BottomBar extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.menu_book),
               onPressed: onOpenContents,
-              tooltip: 'Table of Contents',
+              tooltip: context.l10n.tableOfContents,
               iconSize: 28,
             ),
             IconButton(
               icon: const Icon(Icons.bookmark_add),
               onPressed: () => _addBookmark(context, ref),
-              tooltip: 'Add Bookmark',
+              tooltip: context.l10n.addBookmark,
               iconSize: 28,
             ),
             IconButton(
               icon: const Icon(Icons.bookmarks),
               onPressed: () => _openBookmarks(context, ref),
-              tooltip: 'View Bookmarks',
+              tooltip: context.l10n.viewBookmarks,
               iconSize: 28,
             ),
           ],
@@ -187,11 +187,11 @@ class _BottomBar extends ConsumerWidget {
         );
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Bookmark created'),
+      SnackBar(
+        content: Text(context.l10n.bookmarkCreated),
         behavior: SnackBarBehavior.floating,
         // Keeps the bar underneath usable meanwhile.
-        margin: EdgeInsets.fromLTRB(16, 0, 16, 96),
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       ),
     );
   }
