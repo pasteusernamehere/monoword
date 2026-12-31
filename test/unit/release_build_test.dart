@@ -34,6 +34,19 @@ void main() {
     expect(gradle, contains('namespace = "com.infinitylab.monoword"'));
   });
 
+  test('the release build cannot use the internet', () {
+    const internet = 'android.permission.INTERNET';
+    String manifest(String variant) =>
+        File('android/app/src/$variant/AndroidManifest.xml').readAsStringSync();
+
+    expect(manifest('main'), isNot(contains(internet)));
+    // Removing it also covers a plugin that asks for it.
+    expect(
+      manifest('release'),
+      matches(RegExp('android:name="$internet"\\s+tools:node="remove"')),
+    );
+  });
+
   test('the app does not ship test files', () {
     expect(
       File('pubspec.yaml').readAsStringSync(),
