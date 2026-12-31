@@ -167,6 +167,11 @@ class TestApp {
   (int chapter, int word) get position =>
       (reader.currentChapterIndex, reader.currentWordIndex);
 
+  /// Lets time pass without expecting a frame, as in a hidden app.
+  Future<void> wait(Duration duration) => isDevice
+      ? tester.runAsync(() => Future<void>.delayed(duration))
+      : tester.pump(duration);
+
   /// Lets time pass until [done] or about [limit] has passed.
   Future<void> pumpUntil(
     bool Function() done, {

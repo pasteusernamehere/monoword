@@ -21,22 +21,23 @@ void main() {
     expect(app.reader.isReading, isFalse);
   }
 
-  Future<void> lifecycle(WidgetTester tester, List<AppLifecycleState> states) {
-    states.forEach(tester.binding.handleAppLifecycleStateChanged);
-    return tester.pump();
+  Future<void> background(TestApp app) async {
+    const [
+      AppLifecycleState.inactive,
+      AppLifecycleState.hidden,
+      AppLifecycleState.paused,
+    ].forEach(app.tester.binding.handleAppLifecycleStateChanged);
+    await app.wait(const Duration(milliseconds: 100));
   }
 
-  Future<void> background(WidgetTester tester) => lifecycle(tester, const [
-        AppLifecycleState.inactive,
-        AppLifecycleState.hidden,
-        AppLifecycleState.paused,
-      ]);
-
-  Future<void> foreground(WidgetTester tester) => lifecycle(tester, const [
-        AppLifecycleState.hidden,
-        AppLifecycleState.inactive,
-        AppLifecycleState.resumed,
-      ]);
+  Future<void> foreground(TestApp app) async {
+    const [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ].forEach(app.tester.binding.handleAppLifecycleStateChanged);
+    await app.tester.pump();
+  }
 
   group('playback', () {
     testWidgets('shows one word at a time; a tap pauses', (tester) async {
@@ -107,14 +108,14 @@ void main() {
       await app.openReader();
       await play(app, tester);
 
-      await background(tester);
+      await background(app);
       expect(app.reader.isReading, isFalse);
       expect(app.wakelock.isOn, isFalse);
       final word = app.reader.currentWordIndex;
-      await tester.pump(const Duration(seconds: 2));
+      await app.wait(const Duration(seconds: 2));
       expect(app.reader.currentWordIndex, word);
 
-      await foreground(tester);
+      await foreground(app);
       expect(app.reader.isReading, isTrue);
       expect(app.wakelock.isOn, isTrue);
       await pause(app, tester);
@@ -125,8 +126,8 @@ void main() {
       await app.run(() => app.db.saveSettings({'autoResumeEnabled': 'false'}));
       await app.openReader();
       await play(app, tester);
-      await background(tester);
-      await foreground(tester);
+      await background(app);
+      await foreground(app);
       expect(app.reader.isReading, isFalse);
       await app.settle();
     });
@@ -134,8 +135,8 @@ void main() {
     testWidgets('stays paused when it was paused by hand', (tester) async {
       final app = TestApp(tester);
       await app.openReader();
-      await background(tester);
-      await foreground(tester);
+      await background(app);
+      await foreground(app);
       expect(app.reader.isReading, isFalse);
       await app.settle();
     });

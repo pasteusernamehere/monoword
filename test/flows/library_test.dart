@@ -104,6 +104,7 @@ void main() {
     }
 
     await remove('Cancel');
+    await app.launch();
     expect(find.text('Numbered Book'), findsOneWidget);
 
     await remove('Remove');
