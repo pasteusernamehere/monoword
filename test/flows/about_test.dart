@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../helpers/test_app.dart';
 
 void main() {
-  Future<TestApp> open(WidgetTester tester) async {
-    final app = TestApp(tester);
+  Future<TestApp> open(WidgetTester tester, [TestApp? existing]) async {
+    final app = existing ?? TestApp(tester);
     await app.launch();
     await app.tap(find.byTooltip('Settings'));
     await tester.scrollUntilVisible(
@@ -17,6 +17,23 @@ void main() {
     await app.tap(find.text('About MonoWord'));
     return app;
   }
+
+  /// The app icon on the current screen.
+  String icon(WidgetTester tester) => (tester
+          .widgetList<Image>(find.byType(Image))
+          .last
+          .image as AssetImage)
+      .assetName;
+
+  testWidgets('shows the app icon that suits the theme', (tester) async {
+    for (final (theme, file) in [('Light', 'light'), ('Nord', 'dark')]) {
+      final app = TestApp(tester);
+      await app.run(() => app.db.saveSettings({'themeMode': theme}));
+      await open(tester, app);
+      expect(icon(tester), 'assets/images/app_icon_$file.png');
+      await tester.pumpWidget(const SizedBox());
+    }
+  });
 
   testWidgets('shows the version and licence', (tester) async {
     final app = await open(tester);
@@ -44,6 +61,7 @@ void main() {
     await app.pumpUntil(() => find.text('drift').evaluate().isNotEmpty);
 
     expect(find.byType(LicensePage), findsOneWidget);
+    expect(icon(tester), startsWith('assets/images/app_icon_'));
     expect(find.text('Licenses'), findsOneWidget);
     expect(find.text('MonoWord'), findsOneWidget);
     await app.tap(find.byType(BackButton));

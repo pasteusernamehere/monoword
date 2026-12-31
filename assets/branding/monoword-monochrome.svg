@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+<g transform="translate(48 48) scale(.80)">
+    <clipPath id="right"><rect x="240" y="0" width="240" height="480"/></clipPath>
+    <path d="M 240 166
+             C 288 110, 362 98, 362 166
+             C 362 234, 288 222, 240 166
+             C 192 110, 118 98, 118 166
+             C 118 234, 192 222, 240 166 Z"
+          fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linejoin="round"/>
+    <path clip-path="url(#right)" d="M 240 166
+             C 288 110, 362 98, 362 166
+             C 362 234, 288 222, 240 166
+             C 192 110, 118 98, 118 166
+             C 118 234, 192 222, 240 166 Z"
+          fill="none" stroke="#FFFFFF" stroke-width="17" stroke-linejoin="round"/>
+    <g transform="translate(16 12)">
+    <path d="M 102 237 Q 158 220 224 254 Q 290 220 346 237 L 346 301 Q 285 283 224 316 Q 163 283 102 301 Z"
+          fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M 224 254 L 224 316" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+    <path d="M 119 259 Q 165 251 202 271 M 246 271 Q 283 251 329 259"
+          fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round"/>
+    <rect x="129" y="341" width="48" height="10" rx="5" fill="#FFFFFF" opacity=".58"/>
+    <rect x="188" y="335" width="72" height="22" rx="7" fill="#FFFFFF"/>
+    <rect x="271" y="341" width="48" height="10" rx="5" fill="#FFFFFF" opacity=".58"/>
+    </g>
+</g>
+</svg>
