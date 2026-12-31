@@ -9,6 +9,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../core/platform/providers.dart';
 import '../../../core/storage/database_provider.dart';
 import '../../../app/router.dart';
+import '../../../app/theme/reading_font.dart';
 import '../../bookmarks/application/bookmark_controller.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
@@ -136,26 +137,26 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    final settings = ref.read(settingsControllerProvider);
-    final readerState = ref.read(epubReaderControllerProvider);
-    
-    switch (state) {
-      case AppLifecycleState.paused:
-      case AppLifecycleState.inactive:
-        // Store whether we were reading before backgrounding
-        _wasReadingBeforeBackground = readerState.isReading;
-        break;
-        
-      case AppLifecycleState.resumed:
-        // Auto-resume if enabled and was reading before
-        if (settings.autoResumeEnabled && _wasReadingBeforeBackground) {
-          ref.read(epubReaderControllerProvider.notifier).startReading();
-        }
-        break;
-        
-      default:
-        break;
+    final controller = ref.read(epubReaderControllerProvider.notifier);
+
+    if (state == AppLifecycleState.resumed) {
+      final autoResume = ref.read(settingsControllerProvider).autoResumeEnabled;
+      if (autoResume && _wasReadingBeforeBackground) controller.startReading();
+      _wasReadingBeforeBackground = false;
+    } else if (ref.read(epubReaderControllerProvider).isReading) {
+      // Several states are reported on the way to the background; only the
+      // first one still sees the book playing.
+      _wasReadingBeforeBackground = true;
+      controller.pauseReading();
     }
+  }
+
+  /// Keeps the screen on exactly while words are playing.
+  void _syncWakelock() {
+    WakelockPlus.toggle(
+      enable: ref.read(epubReaderControllerProvider).isReading &&
+          ref.read(settingsControllerProvider).keepScreenAwake,
+    );
   }
 
   /// Marks the load as failed so the UI shows an error instead of spinning
@@ -187,6 +188,11 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
         controller.setPauseConfig(next.toPauseConfig());
       }
     });
+
+    ref.listen(
+      epubReaderControllerProvider.select((state) => state.isReading),
+      (_, _) => _syncWakelock(),
+    );
 
     // Apply current settings once on first build too, in case the settings
     // were loaded from the database before this screen was mounted (so no
@@ -355,9 +361,15 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
       );
     }
 
-    return Scaffold(
-      backgroundColor: Theme.of(context).colorScheme.surface,
-      body: GestureDetector(
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        // The controller outlives this screen, so leaving by any route,
+        // including the system back gesture, has to stop playback.
+        if (didPop) ref.read(epubReaderControllerProvider.notifier).pauseReading();
+      },
+      child: Scaffold(
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        body: GestureDetector(
         onTap: () {
           // Pause immediately when user taps anywhere on the screen
           if (readerState.isReading) {
@@ -372,7 +384,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
               child: Center(
                 child: Text(
                   _getCurrentWord(readerState),
-                  style: TextStyle(
+                  style: ReadingFont.forSetting(settings.fontFamily).copyWith(
                     fontSize: settings.fontSize,
                     fontWeight: FontWeight.w500,
                     color: Theme.of(context).colorScheme.onSurface,
@@ -410,6 +422,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
           ],
         ),
       ),
+      ),
     );
   }
 
@@ -438,15 +451,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
             // Back button
             IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () async {
-                // Save progress before navigating back
-                await ref.read(epubReaderControllerProvider.notifier).pauseReading();
-                if (!mounted) return;
-                if (context.mounted) {
-                  // Use pop() to go back to previous screen (not always library)
-                  context.pop();
-                }
-              },
+              onPressed: () => context.pop(),
               tooltip: 'Back',
             ),
             
@@ -526,19 +531,10 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
                 FloatingActionButton(
                   onPressed: () {
                     final isReading = ref.read(epubReaderControllerProvider).isReading;
-                    final settings = ref.read(settingsControllerProvider);
                     if (isReading) {
                       ref.read(epubReaderControllerProvider.notifier).pauseReading();
-                      // Disable wakelock when pausing
-                      if (settings.keepScreenAwake) {
-                        WakelockPlus.disable();
-                      }
                     } else {
                       ref.read(epubReaderControllerProvider.notifier).startReading();
-                      // Enable wakelock when starting to read
-                      if (settings.keepScreenAwake) {
-                        WakelockPlus.enable();
-                      }
                     }
                   },
                   tooltip: ref.watch(epubReaderControllerProvider.select((s) => s.isReading)) 
