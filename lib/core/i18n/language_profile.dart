@@ -140,6 +140,8 @@ class LanguageProfile {
     final trailing = <String>[];
     for (final rune in word.runes.toList().reversed) {
       final ch = String.fromCharCode(rune);
+      // French sets marks off with a space: "Bonjour ! »".
+      if (ch.trim().isEmpty) continue;
       if (ruleFor(ch) != null) {
         trailing.add(ch);
       } else {
@@ -215,6 +217,12 @@ class LanguageProfiles {
   static LanguageProfile forLocale(String locale) {
     return _byLocale(locale) ?? english;
   }
+
+  /// Whether [profile] is one the script-based [LanguageDetector] cannot tell
+  /// apart from English.
+  static bool isLatinScript(LanguageProfile profile) => const {
+        'en', 'fr', 'es', 'de', 'it', 'pt', //
+      }.contains(profile.locale);
 
   /// All supported profiles.
   static List<LanguageProfile> get all => List.unmodifiable(_all);
@@ -578,8 +586,9 @@ class LanguageDetector {
       }
     }
 
-    // Kana forces Japanese even when Han is present.
-    if (kana > 0) return LanguageProfiles.japanese;
+    // Kana forces Japanese even when Han is present, but a quoted Japanese
+    // word must not switch an otherwise Latin text.
+    if (kana > 0 && kana + han > latin) return LanguageProfiles.japanese;
     // Han-dominant text is Chinese (simplified profile covers traditional
     // reading too; segmentation is script-based, not character-simplified).
     if (han > kana + latin && han >= arabic) {
@@ -633,9 +642,8 @@ class LanguageDetector {
 
 /// Tokenizes text using the active [LanguageProfile].
 ///
-/// For whitespace languages this behaves like [WordTokenizer]; for ICU
-/// word-break languages (Thai, Japanese, Chinese) it uses ICU4X ML
-/// segmentation so words are identified without whitespace.
+/// Whitespace languages split like [WordTokenizer]; Thai, Japanese and Chinese
+/// use ICU segmentation, since they do not put spaces between words.
 class MultilingualTokenizer {
   MultilingualTokenizer._();
 
@@ -643,87 +651,88 @@ class MultilingualTokenizer {
 
   /// Tokenize [text] using the profile for [locale].
   ///
-  /// Punctuation is attached to its word per the profile's rules:
-  /// opening punctuation attaches FORWARD to the following word; closing
-  /// punctuation and sentence-enders stay with the preceding word.
+  /// Free-standing punctuation never becomes a word of its own: opening marks
+  /// join the following word, closing marks and sentence-enders the preceding
+  /// one.
   static List<TokenizedWord> tokenize(String text, String locale) {
     final profile = LanguageProfiles.forLocale(locale);
-
-    if (profile.segmentation == SegmentationStrategy.icuWordBreak) {
-      return _tokenizeWithIcu(text, profile);
-    }
-    return _tokenizeWhitespace(text, profile);
-  }
-
-  static List<TokenizedWord> _tokenizeWithIcu(
-    String text,
-    LanguageProfile profile,
-  ) {
-    final segmenter = _segmenters.putIfAbsent(
-      profile.locale,
-      () => IcuSegmenter.word(locale: profile.locale),
-    );
-
+    final usesIcu = profile.segmentation == SegmentationStrategy.icuWordBreak;
     final words = <TokenizedWord>[];
-    int wordIndex = 0;
-    String? pendingOpening;
 
-    for (final segment in segmenter.segments(text)) {
-      final token = segment.text.trim();
-      if (token.isEmpty) continue;
-
-      // Opening punctuation attaches FORWARD to the following word:
-      // buffer it and merge when the next word arrives.
-      final role = _classifySegment(token, profile);
-
-      if (role == PunctuationRole.openingQuote ||
-          role == PunctuationRole.openingBracket) {
-        pendingOpening = (pendingOpening ?? '') + token;
-        continue;
+    for (final paragraph in text.split(_paragraphBreak)) {
+      final merged = _mergePunctuation(
+        usesIcu ? _icuSegments(paragraph, profile) : paragraph.split(_spaces),
+        profile,
+        separator: usesIcu ? '' : ' ',
+      );
+      final isFirstParagraph = words.isEmpty;
+      for (final (i, word) in merged.indexed) {
+        words.add(
+          _makeWord(
+            word,
+            words.length,
+            profile,
+            isParagraphStart: i == 0 && !isFirstParagraph,
+          ),
+        );
       }
-
-      final display = (pendingOpening ?? '') + token;
-      pendingOpening = null;
-
-      words.add(
-        _makeWord(display, wordIndex++, profile, isParagraphStart: false),
-      );
     }
-
-    // Flush any dangling opening punctuation as its own token.
-    if (pendingOpening != null) {
-      words.add(
-        _makeWord(pendingOpening, wordIndex++, profile,
-            isParagraphStart: false),
-      );
-    }
-
     return words;
   }
 
-  static PunctuationRole _classifySegment(String token, LanguageProfile p) {
-    if (token.isEmpty) return PunctuationRole.none;
-    final rule = p.ruleFor(token.substring(0, 1));
-    return rule?.role ?? PunctuationRole.none;
+  static final _paragraphBreak = RegExp(r'\n\s*\n');
+  static final _spaces = RegExp(r'\s+');
+
+  static Iterable<String> _icuSegments(String text, LanguageProfile profile) =>
+      _segmenters
+          .putIfAbsent(
+            profile.locale,
+            () => IcuSegmenter.word(locale: profile.locale),
+          )
+          .segments(text)
+          .map((segment) => segment.text.trim());
+
+  static List<String> _mergePunctuation(
+    Iterable<String> tokens,
+    LanguageProfile profile, {
+    required String separator,
+  }) {
+    final words = <String>[];
+    String opening = '';
+
+    for (final token in tokens) {
+      if (token.isEmpty) continue;
+
+      switch (_punctuationKind(token, profile)) {
+        case _PunctuationKind.opening:
+          opening += token + separator;
+        case _PunctuationKind.closing when opening.isEmpty && words.isNotEmpty:
+          words.last += separator + token;
+        case _PunctuationKind.closing || _PunctuationKind.none:
+          words.add(opening + token);
+          opening = '';
+      }
+    }
+
+    if (opening.isNotEmpty) words.add(opening.trim());
+    return words;
   }
 
-  static List<TokenizedWord> _tokenizeWhitespace(
-    String text,
-    LanguageProfile profile,
-  ) {
-    // Reuse the existing tokenizer for whitespace languages, then enrich
-    // each word with language-specific punctuation classification.
-    final base = WordTokenizer.tokenize(text);
-    return base
-        .map(
-          (w) => _makeWord(
-            w.text,
-            w.wordIndex,
-            profile,
-            isParagraphStart: w.isParagraphStart,
-          ),
-        )
-        .toList();
+  /// Classifies a token made up entirely of punctuation; anything containing a
+  /// letter, digit or dash is a word.
+  static _PunctuationKind _punctuationKind(String token, LanguageProfile p) {
+    var kind = _PunctuationKind.opening;
+    for (final rune in token.runes) {
+      switch (p.ruleFor(String.fromCharCode(rune))?.role) {
+        case null || PunctuationRole.none || PunctuationRole.dash:
+          return _PunctuationKind.none;
+        case PunctuationRole.openingQuote || PunctuationRole.openingBracket:
+          break;
+        default:
+          kind = _PunctuationKind.closing;
+      }
+    }
+    return kind;
   }
 
   static TokenizedWord _makeWord(
@@ -737,9 +746,7 @@ class MultilingualTokenizer {
     return TokenizedWord(
       text: text,
       wordIndex: wordIndex,
-      hasComma: role == PunctuationRole.comma ||
-          role == PunctuationRole.semicolon ||
-          role == PunctuationRole.colon,
+      hasComma: role == PunctuationRole.comma,
       hasPeriod: role == PunctuationRole.period,
       hasQuestionMark: role == PunctuationRole.questionMark,
       hasExclamation: role == PunctuationRole.exclamationMark,
@@ -749,3 +756,5 @@ class MultilingualTokenizer {
     );
   }
 }
+
+enum _PunctuationKind { none, opening, closing }

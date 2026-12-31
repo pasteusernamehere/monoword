@@ -67,8 +67,9 @@ class WordTokenizer {
     for (int lineIdx = 0; lineIdx < lines.length; lineIdx++) {
       final line = lines[lineIdx];
 
-      // Check if this is a paragraph start (previous line was empty)
-      final isParagraphStart = previousLineEmpty && line.trim().isNotEmpty;
+      // Only the first word after a blank line starts the paragraph; marking
+      // the whole line would hold every word for the paragraph pause.
+      bool isParagraphStart = previousLineEmpty && line.trim().isNotEmpty;
 
       // Split line by whitespace
       final parts = line.split(RegExp(r'\s+'));
@@ -77,6 +78,7 @@ class WordTokenizer {
         if (part.isEmpty) continue;
 
         words.add(_createTokenizedWord(part, wordIndex++, isParagraphStart));
+        isParagraphStart = false;
       }
 
       previousLineEmpty = line.trim().isEmpty;
