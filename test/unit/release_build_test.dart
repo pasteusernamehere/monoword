@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:monoword/app/version.dart';
 
 /// Guards the parts of the Android build that only matter for a release.
 void main() {
@@ -32,6 +33,27 @@ void main() {
   test('the package name is the published one', () {
     expect(gradle, contains('applicationId = "com.infinitylab.monoword"'));
     expect(gradle, contains('namespace = "com.infinitylab.monoword"'));
+  });
+
+  test('the release build cannot use the internet', () {
+    const internet = 'android.permission.INTERNET';
+    String manifest(String variant) =>
+        File('android/app/src/$variant/AndroidManifest.xml').readAsStringSync();
+
+    expect(manifest('main'), isNot(contains(internet)));
+    // Removing it also covers a plugin that asks for it.
+    expect(
+      manifest('release'),
+      matches(RegExp('android:name="$internet"\\s+tools:node="remove"')),
+    );
+  });
+
+  test('the app shows the version that is published', () {
+    expect(
+      File('pubspec.yaml').readAsStringSync(),
+      matches(RegExp('^version: ${RegExp.escape(appVersion)}\\+\\d+\$',
+          multiLine: true)),
+    );
   });
 
   test('the app does not ship test files', () {

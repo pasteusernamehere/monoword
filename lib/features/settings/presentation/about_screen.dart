@@ -1,4 +1,8 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../app/router.dart';
+import '../../../app/version.dart';
 
 /// About screen displaying app information and open source licenses.
 class AboutScreen extends StatelessWidget {
@@ -33,7 +37,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Version 1.0.0',
+                  'Version $appVersion',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -60,6 +64,36 @@ class AboutScreen extends StatelessWidget {
                   Text(
                     'MonoWord is a polished, offline-first RSVP (Rapid Serial Visual Presentation) speed reading application with EPUB support.',
                     style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Privacy policy
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Privacy',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'MonoWord collects no data and works offline.',
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: () => context.pushNamed(RouteNames.privacyPolicy),
+                    icon: const Icon(Icons.privacy_tip_outlined),
+                    label: const Text('Read Privacy Policy'),
                   ),
                 ],
               ),
@@ -154,7 +188,7 @@ class AboutScreen extends StatelessWidget {
     showLicensePage(
       context: context,
       applicationName: 'MonoWord',
-      applicationVersion: '1.0.0',
+      applicationVersion: appVersion,
       applicationLegalese: 'Scott Morton\nIndependent Developer\n\n'
           'This software uses third-party open source components.\n'
           'See licenses below for details.',

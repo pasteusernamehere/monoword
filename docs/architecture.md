@@ -18,7 +18,7 @@ lib/
     ├── library/         the list of books
     ├── reader/          the reading screen
     ├── bookmarks/       the bookmarks of a book
-    └── settings/        settings, About and licences
+    └── settings/        settings, About, privacy policy and licences
 ```
 
 A feature has `application` (Riverpod notifiers, no widgets) and `presentation`

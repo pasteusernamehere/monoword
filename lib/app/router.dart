@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/library/presentation/library_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/settings/presentation/about_screen.dart';
+import '../features/settings/presentation/privacy_policy_screen.dart';
 import '../features/reader/presentation/rsvp_reader_screen.dart';
 import '../features/bookmarks/presentation/bookmarks_list_screen.dart';
 
@@ -16,6 +17,7 @@ class RouteNames {
   static const String reader = 'reader';
   static const String settings = 'settings';
   static const String about = 'about';
+  static const String privacyPolicy = 'privacyPolicy';
   static const String bookmarks = 'bookmarks';
 }
 
@@ -27,6 +29,7 @@ class RouteNames {
 /// - `/bookmarks/:bookId` - Bookmarks of a book; pops with the tapped bookmark
 /// - `/settings` - Application settings
 /// - `/about` - About screen with app info and licenses
+/// - `/privacy-policy` - The privacy policy
 GoRouter createRouter() {
   return GoRouter(
     initialLocation: '/',
@@ -61,6 +64,11 @@ GoRouter createRouter() {
         path: '/about',
         name: RouteNames.about,
         builder: (context, state) => const AboutScreen(),
+      ),
+      GoRoute(
+        path: '/privacy-policy',
+        name: RouteNames.privacyPolicy,
+        builder: (context, state) => const PrivacyPolicyScreen(),
       ),
     ],
   );

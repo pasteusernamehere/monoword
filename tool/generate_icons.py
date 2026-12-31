@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates every app icon and splash image from assets/branding/*.svg.
+"""Generates every app icon, splash image and store image from assets/branding.
 
 Needs Google Chrome or Chromium, Pillow and NumPy. See
 assets/branding/README.md.
@@ -19,6 +19,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 BRANDING = ROOT / 'assets/branding'
 ANDROID = ROOT / 'android/app/src/main/res'
+STORE = ROOT / 'store/google-play'
 MASTER_SIZE = 2048
 
 # Android guarantees to show this radius, as a share of the canvas: 33 of 108 dp
@@ -37,6 +38,20 @@ def render(name, square=False):
     if square:
         svg = svg.replace('rx="108"', 'rx="0"')
 
+    return screenshot(
+        f'<style>*{{margin:0}}svg{{display:block}}</style>{svg}',
+        MASTER_SIZE, MASTER_SIZE)
+
+
+def feature_graphic():
+    """Renders the banner of the store page."""
+    page = (BRANDING / 'feature-graphic.html').read_text()
+    artwork = (BRANDING / 'monoword-foreground-dark.svg').read_text()
+    return screenshot(page.replace('<!-- artwork -->', artwork), 1024, 500)
+
+
+def screenshot(html, width, height):
+    """Renders a page in a browser."""
     browsers = ('google-chrome', 'chromium', 'chromium-browser')
     chrome = next(filter(None, map(shutil.which, browsers)), None)
     if chrome is None:
@@ -44,13 +59,12 @@ def render(name, square=False):
 
     with tempfile.TemporaryDirectory() as folder:
         page, shot = Path(folder, 'page.html'), Path(folder, 'shot.png')
-        page.write_text(
-            f'<style>*{{margin:0}}svg{{display:block}}</style>{svg}')
+        page.write_text(html)
         subprocess.run(
             [chrome, '--headless', '--disable-gpu', '--hide-scrollbars',
              f'--user-data-dir={folder}/profile',
              '--default-background-color=00000000',
-             f'--window-size={MASTER_SIZE},{MASTER_SIZE}',
+             f'--window-size={width},{height}',
              f'--screenshot={shot}', page.as_uri()],
             check=True, capture_output=True, timeout=60)
         return Image.open(shot).convert('RGBA')
@@ -138,6 +152,11 @@ def main():
     for size in (192, 512):
         save(icon, ROOT / f'web/icons/Icon-{size}.png', size)
         save(square, ROOT / f'web/icons/Icon-maskable-{size}.png', size)
+
+    # Google Play rounds the corners itself.
+    save(square, STORE / 'icon.png', 512)
+    feature_graphic().convert('RGB').save(
+        STORE / 'feature-graphic.png', optimize=True)
 
     # The About and licence screens.
     save(icon, ROOT / 'assets/images/app_icon_light.png', 320)

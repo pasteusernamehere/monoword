@@ -48,6 +48,35 @@ void main() {
     expect(find.text('Reset to Defaults'), findsOneWidget);
   });
 
+  testWidgets('shows the privacy policy', (tester) async {
+    final app = await open(tester);
+    final button = find.text('Read Privacy Policy');
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await app.settle();
+    await app.tap(button);
+
+    expect(find.text('Privacy policy'), findsOneWidget);
+    expect(find.textContaining('MonoWord collects no data.'), findsOneWidget);
+    final contact = find.textContaining(
+      'https://github.com/pasteusernamehere/monoword/issues',
+    );
+    await tester.scrollUntilVisible(
+      contact,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    // The policy is written in Markdown; its marks are not for readers.
+    expect(find.textContaining('**'), findsNothing);
+    expect(find.textContaining(']('), findsNothing);
+
+    await app.tap(find.byTooltip('Back'));
+    expect(find.text('About MonoWord'), findsOneWidget);
+  });
+
   testWidgets('lists the open source licences', (tester) async {
     final app = await open(tester);
     final button = find.text('View Open Source Licenses');
