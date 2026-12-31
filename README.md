@@ -81,6 +81,7 @@ The same user flows run as quick widget tests and on a device.
 - [Architecture](docs/architecture.md)
 - [Changelog](CHANGELOG.md)
 - [Brand artwork](assets/branding/README.md)
+- [Google Play listing](store/google-play/listing.md)
 - [Development rules](AGENTS.md)
 
 ## Contribute

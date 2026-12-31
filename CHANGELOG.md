@@ -5,6 +5,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-31
+
+The first release: reading EPUB books one word at a time, a library with covers,
+bookmarks, 14 themes, and importing by sharing. The changes below are since the
+earlier development builds.
+
 ### Breaking
 
 - The app ID is now `com.infinitylab.monoword`. Devices treat this as a new app:
@@ -41,10 +47,5 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Reading statistics.
 - Test books and test screens that shipped with the app.
 
-## [1.0.0]
-
-First version: reading EPUB books one word at a time, a library with covers,
-bookmarks, 14 themes, and importing by sharing.
-
-[Unreleased]: https://github.com/pasteusernamehere/monoword/compare/main...HEAD
-[1.0.0]: https://github.com/pasteusernamehere/monoword
+[Unreleased]: https://github.com/pasteusernamehere/monoword/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/pasteusernamehere/monoword/releases/tag/v1.0.0

@@ -1,7 +1,7 @@
 # MonoWord brand artwork
 
-The SVG files are the sources of every icon and splash image in this
-repository. Do not edit the generated images; change the SVG and run
+The files here are the sources of every icon, splash image and store image in
+this repository. Do not edit the generated images; change the source and run
 
 ```bash
 python3 tool/generate_icons.py          # write all images
@@ -18,6 +18,7 @@ NumPy.
 | `monoword-foreground-light.svg` | Android adaptive icon, splash screen by day |
 | `monoword-foreground-dark.svg` | Splash screen by night |
 | `monoword-monochrome.svg` | Android themed icon |
+| `feature-graphic.html` | Banner of the Google Play page |
 
 The artwork stands in the exact middle of its canvas, and stays inside the
 circle that Android 12 and later cut out of it. The script refuses to write
