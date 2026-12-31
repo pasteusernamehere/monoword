@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +13,24 @@ import 'package:monoword/features/reader/application/epub_reader_controller.dart
 import 'package:monoword/features/settings/application/settings_controller.dart';
 
 import '../helpers/fakes.dart';
+
+/// Hands out documents only once [gate] opens, like a slow device.
+class SlowDocumentStorage extends InMemoryDocumentStorage {
+  final gate = Completer<void>();
+
+  @override
+  Future<Uint8List?> loadDocument(String storageKey) async {
+    await gate.future;
+    return super.loadDocument(storageKey);
+  }
+}
+
+/// A book whose chapters have to be read from storage.
+const storedBook = EpubBook(
+  title: 'Stored',
+  author: 'Author',
+  chapters: [EpubChapter(title: 'One', contentFileName: 'c0.xhtml')],
+);
 
 EpubBook book(List<String> bodies, {String? language, List<String>? titles}) =>
     EpubBook(
@@ -31,16 +52,18 @@ void main() {
 
   late ProviderContainer container;
   late AppDatabase db;
+  late SlowDocumentStorage storage;
   late EpubReaderController controller;
 
   EpubReaderState state() => container.read(epubReaderControllerProvider);
 
   setUp(() {
     db = AppDatabase.forTesting();
+    storage = SlowDocumentStorage();
     container = ProviderContainer(
       overrides: [
         databaseProvider.overrideWithValue(db),
-        documentStorageProvider.overrideWithValue(InMemoryDocumentStorage()),
+        documentStorageProvider.overrideWithValue(storage),
       ],
     );
     addTearDown(db.close);
@@ -98,6 +121,40 @@ void main() {
 
       expect(state().currentWordIndex, 0);
       expect(state().databaseBookId, 2);
+    });
+
+    test('a slow book does not replace one that was opened later', () async {
+      final slow =
+          controller.loadBook(storedBook, storageKey: 'slow', databaseBookId: 1);
+      await pumpEventQueue();
+      await controller.loadBook(book(['<p>x y z</p>']), databaseBookId: 2);
+      storage.gate.complete();
+      await slow;
+
+      expect(state().databaseBookId, 2);
+      expect(words(), ['x', 'y', 'z']);
+    });
+
+    test('a chapter that arrives during playback stops it', () async {
+      final mixed = EpubBook(
+        title: 'Mixed',
+        author: 'Author',
+        chapters: [
+          ...book(['<p>a b c d e f</p>']).chapters,
+          ...storedBook.chapters,
+        ],
+      );
+      await controller.loadBook(mixed, storageKey: 'slow', databaseBookId: 1);
+
+      final next = controller.nextChapter();
+      await pumpEventQueue();
+      controller.startReading();
+      expect(state().isReading, isTrue);
+      storage.gate.complete();
+      await next;
+
+      expect(state().currentChapterIndex, 1);
+      expect(state().isReading, isFalse);
     });
 
     test('restores saved progress', () async {

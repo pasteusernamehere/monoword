@@ -169,9 +169,9 @@ class EpubReaderController extends Notifier<EpubReaderState> {
         ? null
         : await _db.getProgress(databaseBookId);
 
-    // The provider may have been disposed while the query was in flight;
-    // writing to `state` afterwards throws under Riverpod 3.
-    if (!ref.mounted) return;
+    // Meanwhile the provider may have been disposed, after which writing to
+    // `state` throws, or another book may have been opened.
+    if (!ref.mounted || state.book != book) return;
 
     final savedChapter = saved?.chapterIndex ?? 0;
     final chapterExists =
@@ -202,15 +202,17 @@ class EpubReaderController extends Notifier<EpubReaderState> {
 
     final text = htmlToText(await _readChapter(book.chapters[chapterIndex]));
 
-    // The provider may have been disposed while content was loading; writing
-    // to `state` afterwards throws under Riverpod 3.
-    if (!ref.mounted) return;
+    // As in loadBook.
+    if (!ref.mounted || state.book != book) return;
 
     final language =
         LanguageDetector.detect(text, declared: book.language);
     final tokens = WordTokenizer.tokenize(text, language);
 
+    // Playback may have been started again while the chapter was loading.
+    _engine.stop();
     state = state.copyWith(
+      isReading: false,
       currentChapterIndex: chapterIndex,
       currentWordIndex:
           tokens.isEmpty ? 0 : (initialWordIndex ?? 0).clamp(0, tokens.length - 1),
