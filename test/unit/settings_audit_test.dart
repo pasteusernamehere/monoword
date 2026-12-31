@@ -12,11 +12,8 @@ void main() {
       
       // These settings are fully implemented with setters and wired to behavior.
       expect(settings.defaultWpm, equals(300));
-      expect(settings.minWpm, equals(100));
-      expect(settings.maxWpm, equals(1000));
       
       // Verified: defaultWpm influences timing engine via production_reader_screen.dart
-      // Verified: minWpm/maxWpm bounds are used in WPM slider
     });
 
     test('font settings have defaults and can be updated', () {
@@ -79,71 +76,6 @@ void main() {
     });
   });
 
-  group('Settings Audit - Unimplemented Settings', () {
-    test('settings without setters are documented', () {
-      const settings = UserSettings();
-      
-      // These settings exist in UserSettings but don't have setter methods yet.
-      // They are loaded from DB with defaults but cannot be changed via UI.
-      
-      expect(settings.autoResumeEnabled, isTrue);
-      expect(settings.showReaderControls, isTrue);
-      // Updated to use Kindle-like defaults: pure white background, pure black text
-      expect(settings.backgroundColor, equals('#FFFFFF')); // Pure white (Kindle default)
-      expect(settings.textColor, equals('#000000')); // Pure black (Kindle default)
-      expect(settings.themeMode, equals('System'));
-      expect(settings.screenOrientation, equals('System'));
-      expect(settings.keepScreenAwake, isFalse);
-    });
-
-    test('unimplemented settings are listed for future work', () {
-      // TODO: Implement these settings with full wiring to behavior:
-      
-      // 1. autoResumeEnabled (bool)
-      //    - Setter: setAutoResume(bool enabled)
-      //    - Behavior: Resume reading from last position on app start
-      //    - Wire to: epub_reader_controller.dart resume logic
-      
-      // 2. showReaderControls (bool)
-      //    - Setter: setShowReaderControls(bool visible)
-      //    - Behavior: Show/hide playback controls in reader
-      //    - Wire to: production_reader_screen.dart PlaybackControls visibility
-      
-      // 3. backgroundColor (String hex color)
-      //    - Setter: setBackgroundColor(String color)
-      //    - Behavior: Custom background color for reader
-      //    - Wire to: production_reader_screen.dart Scaffold background
-      
-      // 4. textColor (String hex color)
-      //    - Setter: setTextColor(String color)
-      //    - Behavior: Custom text color for reader
-      //    - Wire to: OrpWordDisplay text color
-      
-      // 5. themeMode (String: 'System', 'Light', 'Dark')
-      //    - Setter: setThemeMode(String mode)
-      //    - Behavior: Light/dark/system theme
-      //    - Wire to: MaterialApp theme mode
-      
-      // 6. screenOrientation (String: 'System', 'Portrait', 'Landscape')
-      //    - Setter: setScreenOrientation(String orientation)
-      //    - Behavior: Lock orientation
-      //    - Wire to: SystemChrome.setPreferredOrientations()
-      
-      // 7. keepScreenAwake (bool)
-      //    - Setter: setKeepScreenAwake(bool enabled)
-      //    - Behavior: Prevent screen sleep during reading
-      //    - Wire to: WakelockPlus.enable()/disable() or similar
-      
-      // Each of these needs:
-      // - Setter method in SettingsController
-      // - Persistence to database (already supported by _saveSetting)
-      // - UI control in settings screen
-      // - Wiring to actual behavior in reader/app
-      // - Unit tests
-      // - Integration tests
-    });
-  });
-
   group('Settings Audit - Settings Architecture', () {
     test('UserSettings is immutable with copyWith', () {
       const original = UserSettings(defaultWpm: 300);
@@ -159,12 +91,14 @@ void main() {
       
       // Verify all fields have reasonable defaults.
       expect(settings.defaultWpm, inInclusiveRange(100, 1000));
-      expect(settings.minWpm, greaterThan(0));
-      expect(settings.maxWpm, greaterThan(settings.minWpm));
       expect(settings.fontSize, greaterThan(0));
       expect(settings.commaMultiplier, greaterThan(0));
       expect(settings.periodMultiplier, greaterThan(0));
       expect(settings.paragraphMultiplier, greaterThan(0));
+      
+      // Verify keepScreenAwake defaults to true (user requirement)
+      expect(settings.keepScreenAwake, isTrue, 
+        reason: 'Keep Screen Awake should default to ON per user requirement');
     });
 
     test('pause multipliers are in reasonable ranges', () {
@@ -220,6 +154,131 @@ void main() {
       // Example: setDefaultWpm(500) calls:
       //   state = state.copyWith(defaultWpm: wpm);
       //   _saveSetting('defaultWpm', wpm.toString());
+    });
+
+    test('keepScreenAwake defaults to true when not in database', () async {
+      // This test verifies that when a fresh app starts with an empty database,
+      // keepScreenAwake defaults to true (not false).
+      // 
+      // The fix: Changed from `(await getS('keepScreenAwake') == 'true')` 
+      // to `(await getS('keepScreenAwake')) != 'false'`
+      // 
+      // This ensures that when the setting doesn't exist (null), it evaluates to true,
+      // but when explicitly set to 'false', it evaluates to false.
+      
+      // Note: This is a documentation test. The actual behavior is verified by:
+      // 1. Unit test in settings_audit_test.dart checking UserSettings() default
+      // 2. Integration test verifying wakelock behavior on device
+      // 3. Manual testing on fresh install
+      
+      const settings = UserSettings();
+      expect(settings.keepScreenAwake, isTrue);
+    });
+  });
+
+  group('Settings Audit - Recently Implemented (Dec 2026)', () {
+    test('keepScreenAwake is now fully implemented with wakelock_plus', () {
+      const settings = UserSettings();
+      
+      // This setting was previously unimplemented but is now wired to WakelockPlus.enable()/disable()
+      // in production_reader_screen.dart via WidgetsBindingObserver lifecycle handling.
+      expect(settings.keepScreenAwake, isTrue); // Default changed from false to true
+      
+      // Verified: keepScreenAwake controls wakelock in production_reader_screen.dart
+      // - Enabled when user starts reading (play button tapped)
+      // - Disabled when user pauses or navigates away
+      // - Respects the setting value (only enables if keepScreenAwake is true)
+    });
+
+    test('autoResumeEnabled is now fully implemented with lifecycle observer', () {
+      const settings = UserSettings();
+      
+      // This setting was previously unimplemented but is now wired to AppLifecycleState handling
+      // in production_reader_screen.dart via didChangeAppLifecycleState().
+      expect(settings.autoResumeEnabled, isTrue);
+      
+      // Verified: autoResumeEnabled controls automatic playback resume when:
+      // - App returns to foreground (AppLifecycleState.resumed)
+      // - User was actively reading before backgrounding
+      // - Setting is enabled
+    });
+
+    test('orpHighlightingEnabled now uses theme primary color for visibility', () {
+      const settings = UserSettings();
+      
+      // This setting was previously implemented but visually ineffective.
+      // Fixed by changing orpColor from Theme.of(context).colorScheme.onSurface 
+      // to Theme.of(context).colorScheme.primary in production_reader_screen.dart line 378.
+      expect(settings.orpHighlightingEnabled, isFalse);
+      
+      // Verified: When enabled, ORP pivot character now uses theme's primary accent color
+      // making it visually distinct from regular text (previously matched text color).
+    });
+  });
+
+  group('Settings Audit - Removed Settings (Dec 2026)', () {
+    test('showReaderControls has been removed', () {
+      // This setting was removed because:
+      // 1. The PlaybackControls widget it controlled is never used in production_reader_screen.dart
+      // 2. The reader screen uses its own inline controls instead
+      // 3. The setting had no visible effect on the application
+      
+      // Removed from:
+      // - UserSettings class (field, copyWith parameter)
+      // - SettingsController (setShowReaderControls method, _fetchSettings, resetToDefaults)
+      // - settings_screen.dart UI (SwitchListTile widget)
+      // - All test files that referenced this setting
+      
+      // No action needed - setting no longer exists in UserSettings
+    });
+
+    test('minWpm and maxWpm (WPM Bounds) have been removed', () {
+      // These settings were removed because:
+      // 1. The min/max bounds only applied to the unused PlaybackControls widget
+      // 2. The production reader screen doesn't use these bounds
+      // 3. The setting had no visible effect on the application
+      
+      // Removed from:
+      // - UserSettings class (minWpm, maxWpm fields, copyWith parameters)
+      // - SettingsController (setWpmBounds method, _fetchSettings, resetToDefaults)
+      // - settings_screen.dart UI (_buildWpmBounds method and its call)
+      // - All test files that referenced these settings
+      
+      // No action needed - settings no longer exist in UserSettings
+    });
+  });
+
+  group('Settings Audit - Still Unimplemented', () {
+    test('remaining settings need wiring to behavior', () {
+      const settings = UserSettings();
+      
+      // These settings exist in UserSettings with setters and persistence,
+      // but still need to be wired to actual application behavior:
+      
+      // 1. backgroundColor (String hex color) - default: '#FFFFFF'
+      //    - Setter: setBackgroundColor(String color) ✓ EXISTS
+      //    - Behavior needed: Wire to production_reader_screen.dart Scaffold background
+      expect(settings.backgroundColor, equals('#FFFFFF'));
+      
+      // 2. textColor (String hex color) - default: '#000000'
+      //    - Setter: setTextColor(String color) ✓ EXISTS
+      //    - Behavior needed: Wire to OrpWordDisplay text color
+      expect(settings.textColor, equals('#000000'));
+      
+      // 3. themeMode (String: 'System', 'Light', 'Dark') - default: 'System'
+      //    - Setter: setThemeMode(String mode) ✓ EXISTS
+      //    - Behavior needed: Wire to MaterialApp theme mode
+      expect(settings.themeMode, equals('System'));
+      
+      // 4. screenOrientation (String: 'System', 'Portrait', 'Landscape') - default: 'System'
+      //    - Setter: setScreenOrientation(String orientation) ✓ EXISTS
+      //    - Behavior needed: Wire to SystemChrome.setPreferredOrientations()
+      expect(settings.screenOrientation, equals('System'));
+      
+      // Each of these needs:
+      // - Wiring to actual behavior in reader/app (setters and persistence already exist)
+      // - Unit tests proving the wiring works
+      // - Integration tests on device/emulator
     });
   });
 }

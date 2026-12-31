@@ -30,7 +30,6 @@ class SettingsScreen extends ConsumerWidget {
         children: [
           _buildSection(context, 'Reading Speed', [
             _buildWpmSlider(context, settings, controller),
-            _buildWpmBounds(context, settings, controller),
           ]),
           _buildSection(context, 'Appearance', [
             _buildThemeSelector(context, settings, controller),
@@ -66,12 +65,6 @@ class SettingsScreen extends ConsumerWidget {
               ),
               value: settings.keepScreenAwake,
               onChanged: controller.setKeepScreenAwake,
-            ),
-            SwitchListTile(
-              title: const Text('Show Reader Controls'),
-              subtitle: const Text('Display playback controls in reader'),
-              value: settings.showReaderControls,
-              onChanged: controller.setShowReaderControls,
             ),
           ]),
           _buildSection(context, 'Reset', [
@@ -171,48 +164,6 @@ class SettingsScreen extends ConsumerWidget {
             divisions: 90,
             label: '${settings.defaultWpm}',
             onChanged: (value) => controller.setDefaultWpm(value.round()),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildWpmBounds(
-    BuildContext context,
-    UserSettings settings,
-    SettingsController controller,
-  ) {
-    return ListTile(
-      title: const Text('WPM Bounds'),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Min: ${settings.minWpm}, Max: ${settings.maxWpm}'),
-          Row(
-            children: [
-              Expanded(
-                child: Slider(
-                  value: settings.minWpm.toDouble(),
-                  min: 50,
-                  max: 500,
-                  divisions: 45,
-                  label: '${settings.minWpm}',
-                  onChanged: (value) =>
-                      controller.setWpmBounds(min: value.round()),
-                ),
-              ),
-              Expanded(
-                child: Slider(
-                  value: settings.maxWpm.toDouble(),
-                  min: 500,
-                  max: 1500,
-                  divisions: 100,
-                  label: '${settings.maxWpm}',
-                  onChanged: (value) =>
-                      controller.setWpmBounds(max: value.round()),
-                ),
-              ),
-            ],
           ),
         ],
       ),

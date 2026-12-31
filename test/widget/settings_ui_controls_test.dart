@@ -125,17 +125,25 @@ void main() {
       expect(find.text('Keep Screen Awake'), findsOneWidget);
     });
 
-    testWidgets('Advanced section has show reader controls toggle',
+    testWidgets('Keep Screen Awake toggle is ON by default',
         (WidgetTester tester) async {
       await tester.pumpWidget(wrapWithMaterialApp(const SettingsScreen()));
       await tester.pumpAndSettle();
 
       // Scroll to find it.
-      await tester.scrollUntilVisible(find.text('Show Reader Controls'), 100);
+      await tester.scrollUntilVisible(find.text('Keep Screen Awake'), 100);
       await tester.pumpAndSettle();
 
-      // Verify it exists.
-      expect(find.text('Show Reader Controls'), findsOneWidget);
+      // Find the SwitchListTile for Keep Screen Awake.
+      final keepAwakeTile = find.ancestor(
+        of: find.text('Keep Screen Awake'),
+        matching: find.byType(SwitchListTile),
+      );
+
+      // Verify the switch is ON (true) by default.
+      final switchWidget = tester.widget<SwitchListTile>(keepAwakeTile);
+      expect(switchWidget.value, isTrue,
+        reason: 'Keep Screen Awake should be ON by default per user requirement');
     });
 
     testWidgets('Reset section has reset button',

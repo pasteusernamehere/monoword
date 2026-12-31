@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/platform/providers.dart';
 import '../../../core/storage/database_provider.dart';
@@ -34,14 +35,16 @@ class RsvpReaderScreen extends ConsumerStatefulWidget {
   ConsumerState<RsvpReaderScreen> createState() => _RsvpReaderScreenState();
 }
 
-class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
+class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with WidgetsBindingObserver {
   bool? _showCover; // null = loading, true = show cover, false = go to reader
   Uint8List? _coverImageBytes;
   String? _loadError; // non-null when the book failed to load
+  bool _wasReadingBeforeBackground = false;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     // Load the book when screen initializes
     Future.microtask(() async {
       final db = ref.read(databaseProvider);
@@ -123,6 +126,37 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
         _failLoad('Error loading book: $e');
       }
     });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    WakelockPlus.disable(); // Ensure wakelock is off when leaving screen
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final settings = ref.read(settingsControllerProvider);
+    final readerState = ref.read(epubReaderControllerProvider);
+    
+    switch (state) {
+      case AppLifecycleState.paused:
+      case AppLifecycleState.inactive:
+        // Store whether we were reading before backgrounding
+        _wasReadingBeforeBackground = readerState.isReading;
+        break;
+        
+      case AppLifecycleState.resumed:
+        // Auto-resume if enabled and was reading before
+        if (settings.autoResumeEnabled && _wasReadingBeforeBackground) {
+          ref.read(epubReaderControllerProvider.notifier).startReading();
+        }
+        break;
+        
+      default:
+        break;
+    }
   }
 
   /// Marks the load as failed so the UI shows an error instead of spinning
@@ -341,7 +375,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                   word: _getCurrentWord(readerState),
                   fontSize: settings.fontSize,
                   showOrpHighlight: settings.orpHighlightingEnabled,
-                  orpColor: Theme.of(context).colorScheme.onSurface,
+                  orpColor: Theme.of(context).colorScheme.primary,
                 ),
               ),
             ),
@@ -488,10 +522,19 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> {
                 FloatingActionButton(
                   onPressed: () {
                     final isReading = ref.read(epubReaderControllerProvider).isReading;
+                    final settings = ref.read(settingsControllerProvider);
                     if (isReading) {
                       ref.read(epubReaderControllerProvider.notifier).pauseReading();
+                      // Disable wakelock when pausing
+                      if (settings.keepScreenAwake) {
+                        WakelockPlus.disable();
+                      }
                     } else {
                       ref.read(epubReaderControllerProvider.notifier).startReading();
+                      // Enable wakelock when starting to read
+                      if (settings.keepScreenAwake) {
+                        WakelockPlus.enable();
+                      }
                     }
                   },
                   tooltip: ref.watch(epubReaderControllerProvider.select((s) => s.isReading)) 

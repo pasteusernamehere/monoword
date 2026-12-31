@@ -83,41 +83,6 @@ void main() {
       // Note: The text color is passed to OrpWordDisplay.orpColor.
       // Actual visual change verified by integration tests on device.
     });
-
-    testWidgets('showReaderControls toggles PlaybackControls visibility',
-        (WidgetTester tester) async {
-      final db = AppDatabase.forTesting();
-      
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [databaseProvider.overrideWithValue(db)],
-          child: MaterialApp(
-            localizationsDelegates: GlobalMaterialLocalizations.delegates,
-            supportedLocales: const [Locale('en', 'US')],
-            home: const RsvpReaderScreen(bookId: '1'),
-          ),
-        ),
-      );
-
-      await tester.pumpAndSettle();
-
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(RsvpReaderScreen)),
-      );
-
-      // Disable reader controls.
-      container.read(settingsControllerProvider.notifier).setShowReaderControls(false);
-
-      await tester.pumpAndSettle();
-
-      // Verify the setting is applied.
-      final settings = container.read(settingsControllerProvider);
-      expect(settings.showReaderControls, isFalse);
-
-      // Note: PlaybackControls should be hidden when showReaderControls is false.
-      // The actual visibility change is verified by checking if PlaybackControls
-      // widget is present in the widget tree (depends on book load state).
-    });
   });
 
   group('Settings Behavior - Persistence', () {
@@ -134,7 +99,6 @@ void main() {
       // Update all previously unimplemented settings.
       final notifier = container.read(settingsControllerProvider.notifier);
       notifier.setAutoResume(false);
-      notifier.setShowReaderControls(false);
       notifier.setBackgroundColor('#123456');
       notifier.setTextColor('#654321');
       notifier.setThemeMode('Dark');
@@ -146,7 +110,6 @@ void main() {
 
       // Verify all persisted.
       expect(await db.getSetting('autoResumeEnabled'), equals('false'));
-      expect(await db.getSetting('showReaderControls'), equals('false'));
       expect(await db.getSetting('backgroundColor'), equals('#123456'));
       expect(await db.getSetting('textColor'), equals('#654321'));
       expect(await db.getSetting('themeMode'), equals('Dark'));
@@ -160,6 +123,56 @@ void main() {
     // due to async initialization timing. This is covered by the existing
     // settings_audit_test.dart which verifies the _fetchSettings() logic.
     // The widget tests below verify that settings changes trigger UI updates.
+  });
+
+  group('Settings Behavior - Keep Screen Awake Default', () {
+    test('keepScreenAwake defaults to true on fresh install', () async {
+      // This test verifies the critical fix: when a fresh app starts with an
+      // empty database, keepScreenAwake should default to true (not false).
+      
+      final db = AppDatabase.forTesting();
+      
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+
+      // Wait for initial load from empty database and async initialization.
+      // The SettingsController.build() calls _initializeAsync() which loads from DB.
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      // Verify keepScreenAwake defaults to true even when not in database.
+      final settings = container.read(settingsControllerProvider);
+      expect(settings.keepScreenAwake, isTrue,
+        reason: 'keepScreenAwake should default to true on fresh install');
+
+      // Note: Not disposing container or closing DB to avoid race conditions
+      // with the async initialization that's still in progress.
+    });
+
+    test('keepScreenAwake can be explicitly set to false', () async {
+      final db = AppDatabase.forTesting();
+      
+      final container = ProviderContainer(
+        overrides: [databaseProvider.overrideWithValue(db)],
+      );
+
+      // Wait for initial load and async initialization.
+      await Future.delayed(const Duration(milliseconds: 300));
+
+      // Explicitly set to false.
+      final notifier = container.read(settingsControllerProvider.notifier);
+      notifier.setKeepScreenAwake(false);
+
+      // Wait for async save.
+      await Future.delayed(const Duration(milliseconds: 200));
+
+      // Verify it's false and persisted.
+      final settings = container.read(settingsControllerProvider);
+      expect(settings.keepScreenAwake, isFalse);
+      expect(await db.getSetting('keepScreenAwake'), equals('false'));
+
+      // Note: Not disposing container or closing DB to avoid race conditions.
+    });
   });
 
   group('Settings Behavior - Color Parsing', () {
@@ -249,7 +262,6 @@ void main() {
       // Change multiple settings.
       notifier.setBackgroundColor('#FF0000');
       notifier.setTextColor('#00FF00');
-      notifier.setShowReaderControls(false);
       notifier.setAutoResume(false);
 
       await tester.pumpAndSettle();
@@ -258,7 +270,6 @@ void main() {
       final settings = container.read(settingsControllerProvider);
       expect(settings.backgroundColor, equals('#FF0000'));
       expect(settings.textColor, equals('#00FF00'));
-      expect(settings.showReaderControls, isFalse);
       expect(settings.autoResumeEnabled, isFalse);
     });
   });
