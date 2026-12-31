@@ -30,7 +30,6 @@ MonoWord (RSVP Reader) is a privacy-first Flutter application that transforms yo
 - **Save Your Place** - Automatic progress tracking across sessions
 - **Bookmark Positions** - Save specific locations for quick access
 - **Resume Reading** - Pick up exactly where you left off
-- **Reading Statistics** - Track words read, time spent, and average speed
 
 ### 🎨 Beautiful Themes
 - **14 Theme Options** - Including popular open-source palettes:
@@ -171,7 +170,6 @@ lib/
     ├── epub_import/        # EPUB parsing and import
     ├── library/            # Library screen and book cards
     ├── reader/             # RSVP reader and playback controls
-    ├── reading_statistics/ # Reading stats and analytics
     └── settings/           # User preferences and themes
 ```
 
@@ -227,7 +225,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [ ] Text-to-speech integration
 - [ ] Custom font uploads
 - [ ] Reading goals and streaks
-- [ ] Export reading statistics
 - [ ] Dictionary integration
 - [ ] Multi-language support
 

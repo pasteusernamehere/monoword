@@ -37,16 +37,6 @@ class Bookmarks extends Table {
   DateTimeColumn get createdAt => dateTime().withDefault(currentDate)();
 }
 
-/// ReadingSessions table: Tracks reading sessions for statistics
-class ReadingSessions extends Table {
-  IntColumn get id => integer().autoIncrement()();
-  IntColumn get bookId => integer().references(Books, #id)();
-  DateTimeColumn get startTime => dateTime()();
-  DateTimeColumn get endTime => dateTime()();
-  IntColumn get wordsPresented => integer()();
-  RealColumn get averageWpm => real()();
-}
-
 /// Settings table: Key-value store for user preferences
 class Settings extends Table {
   TextColumn get key => text()();
@@ -57,7 +47,7 @@ class Settings extends Table {
 
 /// Main application database using Drift (SQLite).
 @DriftDatabase(
-  tables: [Books, ReadingProgress, Bookmarks, ReadingSessions, Settings],
+  tables: [Books, ReadingProgress, Bookmarks, Settings],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase()
@@ -69,8 +59,9 @@ class AppDatabase extends _$AppDatabase {
         }),
       );
 
-  /// Create an in-memory database for testing.
-  AppDatabase.forTesting() : super(NativeDatabase.memory());
+  /// Create a database for testing, in memory unless [executor] is given.
+  AppDatabase.forTesting([QueryExecutor? executor])
+    : super(executor ?? NativeDatabase.memory());
 
   // --- DAOs / Accessors ---
 
@@ -81,10 +72,9 @@ class AppDatabase extends _$AppDatabase {
   
   Future<void> deleteBook(int id) async {
     await transaction(() async {
-      // Delete related progress, bookmarks, and sessions first (foreign key constraints)
+      // Delete related progress and bookmarks first (foreign key constraints)
       await (delete(readingProgress)..where((t) => t.bookId.equals(id))).go();
       await (delete(bookmarks)..where((t) => t.bookId.equals(id))).go();
-      await (delete(readingSessions)..where((t) => t.bookId.equals(id))).go();
       
       // Delete the book
       await (delete(books)..where((t) => t.id.equals(id))).go();
@@ -122,11 +112,6 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteBookmark(int id) =>
       (delete(bookmarks)..where((t) => t.id.equals(id))).go();
 
-  // Sessions
-  Future<int> recordSession(ReadingSessionsCompanion session) =>
-      into(readingSessions).insert(session);
-  Future<List<ReadingSession>> getSessions() => select(readingSessions).get();
-
   // Settings
   Future<String?> getSetting(String key) async {
     final setting = await (select(
@@ -141,7 +126,17 @@ class AppDatabase extends _$AppDatabase {
   );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        // Version 1 recorded reading sessions for the statistics screen.
+        await m.deleteTable('reading_sessions');
+      }
+    },
+  );
 
   Future<void> closeDatabase() async {
     await close();

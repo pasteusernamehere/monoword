@@ -120,7 +120,7 @@ class LibraryController extends Notifier<LibraryState> {
     final book = await _db.getBook(id);
     if (book == null) return;
 
-    // Delete the book from database (this also deletes related progress, bookmarks, sessions)
+    // Delete the book from database (this also deletes related progress and bookmarks)
     await _db.deleteBook(id);
 
     // Delete the EPUB file and cover image from storage

@@ -97,7 +97,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen> with Widget
         
         // Load the book into the controller with its storage key so
         // lazy chapter loading can find the EPUB bytes, and with the
-        // real database ID for progress/bookmark/session tracking.
+        // real database ID for progress and bookmarks.
         final loadBookStopwatch = Stopwatch()..start();
         await controller.loadBook(
           epubBook,

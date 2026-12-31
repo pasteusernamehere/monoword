@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:monoword/main.dart' as app;
 
-/// Comprehensive UI integration tests for Bookmarks and Statistics screens.
+/// Comprehensive UI integration tests for the Bookmarks screen.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -19,20 +19,6 @@ void main() {
       
       // Note: Full bookmarks testing would require importing a book first
       // This test verifies the app structure supports bookmarks
-    });
-  });
-
-  group('Statistics Screen - Real UI Tests', () {
-    testWidgets('Statistics screen accessible from navigation', 
-        (WidgetTester tester) async {
-      app.main();
-      await tester.pumpAndSettle(const Duration(seconds: 2));
-
-      // Verify we can access the app and it loads correctly
-      expect(find.text('Library'), findsOneWidget);
-      
-      // Note: Full statistics testing would require reading data first
-      // This test verifies the app structure supports statistics
     });
   });
 

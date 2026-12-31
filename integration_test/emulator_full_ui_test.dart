@@ -70,7 +70,6 @@ void main() {
     // Clear all tables to ensure a clean state.
     await db.delete(db.readingProgress).go();
     await db.delete(db.bookmarks).go();
-    await db.delete(db.readingSessions).go();
   });
 
   tearDown(() async {
@@ -78,7 +77,6 @@ void main() {
     await db.delete(db.books).go();
     await db.delete(db.readingProgress).go();
     await db.delete(db.bookmarks).go();
-    await db.delete(db.readingSessions).go();
   });
 
   tearDownAll(() async {

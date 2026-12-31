@@ -12,7 +12,7 @@ import 'package:monoword/app/router.dart';
 import 'package:monoword/core/platform/providers.dart';
 import '../test/mocks/in_memory_document_storage.dart';
 
-/// Real widget-rendering integration tests for Bookmarks and Statistics screens.
+/// Real widget-rendering integration tests for the Bookmarks screen.
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -105,37 +105,6 @@ void main() {
 
       // Verify bookmark is removed and empty state is shown
       expect(find.text('No bookmarks yet'), findsOneWidget);
-    });
-  });
-
-  group('StatisticsScreen - Real Widget Tests', () {
-    testWidgets('displays empty state with correct text and icons', 
-        (WidgetTester tester) async {
-      await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
-      
-      // Navigate to statistics screen.
-      router.go('/statistics');
-      await tester.pumpAndSettle();
-
-      // Verify empty state elements are visible
-      expect(find.text('Reading Statistics'), findsOneWidget);
-      expect(find.text('No reading data yet'), findsOneWidget);
-      expect(find.text('Start reading to see your statistics here'), 
-          findsOneWidget);
-      expect(find.byIcon(Icons.bar_chart), findsOneWidget);
-    });
-
-    testWidgets('displays app bar with correct title', 
-        (WidgetTester tester) async {
-      await tester.pumpWidget(wrapWithProviders(const SizedBox.shrink()));
-      
-      // Navigate to statistics screen.
-      router.go('/statistics');
-      await tester.pumpAndSettle();
-
-      // Verify app bar is present with correct title
-      expect(find.byType(AppBar), findsOneWidget);
-      expect(find.text('Reading Statistics'), findsOneWidget);
     });
   });
 

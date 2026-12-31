@@ -13,7 +13,6 @@ import '../../../core/services/word_tokenizer.dart';
 import '../../epub_import/application/epub_parser_service.dart';
 import '../../settings/application/settings_controller.dart';
 import 'progress_repository.dart';
-import '../../../core/storage/database.dart';
 import '../../../core/storage/database_provider.dart';
 import '../../../core/platform/document_storage.dart';
 import '../../../core/platform/providers.dart';
@@ -40,7 +39,7 @@ class EpubReaderState {
   /// Storage key for loading EPUB bytes (needed for lazy chapter loading)
   final String? storageKey;
 
-  /// The actual database row ID of the book (used for progress, bookmarks, sessions).
+  /// The actual database row ID of the book (used for progress and bookmarks).
   final int? databaseBookId;
 
   /// Tokenized words for the current chapter (matches timing engine's word list).
@@ -119,7 +118,6 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     pauseConfig: PauseConfig.defaultConfig(),
   );
 
-  AppDatabase get _db => ref.read(databaseProvider);
   DocumentStorage get _documentStorage => ref.read(documentStorageProvider);
   ProgressRepository get _progressRepository =>
       ref.read(progressRepositoryProvider);
@@ -133,16 +131,12 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     _timingEngine.stop();
   }
 
-  // Statistics tracking
-  DateTime? _sessionStartTime;
-  int _wordsInSession = 0;
-
   /// Load a book and prepare it for reading.
   ///
   /// [storageKey] is the key under which the EPUB bytes are stored in
   /// [DocumentStorage]; it is required for lazy chapter content loading.
-  /// [databaseBookId] is the actual database row ID used for progress,
-  /// bookmarks, and session tracking.
+  /// [databaseBookId] is the actual database row ID used for progress
+  /// and bookmarks.
   Future<void> loadBook(
     EpubBook book, {
     String? storageKey,
@@ -245,17 +239,11 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     final tokens = state.tokenizedWords;
     if (tokens.isEmpty) return;
 
-    // Initialize session tracking
-    _sessionStartTime = DateTime.now();
-    _wordsInSession = 0;
-
     // Listen to timing events
     _stopPlayback();
     _completionSubscription =
         _timingEngine.completions.listen((_) => pauseReading());
     _timingSubscription = _timingEngine.eventStream.listen((event) {
-      _wordsInSession++;
-
       state = state.copyWith(
         currentWordIndex: event.wordIndex,
         isReading: true,
@@ -280,7 +268,6 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     _timingEngine.pause();
     state = state.copyWith(isReading: false);
     await _saveProgress();
-    await _recordSessionIfComplete();
   }
 
   /// Seek to a specific chapter (for chapter selector navigation).
@@ -345,39 +332,6 @@ class EpubReaderController extends Notifier<EpubReaderState> {
   /// apply mid-session without restarting playback.
   void setPauseConfig(PauseConfig config) {
     _timingEngine.setPauseConfig(config);
-  }
-
-  /// Record a reading session if one was in progress.
-  Future<void> _recordSessionIfComplete() async {
-    if (_sessionStartTime == null || _wordsInSession == 0) return;
-
-    final book = state.book;
-    if (book == null) return;
-
-    // Record the session to the database when we have a real book ID.
-    final bookId = state.databaseBookId;
-    if (bookId != null) {
-      final endTime = DateTime.now();
-      final durationMinutes =
-          endTime.difference(_sessionStartTime!).inMilliseconds / 1000 / 60;
-      final averageWpm = durationMinutes > 0
-          ? _wordsInSession / durationMinutes
-          : 0.0;
-
-      await _db.recordSession(
-        ReadingSessionsCompanion.insert(
-          bookId: bookId,
-          startTime: _sessionStartTime!,
-          endTime: endTime,
-          wordsPresented: _wordsInSession,
-          averageWpm: averageWpm,
-        ),
-      );
-    }
-
-    // Reset the tracking
-    _sessionStartTime = null;
-    _wordsInSession = 0;
   }
 
   /// Navigate to the next chapter.
