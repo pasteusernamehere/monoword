@@ -1,10 +1,4 @@
-# Library Feature
+# Library
 
-Book library management including:
-- Display imported books in grid/list view
-- Show cover images, titles, authors
-- Reading progress indicators
-- Search and sorting
-- Book removal
-
-UI layer only - business logic lives in core services.
+The home screen: a grid of books with cover, author and progress. A long press
+removes a book. Importing starts here too.

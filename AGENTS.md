@@ -1,435 +1,165 @@
-# AGENTS.md - Development Guidelines for RSVP Reader
+# AGENTS.md
 
-This document outlines the standards and expectations for AI agents working on the RSVP Reader project.
+Rules for everyone, human or AI, who changes MonoWord. MonoWord is a Flutter app
+that reads EPUB books one word at a time (RSVP, rapid serial visual
+presentation). It targets Android and iOS, works offline and collects nothing.
 
-## Project Overview
+- What the app does: [README.md](README.md), [docs/USER_GUIDE.md](docs/USER_GUIDE.md)
+- How the code is organised: [docs/architecture.md](docs/architecture.md)
 
-RSVP Reader is a Flutter-based speed reading application for EPUB books using Rapid Serial Visual Presentation (RSVP) technology. The app targets Android and iOS platforms with a focus on offline-first functionality and privacy.
+## Definition of done
 
-## Code Quality Standards
+A change is done when all of these hold. Run the checks; do not assume.
 
-### Analyzer Requirements
+1. `flutter analyze` reports "No issues found!".
+2. `flutter test` passes.
+3. Every feature and bug fix has a test that fails without it.
+4. Changes to a screen or a plugin pass on an emulator as well.
+5. The documents that mention the changed behaviour are updated.
 
-**CRITICAL: When goals are achieved, there should be ZERO problems in VSCode.**
+If a check fails or was not run, say so. Do not claim success.
 
-Before claiming any task is complete:
+## Commands
 
-1. **Run the analyzer:**
-   ```bash
-   flutter analyze
-   ```
+```bash
+flutter pub get
+dart run build_runner build        # after changing lib/core/storage/database.dart
+flutter analyze
+flutter test                       # unit, widget and flow tests, under a minute
+flutter test test/flows/reader_test.dart --plain-name 'part of a test name'
 
-2. **Expected output:**
-   ```
-   Analyzing MonoFocus...
-   No issues found! (ran in X.Xs)
-   ```
+# On a device or emulator (flutter devices lists the IDs)
+flutter test integration_test/app_test.dart -d emulator-5554
+flutter test integration_test/device_test.dart -d emulator-5554
 
-3. **If issues are found:**
-   - Fix all errors, warnings, and info-level issues
-   - Do not claim success until `flutter analyze` reports "No issues found!"
-   - Common issues to watch for:
-     - Unused imports
-     - Unused variables
-     - Deprecated member usage
-     - Type mismatches
-     - Null safety violations
-     - **Debug print statements** (see below)
-
-### No Debug Print Statements in Tests
-
-**CRITICAL: Do not add `print()` statements to test files for debugging purposes.**
-
-When writing or modifying tests:
-
-1. **Never add debug prints**: Do not add `print()` statements to track test execution, variable values, or widget states. These create analyzer warnings (`avoid_print`) that must be fixed before claiming completion.
-
-2. **Use proper assertions instead**: If you need to verify intermediate state, use `expect()` assertions rather than printing values.
-
-3. **If debugging is necessary**: Use the debugger or add temporary prints only during active development, but **remove them before committing**. The final committed code must have zero `avoid_print` warnings.
-
-4. **Check before committing**: Run `flutter analyze` and ensure no new `avoid_print` warnings were introduced by your changes.
-
-**Example of what NOT to do:**
-```dart
-testWidgets('My test', (tester) async {
-  print('Starting test');  // ❌ Don't do this
-  await tester.pumpWidget(MyApp());
-  print('Widget pumped');  // ❌ Don't do this
-  
-  final value = getValue();
-  print('Value is: $value');  // ❌ Don't do this
-  
-  expect(value, equals(42));
-});
+flutter build apk --release
+python3 tool/generate_icons.py     # after changing assets/branding/*.svg
 ```
 
-**Example of what TO do:**
-```dart
-testWidgets('My test', (tester) async {
-  await tester.pumpWidget(MyApp());
-  
-  final value = getValue();
-  expect(value, equals(42));  // ✅ Use assertions instead
-});
+If Android resource linking fails after files under `res/` were removed, run
+`flutter clean` and build again.
+
+## Code
+
+- Import `package:material_ui/material_ui.dart`, never
+  `package:flutter/material.dart`.
+- Use relative imports inside `lib/`.
+- Navigate by name with `RouteNames`; do not write paths in screens.
+- State lives in Riverpod notifiers under `features/*/application`. Widgets
+  contain no database or file access.
+- After an `await` in a notifier, check `if (!ref.mounted) return;` before
+  writing `state`. In a widget, check `mounted`.
+- `EpubReaderController` listens to the settings and must not watch them: a
+  rebuild would drop the open book.
+- Reach plugins through the interfaces in `core/platform`, so tests can replace
+  them.
+- Log with `developer.log(..., name: 'ClassName')`. No `print()`.
+- Colours come from the theme. Do not hard-code them in widgets.
+- Delete code that nothing uses, along with its tests, settings and packages.
+- Comments explain why, not what. `// ignore:` needs a reason beside it.
+
+### Database
+
+`lib/core/storage/database.dart` is the Drift schema; `database.g.dart` is
+generated and committed. When the schema changes:
+
+1. raise `schemaVersion` and add a step to the migration,
+2. run `build_runner`,
+3. extend `test/unit/database_migration_test.dart`, which covers a new install
+   and an upgrade with data in it.
+
+### Privacy
+
+- No analytics, tracking or advertising.
+- The release build has no internet permission; `release_build_test.dart` fails
+  if one appears.
+- Never log or transmit what a book contains.
+
+## Tests
+
+| Where | What |
+|---|---|
+| `test/unit` | Logic without screens: parser, tokenizer, timing, controllers, migrations |
+| `test/flows` | What a user does, in the real app with an in-memory database |
+| `test/widget` | Every screen at different sizes and text scales |
+| `integration_test/app_test.dart` | Runs `test/flows` on a device |
+| `integration_test/device_test.dart` | Real database, files and plugins; only the file picker is replaced |
+| `test/helpers` | `TestApp` drives the app; `buildEpub` makes books |
+
+- Assert what a user or another part of the code can observe: the text on the
+  screen, a row in the database, a state value. `expect(true, isTrue)` proves
+  nothing.
+- After navigating, assert that the destination is shown.
+- Write a flow with `TestApp`, so that it runs in both places. Use its `tap`,
+  `settle` and `run` methods instead of `pumpAndSettle` and fixed delays.
+- Build a small book with `buildEpub`. Add a fixture only for a file that a
+  builder cannot imitate.
+- No `print()` in tests, and no state shared between tests.
+- For a bug, first write the test that shows it.
+
+## Git
+
+Branches and messages follow
+[Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/).
+
+### Branches
+
+Never commit to `main`. Create a branch named after the kind of change:
+
+```
+<type>/<short-description>      fix/paragraph-pauses, feat/font-choice
 ```
 
-### Debug Logging in Production Code
+### Commit messages
 
-**Prefer `developer.log` over `print()` for debugging in production code (lib/ directory).**
+```
+<type>(<scope>): <summary>
 
-The `dart:developer` library provides structured logging that integrates with Flutter's debugging tools and can be filtered by log level.
+<what was wrong or missing, what changed, and why>
 
-**When to use `developer.log`:**
-- Debugging issues in production code (not tests)
-- Logging important state changes or errors
-- Temporary debugging during development (remove before committing if not needed long-term)
+Tested: <commands that were run and their results>
 
-**Example:**
-```dart
-import 'dart:developer' as developer;
-
-void someFunction() {
-  // ✅ Use developer.log for structured logging
-  developer.log('Processing EPUB file', name: 'EpubParser');
-  
-  try {
-    final result = parseEpub();
-    developer.log('Successfully parsed: $result', name: 'EpubParser');
-  } catch (e) {
-    developer.log('Parse error: $e', name: 'EpubParser', error: e);
-  }
-}
+BREAKING CHANGE: <what stops working and what to do about it>
+Closes #<issue>
 ```
 
-**Why prefer `developer.log` over `print()`:**
-- Structured logging with names/tags for filtering
-- Integrates with Flutter DevTools logging panel
-- Can include error objects and stack traces
-- Respects log levels (info, warning, error)
-- Doesn't trigger `avoid_print` analyzer warnings
+- **Type**: `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `build`, `ci` or
+  `chore`.
+- **Scope** (optional): the feature or part, such as `reader`, `import`,
+  `library`, `settings`, `storage`, `theme`.
+- **Summary**: imperative ("add", not "added"), at most 72 characters, no full
+  stop.
+- **Body**: wrapped at 72 characters. Explain the reason; the diff shows the
+  rest.
+- **Footers**: only those that apply. Put `!` before the colon for a breaking
+  change, which includes dropping a column or changing the app ID.
 
-**Alternative: `debugPrint`**
+Example:
 
-For simple debugging output in production code, `debugPrint` from `package:flutter/foundation.dart` is also acceptable:
+```
+fix(reader): keep the position when the app is closed while reading
 
-```dart
-import 'package:flutter/foundation.dart';
+The position was only saved on pause, so closing the app during playback
+lost everything since the last pause. It is now saved when the app goes
+to the background.
 
-void someFunction() {
-  // ✅ debugPrint is throttled and doesn't trigger analyzer warnings
-  debugPrint('Processing EPUB file');
-  
-  try {
-    final result = parseEpub();
-    debugPrint('Successfully parsed: $result');
-  } catch (e) {
-    debugPrint('Parse error: $e');
-  }
-}
+Tested: flutter analyze, flutter test, app_test.dart on Android 16.
 ```
 
-**When to use `debugPrint`:**
-- Quick debugging output during development
-- When you don't need structured logging features
-- Simple state tracking or progress updates
-- It's throttled to prevent console flooding
-
-**Note:** In test files, continue to avoid both `print()` and `developer.log`. Use assertions (`expect()`) to verify behavior instead.
-
-### Test Requirements
-
-**CRITICAL: Tests must prove all functionality within reason. By default, every feature or bug fix must be accompanied by tests that actually verify the behavior works — not placeholder assertions like `expect(true, isTrue)`.**
-
-**All tests must pass before claiming completion:**
-
-1. **Unit and widget tests:**
-   ```bash
-   flutter test
-   ```
-   Expected: All tests pass (currently 240+ tests)
-
-2. **Integration tests on emulator:**
-   ```bash
-   flutter test integration_test/emulator_full_ui_test.dart -d emulator-5554
-   ```
-   Expected: All tests pass (currently 6+ tests)
-
-3. **Do not claim success if any test fails.**
-
-### Testing Philosophy
-
-**Tests must prove functionality, not just exist:**
-
-- **Real assertions**: Tests must verify actual behavior (e.g., "word index is 50 after skipForward", not `expect(true, isTrue)`)
-- **Navigation tests**: When testing back buttons or navigation, assert that the destination page is shown (e.g., `expect(find.text('Settings'), findsNothing)` after tapping back)
-- **State verification**: When testing state changes, verify the actual state values (e.g., `expect(state.currentWordIndex, equals(50))`)
-- **Database verification**: When testing persistence, query the database and verify the saved values match expectations
-- **Device verification**: For critical features (resume, navigation), run integration tests on the actual device/emulator to prove it works in production
-
-**Example of good vs bad tests:**
-
-❌ **Bad (placeholder):**
-```dart
-test('skipForward saves progress', () {
-  expect(true, isTrue); // Proves nothing!
-});
-```
-
-✅ **Good (real assertion):**
-```dart
-testWidgets('skipForward updates word index and saves to database', (WidgetTester tester) async {
-  final db = AppDatabase.forTesting();
-  final bookId = await db.insertBook(...);
-  
-  controller.skipForward(words: 50);
-  
-  expect(controller.state.currentWordIndex, equals(50));
-  
-  await controller.pauseReading();
-  
-  final progress = await db.getProgress(bookId);
-  expect(progress!.wordIndex, equals(50));
-});
-```
-
-**If you cannot write a test that proves the functionality works, the feature is not complete.**
-
-## Development Workflow
-
-### Before Starting Work
-
-1. **Check current status:**
-   ```bash
-   flutter analyze
-   flutter test
-   ```
-
-2. **Ensure clean state:**
-   - No analyzer issues
-   - All tests passing
-   - Working tree clean (or note uncommitted changes)
-
-### During Development
-
-1. **Make incremental changes:**
-   - Fix one issue at a time
-   - Run `flutter analyze` after each significant change
-   - Run relevant tests frequently
-
-2. **Write tests for new features:**
-   - Unit tests for business logic
-   - Widget tests for UI components
-   - Integration tests for user flows
-
-3. **Update documentation:**
-   - Update README.md if adding features
-   - Update CHANGELOG.md for version changes
-   - Add inline comments for complex logic
-
-### Before Completing Work
-
-1. **Run full verification:**
-   ```bash
-   flutter analyze  # Must show "No issues found!"
-   flutter test     # All tests must pass
-   ```
-
-2. **Test on emulator if UI changes:**
-   ```bash
-   flutter test integration_test/emulator_full_ui_test.dart -d emulator-5554
-   ```
-
-3. **Commit with clear messages:**
-   - Describe what was fixed/added
-   - Reference issue numbers if applicable
-   - Include test results in commit message
-
-## Common Pitfalls to Avoid
-
-### 1. Claiming Success Without Verification
-
-**DON'T:**
-- Say "fixed" without running `flutter analyze`
-- Claim tests pass without running them
-- Assume changes work without testing on emulator
-
-**DO:**
-- Always run the analyzer before claiming completion
-- Run all relevant tests
-- Verify on actual device/emulator for UI changes
-
-### 2. Ignoring Analyzer Warnings
-
-**DON'T:**
-- Leave unused imports
-- Ignore deprecated member warnings
-- Suppress warnings without justification
-
-**DO:**
-- Fix all analyzer issues
-- Use `// ignore:` comments only when necessary and documented
-- Keep the codebase clean
-
-### 3. Incomplete Testing
-
-**DON'T:**
-- Test only with bundled fixtures
-- Skip integration tests
-- Assume unit tests cover everything
-- Write placeholder tests that don't prove functionality (e.g., `expect(true, isTrue)`)
-- Claim a feature works without a test that verifies the actual behavior
-
-**DO:**
-- Test with real user data when possible
-- Run integration tests on emulator for critical features
-- Create comprehensive test coverage with real assertions
-- Write tests that would fail if the feature was broken
-- Verify navigation actually occurs (not just that buttons exist)
-- Query databases to verify persistence works correctly
-
-## Project-Specific Guidelines
-
-### EPUB Handling
-
-- Always test with multiple EPUB files of varying sizes and structures
-- Handle edge cases: empty chapters, missing content, large files
-- Validate text extraction quality (no duplicate titles, proper formatting)
-- Skip front matter intelligently (cover, TOC, copyright pages)
-
-### UI/UX Standards
-
-- Use `material_ui` package consistently (not flutter/material.dart)
-- Ensure proper localization support
-- Test with different screen sizes and orientations
-- Verify accessibility features work correctly
-- **CRITICAL: All UI features must have full UI automation tests** that verify the feature works end-to-end on the actual device/emulator. This includes:
-  - Navigation flows (back buttons, forward navigation)
-  - User interactions (taps, swipes, gestures)
-  - Visual elements rendering correctly
-  - State changes persisting across screens
-  - **Never claim a UI feature works without running full UI automation tests on the device**
-
-### Database Migrations
-
-- Always test database schema changes
-- Provide migration paths for existing users
-- Test with both fresh installs and upgrades
-
-### State Management
-
-- Use Riverpod providers consistently
-- Avoid state pollution between tests
-- Clean up resources in dispose methods
-- Test state transitions thoroughly
-
-## Testing Strategy
-
-### Unit Tests
-- Test business logic in isolation
-- Mock external dependencies
-- Aim for high coverage of core functionality
-
-### Widget Tests
-- Test UI components independently
-- Verify user interactions
-- Check responsive behavior
-
-### Integration Tests
-- Test complete user flows
-- Run on actual emulator/device
-- Use real EPUB files when possible
-- Clean up state between tests (use tearDown)
-
-## Documentation Standards
-
-### Code Comments
-- Explain why, not what
-- Document complex algorithms
-- Note performance considerations
-- Mark technical debt with TODO comments (and address them)
-
-### Commit Messages
-- Use present tense ("fix" not "fixed")
-- Be specific about what changed
-- Reference related issues
-- Include test results when relevant
-
-### README Updates
-- Keep feature list current
-- Update installation instructions
-- Document new dependencies
-- Add examples for new features
-
-## Performance Considerations
-
-- Test with large EPUB files (20MB+)
-- Monitor memory usage during reading sessions
-- Ensure smooth 60fps during word transitions
-- Pre-tokenize chapters before playback
-- Lazy-load chapter content when possible
-
-## Security and Privacy
-
-- No analytics or tracking without explicit user consent
-- Store all data locally
-- Don't transmit book content over network
-- Follow privacy-by-design principles
-
-## Release Process
-
-1. **Version bump:**
-   - Update version in pubspec.yaml
-   - Update CHANGELOG.md
-   - Create git tag
-
-2. **Build artifacts:**
-   ```bash
-   flutter build apk --release
-   flutter build appbundle --release  # For Play Store
-   ```
-
-3. **Testing:**
-   - Test release builds on real devices
-   - Verify all features work in release mode
-   - Check performance and memory usage
-
-4. **Documentation:**
-   - Update RELEASE_NOTES
-   - Document known issues
-   - Provide migration guide if needed
-
-## Emergency Procedures
-
-### If Tests Fail
-
-1. Don't panic
-2. Read the error messages carefully
-3. Check recent changes
-4. Revert if necessary
-5. Fix incrementally with tests
-
-### If Analyzer Shows Issues
-
-1. Run `flutter analyze` to see all issues
-2. Fix errors first, then warnings, then info
-3. Run analyzer again after each fix
-4. Don't proceed until clean
-
-### If Emulator Tests Fail
-
-1. Check emulator is running and accessible
-2. Verify app is installed correctly
-3. Check for database state pollution
-4. Clean up and retry
-
-## Questions and Support
-
-- Check existing documentation first
-- Review similar code in the project
-- Ask clarifying questions before making assumptions
-- Document decisions for future reference
-
----
-
-**Remember: Quality over speed. It's better to take time and do it right than to rush and introduce bugs.**
+One commit holds one logical change, and the analyzer and the tests pass at
+every commit. Never commit keys, `android/key.properties` or keystores.
+
+### Pull requests
+
+The title uses the format of a commit summary. The description says what changed,
+why, and how it was tested, with screenshots for visible changes. CI must pass.
+
+## Releases
+
+1. Raise `version` in `pubspec.yaml` and the version on the About screen.
+2. Move the entries under "Unreleased" in `CHANGELOG.md` to the new version.
+3. Run every check above, including both device suites.
+4. Run `flutter build appbundle --release -P split-per-abi=false` for Google Play
+   or `flutter build apk --release`, and try the result on a device: the release
+   build removes unused code, which the tests do not see.
+5. Tag the commit `v<version>`.

@@ -1,9 +1,10 @@
-# Core Services
+# Services
 
-Business logic services including:
-- Word tokenizer
-- ORP (Optimal Recognition Point) calculator
-- Timing engine
-- EPUB parser service
+The way from a chapter to words on the screen:
 
-All services are platform-independent and testable without Flutter rendering.
+- `html_to_text.dart`: paragraphs of plain text from a chapter
+- `word_tokenizer.dart`: words, with the pause each one needs, using ICU
+- `word_complexity.dart`: how much longer a hard word stays
+- `timing_engine.dart`: shows the words at the chosen speed
+
+None of them needs a screen or the database.

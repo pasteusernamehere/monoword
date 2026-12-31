@@ -1,14 +1,7 @@
-# Settings Feature
+# Settings
 
-User preferences and application configuration.
-
-Settings include:
-- Default WPM and speed bounds
-- Font size and family
-- ORP highlighting toggle
-- Punctuation pause multipliers
-- Theme selection (light/dark/system)
-- Keep screen awake
-- Automatic resume
-
-All settings persisted locally using Drift database.
+- `settings_controller.dart`: all settings as one `UserSettings`, saved in the
+  database
+- `settings_screen.dart`: theme, speed, font, pauses, automatic resume,
+  orientation and keeping the screen awake
+- `about_screen.dart`: version, licence and the licences of all packages

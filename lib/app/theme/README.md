@@ -1,11 +1,10 @@
-# App Theme
+# Themes
 
-Material 3 theme configuration for light and dark modes.
+- `app_theme.dart`: the 14 themes by name, and how one is built
+- `color_schemes.dart`, `reading_themes.dart`: their colours; the named palettes
+  are the official ones of each project
+- `typography.dart`, `reading_font.dart`: text styles, and the fonts for the word
+  in the reader
 
-Defines:
-- Color schemes (custom seed colors, not default Flutter blue)
-- Typography scale optimized for reading
-- Component themes (buttons, cards, etc.)
-- Spacing and layout constants
-
-Themes are centralized here for easy customization and future rebranding.
+To add a theme, add its colour scheme and its name; the settings list and the
+theme tests pick it up.

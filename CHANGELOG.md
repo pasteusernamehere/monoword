@@ -1,0 +1,49 @@
+# Changelog
+
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
+versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Breaking
+
+- The app ID is now `com.infinitylab.monoword`. Devices treat this as a new app:
+  a copy with the old ID keeps its own books and has to be uninstalled by hand.
+
+### Added
+
+- New icon with an infinity symbol, on all platforms, with a themed version for
+  Android and light and dark splash screens. The About and licence screens show
+  it as well.
+- Books in the library show how much of them has been read.
+- Arabic is laid out from right to left.
+- Separate pauses for question marks and exclamation marks.
+
+### Fixed
+
+- Chinese, Japanese and Thai books are split into words; whole sentences were
+  shown before.
+- Speeds above 750 words per minute have an effect.
+- The pause settings, the font and the orientation apply as chosen.
+- Pauses are kept at punctuation that follows a quotation mark or bracket.
+- Text before the first heading, and text in books with unusual markup, is no
+  longer lost.
+- The position is kept when the app is closed while reading.
+- Playback stops when you leave the reader, and the screen may then turn off.
+- Bookmarks open at the right place, and Back returns to the book.
+- A failed import leaves nothing behind, and problems with shared files are
+  explained.
+- Screens fit small phones and large text.
+
+### Removed
+
+- Reading statistics.
+- Test books and test screens that shipped with the app.
+
+## [1.0.0]
+
+First version: reading EPUB books one word at a time, a library with covers,
+bookmarks, 14 themes, and importing by sharing.
+
+[Unreleased]: https://github.com/pasteusernamehere/monoword/compare/main...HEAD
+[1.0.0]: https://github.com/pasteusernamehere/monoword
