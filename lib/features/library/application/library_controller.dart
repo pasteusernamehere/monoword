@@ -46,8 +46,9 @@ class LibraryBook {
   });
 
   final String id;
+  /// Empty if the book does not name one.
   final String title;
-  final String author;
+  final String? author;
   final Uint8List? coverImageBytes; // Stored directly in DB for instant loading
 
   /// Share of the book that has been read (0 to 100), or null if unread.
@@ -72,7 +73,7 @@ class LibraryController extends Notifier<LibraryState> {
           LibraryBook(
             id: book.id.toString(),
             title: book.title,
-            author: book.author ?? 'Unknown Author',
+            author: book.author,
             coverImageBytes: book.coverImageBytes,
             progressPercent: progress?.percent,
           ),

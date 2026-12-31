@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../app/router.dart';
 import '../../../../core/storage/database.dart' show Bookmark;
+import '../../../../l10n/l10n.dart';
 import '../../../bookmarks/application/bookmark_controller.dart';
 import '../../application/epub_reader_controller.dart';
 import 'chapter_indicator.dart';
@@ -23,7 +24,7 @@ class ReaderControls extends ConsumerWidget {
       child: SafeArea(
         child: Column(
           children: [
-            _TopBar(title: state.book?.title ?? ''),
+            _TopBar(title: context.l10n.bookTitle(state.book?.title)),
             Expanded(
               child: Center(
                 child: SingleChildScrollView(

@@ -148,7 +148,7 @@ class _RsvpReaderScreenState extends ConsumerState<RsvpReaderScreen>
     if (_cover case final cover?) {
       return BookCover(
         image: cover,
-        title: reader.book?.title ?? '',
+        title: context.l10n.bookTitle(reader.book?.title),
         onStart: () => setState(() => _cover = null),
         onBack: _toLibrary,
       );

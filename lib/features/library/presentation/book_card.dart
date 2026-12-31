@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/library_controller.dart';
 
 /// Card widget displaying a book in the library grid.
@@ -40,14 +41,14 @@ class BookCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    book.title,
+                    context.l10n.bookTitle(book.title),
                     style: Theme.of(context).textTheme.titleSmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    book.author,
+                    book.author ?? context.l10n.unknownAuthor,
                     style: Theme.of(context).textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -97,7 +98,7 @@ class BookCard extends ConsumerWidget {
       builder: (context) => AlertDialog(
         title: const Text('Remove Book'),
         content: Text(
-          'Are you sure you want to remove "${book.title}" from your library?',
+          'Are you sure you want to remove "${context.l10n.bookTitle(book.title)}" from your library?',
         ),
         actions: [
           TextButton(

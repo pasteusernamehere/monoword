@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/l10n.dart';
 import '../../application/epub_reader_controller.dart';
 
 /// Enhanced chapter indicator showing book title, chapter title, and progress percentages.
@@ -19,7 +21,7 @@ class ChapterIndicator extends StatelessWidget {
 
     final currentChapter = state.currentChapterIndex;
     final chapter = book.chapters[currentChapter];
-    final chapterTitle = chapter.title ?? 'Untitled Chapter ${currentChapter + 1}';
+    final l10n = context.l10n;
 
     // Calculate percentages
     final chapterProgress = state.chapterProgress;
@@ -46,7 +48,7 @@ class ChapterIndicator extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    book.title,
+                    l10n.bookTitle(book.title),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -66,7 +68,7 @@ class ChapterIndicator extends StatelessWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    chapterTitle,
+                    l10n.chapterTitle(chapter.title, currentChapter),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/models/epub_book.dart';
+import '../../../../l10n/l10n.dart';
 
 /// Lists the chapters of a book; pops with the index of the tapped one.
 class TableOfContentsDialog extends StatelessWidget {
@@ -27,7 +28,9 @@ class TableOfContentsDialog extends StatelessWidget {
           itemBuilder: (context, index) {
             final isCurrent = index == currentIndex;
             return ListTile(
-              title: Text(chapters[index].title ?? 'Chapter ${index + 1}'),
+              title: Text(
+                context.l10n.chapterTitle(chapters[index].title, index),
+              ),
               titleTextStyle: isCurrent
                   ? Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.bold,

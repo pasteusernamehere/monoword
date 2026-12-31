@@ -76,7 +76,7 @@ class ImportController {
       storageKey = await _documentStorage.saveDocument(bytes, filename);
       await _database.insertBook(
         BooksCompanion.insert(
-          title: book.title,
+          title: book.title ?? '',
           author: Value(book.author),
           storageKey: storageKey,
           coverImageBytes: Value(book.coverImageBytes),
