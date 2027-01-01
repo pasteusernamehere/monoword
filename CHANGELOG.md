@@ -17,6 +17,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - While paused, the reader shows the progress in the chapter and the book in large
   figures with bars, and the time left in the chapter. It uses the whole space
   above the playback buttons, which are now at the bottom of the screen.
+- The buttons beside Play move by sentence instead of by three words: back to the
+  start of the sentence, then to the one before, or forward to the next.
 - A cover picture is no longer listed in the contents or counted as a chapter, and
   file names are no longer shown as chapter titles.
 - Dates, times, decimals and percentages are written as is usual in the user's
