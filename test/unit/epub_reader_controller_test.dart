@@ -45,7 +45,7 @@ void main() {
 
   EpubReaderState state() => container.read(epubReaderControllerProvider);
 
-  setUp(() {
+  setUp(() async {
     db = AppDatabase.forTesting();
     storage = InMemoryDocumentStorage();
     container = ProviderContainer(
@@ -57,6 +57,18 @@ void main() {
     addTearDown(db.close);
     addTearDown(container.dispose);
     controller = container.read(epubReaderControllerProvider.notifier);
+
+    // The tests open books 1 and 2, whose progress needs a row to belong to.
+    for (final id in [1, 2]) {
+      await db.insertBook(
+        BooksCompanion.insert(
+          id: Value(id),
+          title: 'Book $id',
+          storageKey: '$id',
+          contentHash: '$id',
+        ),
+      );
+    }
   });
 
   Future<void> setWpm(int wpm) => container

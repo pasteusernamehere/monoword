@@ -47,10 +47,12 @@ void main() {
           [
             column.read<String>('type'),
             column.read<String>('name'),
-            if (column.read<int>('pk') > 0) 'PK',
-            if (foreign.contains(column.read<String>('name'))) 'FK',
-            if (unique.contains(column.read<String>('name'))) 'UK',
-          ].join(' '),
+            [
+              if (column.read<int>('pk') > 0) 'PK',
+              if (foreign.contains(column.read<String>('name'))) 'FK',
+              if (unique.contains(column.read<String>('name'))) 'UK',
+            ].join(', '),
+          ].join(' ').trim(),
       };
     }
 
