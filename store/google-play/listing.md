@@ -21,7 +21,8 @@ READING
 • 100 to 1000 words per minute
 • Longer pauses at punctuation and paragraphs, adjustable for each kind
 • Long words and numbers stay a little longer
-• Move by words or chapters, or open the table of contents
+• Move by sentences or chapters, or open the table of contents
+• Your progress and the time left in the chapter whenever you pause
 • Bookmarks, and your position is always kept
 
 YOUR BOOKS
@@ -30,6 +31,7 @@ YOUR BOOKS
 • Chinese, Japanese and Thai are split into words; Arabic runs from right to left
 
 MADE TO SUIT YOU
+• In English, French, German and Spanish
 • 14 themes, light and dark, including Catppuccin, Dracula, Gruvbox, Nord, Rosé Pine, Solarized and Tokyo Night
 • Four font families, from 12 to 48 pt
 • Portrait, landscape or as you hold your device
@@ -60,9 +62,12 @@ them; the Project Gutenberg one carries a trademark.
 
 The repository has to be public for the privacy policy to open.
 
-## Release notes for 1.0.0
+## Release notes for 1.1.0
+
+500 characters at most.
 
 ```
-The first beta of MonoWord. Import an EPUB, choose your speed and read one word at a time.
+Now in English, French, German and Spanish.
+Move back and forward by sentence, see your progress while paused, and open the contents at the current chapter.
 Please tell us about books that do not open or look wrong, and about anything that is hard to find or use.
 ```

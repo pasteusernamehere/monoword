@@ -14,7 +14,7 @@ rest while the words come to you.
 - 100 to 1000 words per minute
 - Longer pauses at punctuation and paragraphs, adjustable for each kind
 - Long words and numbers stay a little longer
-- Move by words or chapters, or open the table of contents
+- Move by sentences or chapters, or open the table of contents
 - Bookmarks, and your position is always kept
 
 **Books**
