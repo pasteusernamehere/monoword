@@ -1,6 +1,7 @@
 import 'dart:developer' as developer;
 import 'dart:typed_data';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:drift/drift.dart' show Value;
 
@@ -59,11 +60,20 @@ class ImportController {
   /// Imports an EPUB that has already been read into memory.
   ///
   /// A failed import leaves nothing behind: the book is parsed before it is
-  /// stored, and removed again if it cannot be added to the library.
+  /// stored, and removed again if it cannot be added to the library. A file that
+  /// is in the library already, under whatever name, is not added again.
   Future<ImportResult> importBookFromBytes({
     required Uint8List bytes,
     required String filename,
   }) async {
+    final contentHash = sha256.convert(bytes).toString();
+    try {
+      final existing = await _database.getBookByContentHash(contentHash);
+      if (existing != null) return _duplicate(existing);
+    } catch (e, stackTrace) {
+      return _failure(const BookNotSaved(), e, stackTrace);
+    }
+
     final EpubBook book;
     try {
       book = await _parserService.parse(bytes);
@@ -79,13 +89,37 @@ class ImportController {
           title: book.title ?? '',
           author: Value(book.author),
           storageKey: storageKey,
+          contentHash: contentHash,
           coverImageBytes: Value(book.coverImageBytes),
         ),
       );
       return ImportResult(isSuccess: true, book: book);
     } catch (e, stackTrace) {
       if (storageKey != null) await _removeFile(storageKey);
+      // Another import of the same file may have finished in the meantime.
+      final existing = await _findBook(contentHash);
+      if (existing != null) return _duplicate(existing);
       return _failure(const BookNotSaved(), e, stackTrace);
+    }
+  }
+
+  ImportResult _duplicate(Book existing) => ImportResult(
+        isSuccess: false,
+        error: AlreadyInLibrary(existing.title),
+      );
+
+  /// The book with this content, or null if there is none or the database
+  /// fails: the caller is already handling an error.
+  Future<Book?> _findBook(String contentHash) async {
+    try {
+      return await _database.getBookByContentHash(contentHash);
+    } catch (e) {
+      developer.log(
+        'Could not look for a duplicate',
+        name: 'ImportController',
+        error: e,
+      );
+      return null;
     }
   }
 

@@ -15,6 +15,9 @@ class Books extends Table {
   TextColumn get title => text()();
   TextColumn get author => text().nullable()();
   TextColumn get storageKey => text().withLength(min: 1)();
+
+  /// SHA-256 of the file, so that the same file is not added twice.
+  TextColumn get contentHash => text().unique()();
   BlobColumn get coverImageBytes => blob().nullable()();
   DateTimeColumn get importedAt => dateTime().withDefault(currentDate)();
 }
@@ -82,6 +85,9 @@ class AppDatabase extends _$AppDatabase {
   }
 
   Future<Book?> getBook(int id) => (select(books)..where((t) => t.id.equals(id))).getSingleOrNull();
+  Future<Book?> getBookByContentHash(String hash) =>
+      (select(books)..where((t) => t.contentHash.equals(hash)))
+          .getSingleOrNull();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
   
   Future<void> deleteBook(int id) async {

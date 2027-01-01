@@ -3,6 +3,7 @@
 
   "back": "Back",
   "cancel": "Cancel",
+  "close": "Close",
   "backToLibrary": "Back to Library",
 
   "unknownTitle": "Unknown Title",
@@ -37,6 +38,8 @@
   "importErrorFileUnreadable": "Import failed. The file could not be read.",
   "importErrorInvalidBook": "Import failed. The file is damaged, protected or not an EPUB.",
   "importErrorNotSaved": "Import failed. The book could not be saved. Check that your device has free space.",
+  "importErrorDuplicate": "\"{title}\" is already in your library.",
+  "@importErrorDuplicate": {"placeholders": {"title": {"type": "String"}}},
   "shareErrorNotEpub": "Only EPUB files can be imported.",
   "shareErrorMultipleFiles": "{count, plural, one{{count} file was shared.} other{{count} files were shared.}} Please share one EPUB file at a time.",
   "@shareErrorMultipleFiles": {"placeholders": {"count": {"type": "int"}}},

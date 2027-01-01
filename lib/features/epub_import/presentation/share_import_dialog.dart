@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/l10n.dart';
+import '../application/import_error.dart';
 import '../application/share_import_controller.dart';
 import 'import_error_text.dart';
 
@@ -18,8 +19,11 @@ class ShareImportDialog extends ConsumerWidget {
     final fileName = state.pendingFile?.name;
     if (fileName == null) return const SizedBox.shrink();
 
+    // Trying again cannot help, so there is nothing left to ask.
+    final isDuplicate = state.error is AlreadyInLibrary;
+
     return AlertDialog(
-      title: Text(l10n.importBookQuestion),
+      title: isDuplicate ? null : Text(l10n.importBookQuestion),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,12 +47,14 @@ class ShareImportDialog extends ConsumerWidget {
       actions: [
         TextButton(
           onPressed: state.isImporting ? null : () => controller.cancelImport(),
-          child: Text(l10n.cancel),
+          child: Text(isDuplicate ? l10n.close : l10n.cancel),
         ),
-        FilledButton(
-          onPressed: state.isImporting ? null : () => controller.confirmImport(),
-          child: Text(l10n.import),
-        ),
+        if (!isDuplicate)
+          FilledButton(
+            onPressed:
+                state.isImporting ? null : () => controller.confirmImport(),
+            child: Text(l10n.import),
+          ),
       ],
     );
   }

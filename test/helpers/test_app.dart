@@ -137,6 +137,8 @@ class TestApp {
               epub ?? numberedBook,
               '$title.epub',
             ),
+            // Tests use the same file for several books.
+            contentHash: title,
             coverImageBytes: Value(cover),
           ),
         );

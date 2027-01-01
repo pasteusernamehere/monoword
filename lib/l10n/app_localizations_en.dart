@@ -16,6 +16,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cancel => 'Cancel';
 
   @override
+  String get close => 'Close';
+
+  @override
   String get backToLibrary => 'Back to Library';
 
   @override
@@ -90,6 +93,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get importErrorNotSaved =>
       'Import failed. The book could not be saved. Check that your device has free space.';
+
+  @override
+  String importErrorDuplicate(String title) {
+    return '\"$title\" is already in your library.';
+  }
 
   @override
   String get shareErrorNotEpub => 'Only EPUB files can be imported.';

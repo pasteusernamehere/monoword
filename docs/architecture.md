@@ -39,7 +39,8 @@ flowchart LR
     H -->|current word| I[Reader screen]
 ```
 
-1. `ImportController` stores the file under a safe name and saves the book. If
+1. `ImportController` refuses a file whose SHA-256 is already in the library.
+   Otherwise it stores the file under a safe name and saves the book. If
    any step fails, it removes what it stored.
 2. `EpubReaderController` opens the book and parses chapters when they are
    needed.
@@ -55,7 +56,7 @@ A SQLite database, `db.sqlite`, in the app's documents folder:
 
 | Table | Contents |
 |---|---|
-| `books` | title, author, cover, key of the stored file |
+| `books` | title, author, cover, key and SHA-256 of the stored file |
 | `reading_progress` | chapter, word and percentage for each book |
 | `bookmarks` | chapter and word |
 | `settings` | one row per setting |
@@ -68,6 +69,8 @@ The EPUB files are next to it.
   reader's notifier and drop the open book.
 - **The position is saved** on pause, when moving to another word or chapter, and
   when the app goes to the background.
+- **Duplicates are found by content.** Only an identical file is refused. Titles
+  are no guide: two editions or volumes can share one.
 - **The cover is a chapter.** It is shown as a picture and skipped when moving
   between chapters.
 - **Every chapter counts the same** in the progress of a book. Real lengths would

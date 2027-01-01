@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:monoword/core/platform/shared_file_receiver.dart';
 
 import '../helpers/test_app.dart';
@@ -44,6 +45,26 @@ void main() {
     expect(find.textContaining('Import failed'), findsOneWidget);
     await app.tap(find.text('Cancel'));
     expect(find.text('Import Book?'), findsNothing);
+  });
+
+  testWidgets('a book that is in the library already is not added again',
+      (tester) async {
+    final app = TestApp(tester);
+    await app.launch();
+    await share(app, book());
+    await app.tap(find.text('Import'));
+
+    await share(app, book(name: 'copy.epub'));
+    await app.tap(find.text('Import'));
+    expect(
+      find.text('"Numbered Book" is already in your library.'),
+      findsOneWidget,
+    );
+    expect(find.text('Import'), findsNothing);
+
+    await app.tap(find.text('Close'));
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(await app.run(app.db.getAllBooks), hasLength(1));
   });
 
   testWidgets('system back dismisses the dialog and the next share works',
