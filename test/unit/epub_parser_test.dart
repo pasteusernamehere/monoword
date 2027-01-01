@@ -30,6 +30,37 @@ void main() {
     expect(book.coverImageBytes, pixelPng);
   });
 
+  test('leaves out pages without text before the first one with text',
+      () async {
+    final book = await EpubParserService().parse(
+      buildEpub(
+        chapters: {
+          'Start': '<img src="cover.png"/>',
+          'Half title': '<div><img src="title.png"/></div>',
+          'One': '<p>one</p>',
+          'Map': '<img src="map.png"/>',
+          'Two': '<p>two</p>',
+        },
+      ),
+    );
+    expect(book.chapters.map((c) => c.title), ['One', 'Map', 'Two']);
+  });
+
+  test('keeps the pages of a book without any text', () async {
+    final book = await EpubParserService().parse(
+      buildEpub(chapters: {'Picture': '<img src="a.png"/>'}),
+    );
+    expect(book.chapters, hasLength(1));
+  });
+
+  test('does not use the name of a file as a title', () async {
+    final book = await EpubParserService().parse(
+      // Without a title, the parser package looks for one in the page.
+      buildEpub(chapters: {'One': '<p>one</p>', '': '<img src="map.png"/>'}),
+    );
+    expect(book.chapters.map((c) => c.title), ['One', null]);
+  });
+
   test('leaves out missing metadata and a missing cover', () async {
     final book = await parser.parse(
       buildEpub(title: ' ', author: '', chapters: {'One': '<p>1</p>'}),

@@ -47,7 +47,8 @@ class EpubChapter {
   /// HTML content of the chapter (may be null if not loaded)
   final String? htmlContent;
 
-  /// Whether this is a cover page rather than something to read.
+  /// Whether this is a cover page rather than something to read. The parser
+  /// leaves out covers without text, so this finds those with some.
   ///
   /// Only whole titles count, so that chapters such as "The Discovery" or
   /// "Undercover" are not mistaken for a cover.
@@ -56,9 +57,7 @@ class EpubChapter {
     final fileName = contentFileName.split('/').last.toLowerCase();
 
     return _coverTitle.hasMatch(name) ||
-        fileName.startsWith('cov') ||
-        // Generic wrapper pages used by some converters, e.g. "wrap0000".
-        (name.startsWith('wrap') && name.length <= 10);
+        fileName.startsWith('cov');
   }
 
   static final _coverTitle =

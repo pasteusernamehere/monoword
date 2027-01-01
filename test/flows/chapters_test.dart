@@ -174,6 +174,25 @@ void main() {
     expect(app.position, (1, 4));
   });
 
+  testWidgets('a cover picture is not in the contents', (tester) async {
+    final app = TestApp(tester);
+    await app.addBook(
+      epub: buildEpub(
+        chapters: {
+          'Text/oeb_cover_r1': '<img src="cover.png"/>',
+          'One': '<p>one</p>',
+          'Two': '<p>two</p>',
+        },
+      ),
+    );
+    await app.launch();
+    await app.tap(find.text('Numbered Book'));
+    expect(find.text('1 of 2 in the contents'), findsOneWidget);
+    await app.tap(find.text('1 of 2 in the contents'));
+    expect(find.text('Table of Contents'), findsOneWidget);
+    expect(find.textContaining('cover'), findsNothing);
+  });
+
   testWidgets('reading starts after the cover, which is skipped both ways',
       (tester) async {
     final app = TestApp(tester);
