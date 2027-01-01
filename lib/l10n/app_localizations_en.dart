@@ -140,26 +140,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get nextChapter => 'Next chapter';
 
   @override
-  String backWords(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Back $count words',
-      one: 'Back $count word',
-    );
-    return '$_temp0';
-  }
+  String get previousSentence => 'Previous sentence';
 
   @override
-  String forwardWords(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Forward $count words',
-      one: 'Forward $count word',
-    );
-    return '$_temp0';
-  }
+  String get nextSentence => 'Next sentence';
 
   @override
   String get play => 'Play';

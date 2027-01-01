@@ -144,14 +144,25 @@ void main() {
   });
 
   group('position', () {
-    testWidgets('rewind and forward move three words', (tester) async {
+    testWidgets('moves back and forward by sentence', (tester) async {
       final app = TestApp(tester);
-      await app.openReader(word: 10);
-      await app.tap(find.byTooltip('Forward 3 words'));
-      expect(find.text('c1w13'), findsOneWidget);
-      await app.tap(find.byTooltip('Back 3 words'));
-      await app.tap(find.byTooltip('Back 3 words'));
-      expect(find.text('c1w7'), findsOneWidget);
+      await app.addBook(
+        epub: buildEpub(
+          chapters: {'A': '<p>One two. Three four five. Six seven.</p>'},
+        ),
+        chapter: 0,
+        word: 3,
+      );
+      await app.launch();
+      await app.tap(find.text('Numbered Book'));
+      expect(find.text('four'), findsOneWidget);
+
+      await app.tap(find.byTooltip('Next sentence'));
+      expect(find.text('Six'), findsOneWidget);
+      await app.tap(find.byTooltip('Previous sentence'));
+      expect(find.text('Three'), findsOneWidget);
+      await app.tap(find.byTooltip('Previous sentence'));
+      expect(find.text('One'), findsOneWidget);
     });
 
     testWidgets('is restored after leaving and after a restart',
@@ -268,7 +279,7 @@ void main() {
     await app.launch();
     await app.tap(find.text('Numbered Book'));
     await app.tap(find.byTooltip('Next chapter'));
-    for (final control in ['Play', 'Forward 3 words', 'Back 3 words']) {
+    for (final control in ['Play', 'Next sentence', 'Previous sentence']) {
       await app.tap(find.byTooltip(control));
     }
     expect(app.reader.isReading, isFalse);

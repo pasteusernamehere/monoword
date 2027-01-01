@@ -315,17 +315,17 @@ abstract class AppLocalizations {
   /// **'Next chapter'**
   String get nextChapter;
 
-  /// No description provided for @backWords.
+  /// No description provided for @previousSentence.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Back {count} word} other{Back {count} words}}'**
-  String backWords(int count);
+  /// **'Previous sentence'**
+  String get previousSentence;
 
-  /// No description provided for @forwardWords.
+  /// No description provided for @nextSentence.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, one{Forward {count} word} other{Forward {count} words}}'**
-  String forwardWords(int count);
+  /// **'Next sentence'**
+  String get nextSentence;
 
   /// No description provided for @play.
   ///

@@ -132,4 +132,41 @@ void main() {
     expect(WordTokenizer.tokenize(text), hasLength(200000));
     expect(watch.elapsed, lessThan(const Duration(seconds: 5)));
   });
+
+  group('sentences', () {
+    List<String> starts(String text, LanguageProfile language) => [
+          for (final word in WordTokenizer.tokenize(text, language))
+            if (word.isSentenceStart) word.text,
+        ];
+
+    const en = LanguageProfile.english;
+    for (final (name, language, text, expected) in [
+      ('start after an end mark', en, 'One two. Three? Go! Yes: one; two.',
+          ['One', 'Three?', 'Go!', 'Yes:']),
+      ('start with a paragraph', en, 'The Title\n\nOne two', ['The', 'One']),
+      ('go on after a title', en, 'He met Mr. Smith (Mrs. Jones). Then left.',
+          ['He', 'Then']),
+      ('go on after a title in capitals', en, 'SEE DR. WHO. NOW.',
+          ['SEE', 'NOW.']),
+      ('go on after initials', en, 'By J. R. R. Tolkien and C.S. Lewis. Both.',
+          ['By', 'Both.']),
+      ('end after the word I', en, 'It was I. Nobody knew.', ['It', 'Nobody']),
+      ('go on in lower case', en, '“Stop!” he cried. “Why?” Well… maybe.',
+          ['“Stop!”', '“Why?”', 'Well…']),
+      ('can start with a number', en, 'It ended. 1984 came.', ['It', '1984']),
+      ('German', LanguageProfile.german,
+          'Hr. Braun kam, z. B. Montag. Dann ging er.', ['Hr.', 'Dann']),
+      ('French', LanguageProfile.french,
+          '« Oui ! » dit M. Dupont à Mme. Roy. Il part.', ['« Oui ! »', 'Il']),
+      ('Spanish', LanguageProfile.spanish,
+          'Vino el Sr. García. ¿Quién? Nadie.', ['Vino', '¿Quién?', 'Nadie.']),
+      ('Italian', LanguageProfile.italian, 'Ecco il Sig. Rossi. Poi parte.',
+          ['Ecco', 'Poi']),
+      ('Portuguese', LanguageProfile.portuguese,
+          'Chegou o Sr. Silva. Depois saiu.', ['Chegou', 'Depois']),
+      ('Arabic', LanguageProfile.arabic, 'من هذا؟ هذا أبي.', ['من', 'هذا']),
+    ]) {
+      test(name, () => expect(starts(text, language), expected));
+    }
+  });
 }

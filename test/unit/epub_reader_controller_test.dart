@@ -184,20 +184,105 @@ void main() {
   });
 
   group('navigation', () {
-    test('rewind and forward clamp to the chapter', () async {
-      await controller.loadBook(book(['<p>a b c d</p>']), databaseBookId: 1);
-      await controller.forwardWords(2);
+    /// Taps until the position no longer changes, and returns every stop.
+    Future<List<int>> stops(Future<void> Function() move) async {
+      final result = <int>[];
+      while (true) {
+        final before = state().currentWordIndex;
+        await move();
+        if (state().currentWordIndex == before) return result;
+        result.add(state().currentWordIndex);
+      }
+    }
+
+    test('back goes to the start of the sentence, then to the one before',
+        () async {
+      await controller.loadBook(
+        book(['<p>One two. Three four five. Six seven.</p>']),
+        databaseBookId: 1,
+      );
+      await controller.seekToWord(4);
+      await controller.previousSentence();
       expect(state().currentWordIndex, 2);
-      await controller.forwardWords(50);
-      expect(state().currentWordIndex, 3);
-      await controller.rewindWords(50);
+      await controller.previousSentence();
       expect(state().currentWordIndex, 0);
+      await controller.previousSentence();
+      expect(state().currentWordIndex, 0);
+    });
+
+    test('back from the last word of a sentence stays in that sentence',
+        () async {
+      await controller.loadBook(
+        book(['<p>One two. Three four.</p>']),
+        databaseBookId: 1,
+      );
+      await controller.seekToWord(3);
+      await controller.previousSentence();
+      expect(state().currentWordIndex, 2);
+    });
+
+    test('forward goes to the next sentence, and at the end to the last word',
+        () async {
+      await controller.loadBook(
+        book(['<p>One two. Three four five. Six seven.</p>']),
+        databaseBookId: 1,
+      );
+      await controller.seekToWord(1);
+      expect(await stops(controller.nextSentence), [2, 5, 6]);
+    });
+
+    test('sentences end at any end mark, also inside quotes', () async {
+      await controller.loadBook(
+        book(['<p>“Go now!” Why, then? So… Yes: one; two.</p>']),
+        databaseBookId: 1,
+      );
+      expect(await stops(controller.nextSentence), [2, 4, 5, 7]);
+      expect(await stops(controller.previousSentence), [5, 4, 2, 0]);
+    });
+
+    test('a paragraph without an end mark is a sentence', () async {
+      await controller.loadBook(
+        book(['<h1>The Title</h1><p>One two.</p>']),
+        databaseBookId: 1,
+      );
+      expect(await stops(controller.nextSentence), [2, 3]);
+      expect(await stops(controller.previousSentence), [2, 0]);
+    });
+
+    test('sentences are found in text without spaces', () async {
+      await controller.loadBook(
+        book(['<p>我今天很高兴。你好吗？</p>']),
+        databaseBookId: 1,
+      );
+      await controller.nextSentence();
+      final second = state().currentWordIndex;
+      expect(words().take(second).join(), '我今天很高兴。');
+    });
+
+    test('moving by sentence does not stop after a title', () async {
+      await controller.loadBook(
+        book(['<p>He met Mr. Smith. Then he left.</p>']),
+        databaseBookId: 1,
+      );
+      expect(await stops(controller.nextSentence), [4, 6]);
+      expect(await stops(controller.previousSentence), [4, 0]);
+    });
+
+    test('moving by sentence saves the position', () async {
+      await controller.loadBook(
+        book(['<p>One two. Three four.</p>']),
+        databaseBookId: 1,
+      );
+      await controller.nextSentence();
+      expect((await db.getProgress(1))!.wordIndex, 2);
+      await controller.previousSentence();
+      expect((await db.getProgress(1))!.wordIndex, 0);
     });
 
     test('controls do nothing in an empty chapter', () async {
       await controller.loadBook(book(['<img src="a.png"/>']), databaseBookId: 1);
-      await controller.rewindWords(3);
-      await controller.forwardWords(3);
+      await controller.previousSentence();
+      await controller.nextSentence();
       controller.startReading();
       expect(state().currentWordIndex, 0);
       expect(state().isReading, isFalse);

@@ -13,7 +13,7 @@ void main() {
     expect(find.text('Livre'), findsOneWidget);
     // French puts a special space before the sign.
     expect(find.textContaining(RegExp(r'^50\s%$')), findsOneWidget);
-    expect(find.byTooltip('Avancer de 3 mots'), findsOneWidget);
+    expect(find.byTooltip('Phrase suivante'), findsOneWidget);
 
     await app.tap(find.byTooltip('Paramètres'));
     expect(find.text('24,0 pt'), findsOneWidget);
