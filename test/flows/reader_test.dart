@@ -211,7 +211,16 @@ void main() {
       app.storage.files.clear();
       await app.launch();
       await app.tap(find.text('Numbered Book'));
-      await expectError(app, 'Could not load EPUB file');
+      await expectError(app, 'The file of this book is missing.');
+    });
+
+    testWidgets('because it is no longer in the library', (tester) async {
+      final app = TestApp(tester);
+      final id = await app.addBook();
+      await app.launch();
+      await app.run(() => app.db.deleteBook(id));
+      await app.tap(find.text('Numbered Book'));
+      await expectError(app, 'not in the library');
     });
 
     testWidgets('because its file is damaged', (tester) async {
@@ -219,7 +228,7 @@ void main() {
       await app.addBook(epub: Uint8List(8));
       await app.launch();
       await app.tap(find.text('Numbered Book'));
-      await expectError(app, 'Failed to parse EPUB');
+      await expectError(app, 'could not be read');
     });
   });
 

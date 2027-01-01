@@ -27,7 +27,6 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
     'title',
     aliasedName,
     false,
-    additionalChecks: GeneratedColumn.checkTextLength(minTextLength: 1),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
@@ -181,6 +180,9 @@ class $BooksTable extends Books with TableInfo<$BooksTable, Book> {
 
 class Book extends DataClass implements Insertable<Book> {
   final int id;
+
+  /// Empty if the book does not name one, so that the screens can say so in
+  /// the user's language.
   final String title;
   final String? author;
   final String storageKey;

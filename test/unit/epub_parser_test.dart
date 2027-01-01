@@ -30,11 +30,11 @@ void main() {
     expect(book.coverImageBytes, pixelPng);
   });
 
-  test('fills in for missing metadata and a missing cover', () async {
+  test('leaves out missing metadata and a missing cover', () async {
     final book = await parser.parse(
       buildEpub(title: ' ', author: '', chapters: {'One': '<p>1</p>'}),
     );
-    expect((book.title, book.author), ('Unknown Title', 'Unknown Author'));
+    expect((book.title, book.author), (null, null));
     expect(book.coverImageBytes, isNull);
   });
 

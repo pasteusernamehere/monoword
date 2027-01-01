@@ -1,6 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
+
 /// Shows the published privacy policy, which ships with the app because the
 /// app cannot go online.
 class PrivacyPolicyScreen extends StatefulWidget {
@@ -11,19 +13,37 @@ class PrivacyPolicyScreen extends StatefulWidget {
 }
 
 class _PrivacyPolicyScreenState extends State<PrivacyPolicyScreen> {
-  // A cached future would never complete in the next widget test.
-  final _policy =
-      rootBundle.loadString('docs/PRIVACY_POLICY.md', cache: false);
+  late Future<String> _policy;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _policy = _load(Localizations.localeOf(context).languageCode);
+  }
+
+  /// The policy in [language], or in English if it was not translated.
+  Future<String> _load(String language) async {
+    // A cached future would never complete in the next widget test.
+    try {
+      return await rootBundle.loadString(
+        'docs/PRIVACY_POLICY.$language.md',
+        cache: false,
+      );
+    } on FlutterError {
+      return rootBundle.loadString('docs/PRIVACY_POLICY.md', cache: false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Privacy policy'),
+        title: Text(l10n.privacyPolicy),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Back',
+          tooltip: l10n.back,
         ),
       ),
       body: FutureBuilder(

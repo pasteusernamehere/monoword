@@ -17,14 +17,14 @@ class EpubParserService {
       final languages = book.schema?.package?.metadata?.languages ?? const [];
 
       return models.EpubBook(
-        title: _orDefault(book.title, 'Unknown Title'),
-        author: _orDefault(book.author, 'Unknown Author'),
+        title: _orNull(book.title),
+        author: _orNull(book.author),
         language: languages.firstOrNull,
         coverImageBytes: await _readCover(book),
         chapters: _flatten(book.getChapters())
             .map(
               (chapter) => models.EpubChapter(
-                title: chapter.title ?? 'Chapter',
+                title: _orNull(chapter.title),
                 contentFileName: chapter.contentFileName ?? '',
               ),
             )
@@ -80,6 +80,6 @@ class EpubParserService {
     }
   }
 
-  String _orDefault(String? value, String fallback) =>
-      value == null || value.trim().isEmpty ? fallback : value;
+  String? _orNull(String? value) =>
+      value == null || value.trim().isEmpty ? null : value;
 }

@@ -45,6 +45,14 @@ bookmarks of the book: tap one to go there, or delete it.
 | Keep Screen Awake | The screen stays on while words are playing |
 | Reset to Defaults | Restores all settings; your books stay |
 
+## Language
+
+MonoWord is available in English, French, German and Spanish, and follows the
+language of your device. To choose another one only for MonoWord, open the
+settings of your device: on Android 13 and later **System > Languages > App
+languages**, on iOS **MonoWord > Language**. The names can differ between
+devices. The language of your books does not matter.
+
 ## If something goes wrong
 
 - **A book cannot be imported.** The file is damaged, protected, or not an EPUB

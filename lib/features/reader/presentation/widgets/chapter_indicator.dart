@@ -1,4 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../l10n/l10n.dart';
 import '../../application/epub_reader_controller.dart';
 
 /// Enhanced chapter indicator showing book title, chapter title, and progress percentages.
@@ -19,11 +21,7 @@ class ChapterIndicator extends StatelessWidget {
 
     final currentChapter = state.currentChapterIndex;
     final chapter = book.chapters[currentChapter];
-    final chapterTitle = chapter.title ?? 'Untitled Chapter ${currentChapter + 1}';
-
-    // Calculate percentages
-    final chapterProgress = state.chapterProgress;
-    final bookProgress = state.bookProgress;
+    final l10n = context.l10n;
 
     return InkWell(
       onTap: onTap,
@@ -46,7 +44,7 @@ class ChapterIndicator extends StatelessWidget {
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
-                    book.title,
+                    l10n.bookTitle(book.title),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -66,7 +64,7 @@ class ChapterIndicator extends StatelessWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
-                    chapterTitle,
+                    l10n.chapterTitle(chapter.title, currentChapter),
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.bold,
                     ),
@@ -84,9 +82,11 @@ class ChapterIndicator extends StatelessWidget {
               children: [
                 Icon(Icons.timeline, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
-                Text(
-                  'Chapter: ${chapterProgress.toStringAsFixed(0)}%',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Flexible(
+                  child: Text(
+                    l10n.chapterProgress(state.chapterProgress / 100),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
               ],
             ),
@@ -98,9 +98,11 @@ class ChapterIndicator extends StatelessWidget {
               children: [
                 Icon(Icons.trending_up, size: 16, color: Theme.of(context).colorScheme.onSurfaceVariant),
                 const SizedBox(width: 6),
-                Text(
-                  'Book: ${bookProgress.toStringAsFixed(0)}%',
-                  style: Theme.of(context).textTheme.bodyMedium,
+                Flexible(
+                  child: Text(
+                    l10n.bookProgress(state.bookProgress / 100),
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ),
               ],
             ),

@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../l10n/l10n.dart';
+
 /// Shown instead of the reader when a book cannot be opened.
 class BookError extends StatelessWidget {
   const BookError({super.key, required this.message, required this.onBack});
@@ -24,7 +26,7 @@ class BookError extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                'Could not open this book',
+                context.l10n.openErrorTitle,
                 style: theme.textTheme.titleLarge,
                 textAlign: TextAlign.center,
               ),
@@ -39,7 +41,7 @@ class BookError extends StatelessWidget {
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: onBack,
-                child: const Text('Back to Library'),
+                child: Text(context.l10n.backToLibrary),
               ),
             ],
           ),

@@ -10,6 +10,7 @@ import 'app/router.dart';
 import 'app/theme/app_theme.dart';
 import 'features/settings/application/settings_controller.dart';
 import 'features/epub_import/presentation/share_import_listener.dart';
+import 'l10n/l10n.dart';
 
 /// Keeps the router, and with it the current screen, across rebuilds.
 final routerProvider = Provider<GoRouter>((ref) => createRouter());
@@ -64,6 +65,9 @@ class MonoWordApp extends ConsumerWidget {
 
     return MaterialApp.router(
       title: 'MonoWord',
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      localeListResolutionCallback: resolveLocale,
       theme: AppTheme.named(settings.themeMode, Brightness.light),
       darkTheme: AppTheme.named(settings.themeMode, Brightness.dark),
       routerConfig: router,

@@ -29,6 +29,10 @@ rest while the words come to you.
 - Four font families, from 12 to 48 pt
 - Portrait, landscape or as the device is held
 
+**Languages**
+- English, French, German and Spanish, following your device
+- Books can be in a different language from the app
+
 **Privacy**
 - No accounts, analytics or ads
 - The Android app has no internet permission

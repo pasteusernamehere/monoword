@@ -10,11 +10,11 @@ class EpubBook {
     required this.chapters,
   });
 
-  /// Book title
-  final String title;
+  /// Book title, or null if the book does not name one
+  final String? title;
 
-  /// Author name(s)
-  final String author;
+  /// Author name(s), or null if the book does not name any
+  final String? author;
 
   /// BCP-47 language tag declared by the book (optional)
   final String? language;
@@ -38,7 +38,7 @@ class EpubChapter {
     this.htmlContent,
   });
 
-  /// Chapter title
+  /// Chapter title, or null if the book does not name one
   final String? title;
 
   /// Filename of the HTML content within the EPUB

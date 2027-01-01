@@ -10,7 +10,9 @@ part 'database.g.dart';
 /// Books table: Stores metadata and storage keys for imported EPUBs
 class Books extends Table {
   IntColumn get id => integer().autoIncrement()();
-  TextColumn get title => text().withLength(min: 1)();
+  /// Empty if the book does not name one, so that the screens can say so in
+  /// the user's language.
+  TextColumn get title => text()();
   TextColumn get author => text().nullable()();
   TextColumn get storageKey => text().withLength(min: 1)();
   BlobColumn get coverImageBytes => blob().nullable()();

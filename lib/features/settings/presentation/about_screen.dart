@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../app/version.dart';
+import '../../../l10n/l10n.dart';
 
 /// About screen displaying app information and open source licenses.
 class AboutScreen extends StatelessWidget {
@@ -10,13 +11,14 @@ class AboutScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('About MonoWord'),
+        title: Text(l10n.aboutMonoWord),
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Back',
+          tooltip: l10n.back,
         ),
       ),
       body: ListView(
@@ -37,7 +39,7 @@ class AboutScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Version $appVersion',
+                  l10n.version(appVersion),
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         color: Theme.of(context).colorScheme.onSurfaceVariant,
                       ),
@@ -55,14 +57,14 @@ class AboutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'About This App',
+                    l10n.aboutThisApp,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'MonoWord is a polished, offline-first RSVP (Rapid Serial Visual Presentation) speed reading application with EPUB support.',
+                    l10n.appDescription,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -79,21 +81,21 @@ class AboutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Privacy',
+                    l10n.privacy,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'MonoWord collects no data and works offline.',
+                    l10n.privacySummary,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: () => context.pushNamed(RouteNames.privacyPolicy),
                     icon: const Icon(Icons.privacy_tip_outlined),
-                    label: const Text('Read Privacy Policy'),
+                    label: Text(l10n.readPrivacyPolicy),
                   ),
                 ],
               ),
@@ -109,14 +111,14 @@ class AboutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Copyright',
+                    l10n.copyright,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Scott Morton\nIndependent Developer',
+                    'Scott Morton\n${l10n.independentDeveloper}',
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                 ],
@@ -133,14 +135,14 @@ class AboutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'License',
+                    l10n.license,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'MIT License\n\nCopyright (c) 2026 Scott Morton\nProject Repository: https://github.com/pasteusernamehere/monoword\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.',
+                    _mitLicense,
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
                           fontSize: 12,
                         ),
@@ -159,21 +161,21 @@ class AboutScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Open Source Licenses',
+                    l10n.openSourceLicenses,
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'This software uses third-party open source components. View the licenses below for details.',
+                    l10n.openSourceLicensesHint,
                     style: Theme.of(context).textTheme.bodyMedium,
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: () => _showLicenses(context),
                     icon: const Icon(Icons.description_outlined),
-                    label: const Text('View Open Source Licenses'),
+                    label: Text(l10n.viewOpenSourceLicenses),
                   ),
                 ],
               ),
@@ -185,13 +187,13 @@ class AboutScreen extends StatelessWidget {
   }
 
   void _showLicenses(BuildContext context) {
+    final l10n = context.l10n;
     showLicensePage(
       context: context,
       applicationName: 'MonoWord',
       applicationVersion: appVersion,
-      applicationLegalese: 'Scott Morton\nIndependent Developer\n\n'
-          'This software uses third-party open source components.\n'
-          'See licenses below for details.',
+      applicationLegalese: 'Scott Morton\n${l10n.independentDeveloper}\n\n'
+          '${l10n.openSourceLicensesHint}',
       applicationIcon: const Padding(
         padding: EdgeInsets.all(8),
         child: _AppIcon(size: 72),
@@ -217,3 +219,7 @@ class _AppIcon extends StatelessWidget {
     );
   }
 }
+
+/// Not translated: only the original text is binding.
+const _mitLicense =
+    'MIT License\n\nCopyright (c) 2026 Scott Morton\nProject Repository: https://github.com/pasteusernamehere/monoword\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n\nTHE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.';

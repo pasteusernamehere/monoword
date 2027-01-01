@@ -48,6 +48,25 @@ void main() {
     expect(find.text('Covered Book'), findsOneWidget);
   });
 
+  testWidgets('a book without title and author has stand-ins',
+      (tester) async {
+    final app = TestApp(tester);
+    app.picker.file = PickedFile(
+      name: 'nameless.epub',
+      bytes: buildEpub(title: ' ', author: '', chapters: {'One': '<p>word</p>'}),
+    );
+    await app.launch();
+    await app.tap(find.text('Import Book'));
+    expect(find.text('Unknown Author'), findsOneWidget);
+    // Only the screen says so: the text depends on the language.
+    final book = (await app.run(app.db.getAllBooks)).single;
+    expect((book.title, book.author), ('', null));
+
+    await app.tap(find.text('Unknown Title'));
+    expect(find.text('One'), findsOneWidget);
+    expect(find.text('Unknown Title'), findsWidgets);
+  });
+
   testWidgets('a book without a cover shows a placeholder', (tester) async {
     final app = TestApp(tester);
     await app.addBook();
@@ -120,5 +139,7 @@ void main() {
     await app.run(() => app.db.customStatement('DROP TABLE books'));
     await app.launch();
     expect(find.text('Error loading library'), findsOneWidget);
+    expect(find.textContaining('could not be read'), findsOneWidget);
+    expect(find.textContaining('SqliteException'), findsNothing);
   });
 }

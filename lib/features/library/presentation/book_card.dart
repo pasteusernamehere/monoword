@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/library_controller.dart';
 
 /// Card widget displaying a book in the library grid.
@@ -12,6 +13,7 @@ class BookCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
     return Card(
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -30,7 +32,7 @@ class BookCard extends ConsumerWidget {
             if (book.progressPercent case final percent?)
               LinearProgressIndicator(
                 value: percent / 100,
-                semanticsLabel: 'Reading progress',
+                semanticsLabel: l10n.readingProgress,
               ),
 
             // Takes the height it needs; the cover gets the rest.
@@ -40,14 +42,14 @@ class BookCard extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    book.title,
+                    l10n.bookTitle(book.title),
                     style: Theme.of(context).textTheme.titleSmall,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    book.author,
+                    book.author ?? l10n.unknownAuthor,
                     style: Theme.of(context).textTheme.bodySmall,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
@@ -80,12 +82,13 @@ class BookCard extends ConsumerWidget {
   }
 
   Future<void> _showOptions(BuildContext context, WidgetRef ref) async {
+    final l10n = context.l10n;
     final remove = await showModalBottomSheet<bool>(
       context: context,
       builder: (context) => SafeArea(
         child: ListTile(
           leading: const Icon(Icons.delete),
-          title: const Text('Remove from Library'),
+          title: Text(l10n.removeFromLibrary),
           onTap: () => Navigator.of(context).pop(true),
         ),
       ),
@@ -95,18 +98,18 @@ class BookCard extends ConsumerWidget {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Remove Book'),
+        title: Text(l10n.removeBook),
         content: Text(
-          'Are you sure you want to remove "${book.title}" from your library?',
+          l10n.removeBookQuestion(l10n.bookTitle(book.title)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l10n.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('Remove'),
+            child: Text(l10n.remove),
           ),
         ],
       ),

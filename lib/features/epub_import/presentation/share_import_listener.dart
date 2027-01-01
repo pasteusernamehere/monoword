@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../l10n/l10n.dart';
 import '../application/share_import_controller.dart';
+import 'import_error_text.dart';
 import 'share_import_dialog.dart';
 
 /// Shows the import dialog, or an error, when a file is shared into the app.
@@ -52,7 +54,7 @@ class _ShareImportListenerState extends ConsumerState<ShareImportListener> {
       if (error != null) {
         widget.messengerKey.currentState
           ?..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(error)));
+          ..showSnackBar(SnackBar(content: Text(error.text(context.l10n))));
       }
     } else if (_dialog == null && navigator != null) {
       final dialog = DialogRoute<void>(

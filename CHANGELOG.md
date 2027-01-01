@@ -5,6 +5,19 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- The app is available in French, German and Spanish as well as English. It
+  follows the language of the device, or the one chosen for it in the settings of
+  Android 13 and later or iOS.
+
+### Changed
+
+- Dates, times, decimals and percentages are written as is usual in the user's
+  language and country. American dates have the month first.
+- Messages about failed imports and unreadable books say what to do instead of
+  showing technical details.
+
 ## [1.0.0] - 2026-12-31
 
 The first release: reading EPUB books one word at a time, a library with covers,

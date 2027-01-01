@@ -20,6 +20,9 @@ void main() {
 
   testWidgets('a book and the position in it survive a restart',
       (tester) async {
+    // The test looks for text, whatever the language of the device.
+    tester.platformDispatcher.localesTestValue = [const Locale('en', 'US')];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     final title = 'Device Test ${DateTime.now().millisecondsSinceEpoch}';
     final picker = FakeDocumentPicker()
       ..file = PickedFile(

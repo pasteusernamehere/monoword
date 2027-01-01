@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monoword/l10n/l10n.dart';
 
 import '../helpers/epub_builder.dart';
 import '../helpers/test_app.dart';
@@ -12,9 +13,15 @@ void main() {
     'a tablet': Size(1024, 1366),
   };
 
-  for (final MapEntry(key: name, value: size) in sizes.entries) {
-    testWidgets('every screen fits $name with large text', (tester) async {
-      final app = TestApp(tester);
+  for (final (name, size, locale) in [
+    for (final MapEntry(key: name, value: size) in sizes.entries)
+      for (final locale in AppLocalizations.supportedLocales)
+        (name, size, locale),
+  ]) {
+    testWidgets('every screen fits $name with large text in "$locale"',
+        (tester) async {
+      final l10n = lookupAppLocalizations(locale);
+      final app = TestApp(tester, locale: locale);
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = size;
       tester.platformDispatcher.textScaleFactorTestValue = 1.6;
@@ -24,8 +31,20 @@ void main() {
       await app.addBook(title: title, cover: pixelPng);
       await app.addBook(title: 'Second', chapter: 1);
       await app.launch();
-      await app.tap(find.byTooltip('Settings'));
-      for (final link in ['About MonoWord', 'Read Privacy Policy']) {
+      await app.tap(find.byTooltip(l10n.settings));
+      for (final section in [l10n.pauseMultipliers, l10n.pauseParagraph]) {
+        await tester.scrollUntilVisible(
+          find.text(section),
+          200,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.ensureVisible(find.text(section));
+        await app.settle();
+        if (section == l10n.pauseMultipliers) {
+          await app.tap(find.text(section));
+        }
+      }
+      for (final link in [l10n.aboutMonoWord, l10n.readPrivacyPolicy]) {
         await tester.scrollUntilVisible(
           find.text(link),
           200,
@@ -35,22 +54,22 @@ void main() {
         await app.settle();
         await app.tap(find.text(link));
       }
-      expect(find.textContaining('collects no data'), findsOneWidget);
-      await app.tap(find.byTooltip('Back'));
-      await app.tap(find.byTooltip('Back'));
-      await app.tap(find.byTooltip('Back'));
+      expect(find.text(l10n.privacyPolicy), findsOneWidget);
+      await app.tap(find.byTooltip(l10n.back));
+      await app.tap(find.byTooltip(l10n.back));
+      await app.tap(find.byTooltip(l10n.back));
       await tester.ensureVisible(find.text(title));
       await app.settle();
       await app.tap(find.text(title));
-      await app.tap(find.text('Start Reading'));
-      await app.tap(find.byTooltip('Table of Contents'));
-      await app.tap(find.text('Cancel'));
-      await app.tap(find.byTooltip('Add Bookmark'));
-      await app.tap(find.byTooltip('View Bookmarks'));
-      await app.tap(find.byTooltip('Back'));
-      await app.tap(find.byTooltip('Settings'));
-      await app.tap(find.byTooltip('Back'));
-      expect(find.byTooltip('Play'), findsOneWidget);
+      await app.tap(find.text(l10n.startReading));
+      await app.tap(find.byTooltip(l10n.tableOfContents));
+      await app.tap(find.text(l10n.cancel));
+      await app.tap(find.byTooltip(l10n.addBookmark));
+      await app.tap(find.byTooltip(l10n.viewBookmarks));
+      await app.tap(find.byTooltip(l10n.back));
+      await app.tap(find.byTooltip(l10n.settings));
+      await app.tap(find.byTooltip(l10n.back));
+      expect(find.byTooltip(l10n.play), findsOneWidget);
     });
   }
 }
