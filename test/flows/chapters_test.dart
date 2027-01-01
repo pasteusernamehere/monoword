@@ -45,7 +45,7 @@ void main() {
     await app.tap(find.byTooltip('Back'));
     await app.addBook(title: 'Last', chapter: TestApp.chapterCount - 1);
     await app.launch();
-    await app.tap(find.text('Last'));
+    await app.openBook('Last');
     expect(enabled(tester, 'Previous chapter'), isTrue);
     expect(enabled(tester, 'Next chapter'), isFalse);
   });
@@ -86,7 +86,7 @@ void main() {
         status.bottom,
         closeTo(tester.getRect(find.byTooltip('Play')).top, 24),
       );
-      expect(status.width, greaterThan(screen.width * 0.9));
+      expect(status.width, closeTo(screen.width - 32, 1));
     });
 
     testWidgets('fits a phone on its side without scrolling', (tester) async {
@@ -113,7 +113,7 @@ void main() {
         epub: buildEpub(chapters: {'One': '<p>${'cat ' * 600}</p>'}),
       );
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       // 600 short words at 300 words per minute.
       expect(
         find.text('About 2 minutes left in this chapter'),
@@ -179,7 +179,7 @@ void main() {
     await app.launch();
 
     for (final index in [0, 40, 59]) {
-      await app.tap(find.text('Book $index'));
+      await app.openBook('Book $index');
       await app.tap(find.byTooltip('Table of Contents'));
 
       final row = find.widgetWithText(ListTile, title(index));
@@ -225,7 +225,7 @@ void main() {
       ),
     );
     await app.launch();
-    await app.tap(find.text('Numbered Book'));
+    await app.openBook('Numbered Book');
     expect(find.text('1 of 2 in the contents'), findsOneWidget);
     await app.tap(find.text('1 of 2 in the contents'));
     expect(find.text('Table of Contents'), findsOneWidget);
@@ -245,7 +245,7 @@ void main() {
       ),
     );
     await app.launch();
-    await app.tap(find.text('Numbered Book'));
+    await app.openBook('Numbered Book');
     expect(find.text('contents'), findsOneWidget);
     expect(enabled(tester, 'Previous chapter'), isFalse);
     await app.tap(find.byTooltip('Next chapter'));

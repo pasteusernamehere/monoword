@@ -62,7 +62,7 @@ void main() {
     final book = (await app.run(app.db.getAllBooks)).single;
     expect((book.title, book.author), ('', null));
 
-    await app.tap(find.text('Unknown Title'));
+    await app.openBook('Unknown Title');
     expect(find.text('One'), findsOneWidget);
     expect(find.text('Unknown Title'), findsWidgets);
   });
@@ -114,7 +114,7 @@ void main() {
     await app.launch();
     expect(progress(tester), isNull, reason: 'the book is unread');
 
-    await app.tap(find.text('Numbered Book'));
+    await app.openBook('Numbered Book');
     for (var i = 0; i < 4; i++) {
       await app.tap(find.byTooltip('Next chapter'));
     }
@@ -133,6 +133,7 @@ void main() {
     await app.launch();
 
     Future<void> remove(String answer) async {
+      await app.showBook('Numbered Book');
       await tester.longPress(find.text('Numbered Book'));
       await app.settle();
       await app.tap(find.text('Remove from Library'));

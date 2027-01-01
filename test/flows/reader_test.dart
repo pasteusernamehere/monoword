@@ -154,7 +154,7 @@ void main() {
         word: 3,
       );
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       expect(find.text('four'), findsOneWidget);
 
       await app.tap(find.byTooltip('Next sentence'));
@@ -175,11 +175,11 @@ void main() {
       expect(position.$2, greaterThan(10));
 
       await app.tap(find.byTooltip('Back'));
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       expect(app.position, position);
 
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       expect(app.position, position);
       expect(find.text('c1w${position.$2}'), findsOneWidget);
     });
@@ -190,19 +190,19 @@ void main() {
       final app = TestApp(tester);
       await app.addBook(cover: pixelPng);
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       expect(find.text('Start Reading'), findsOneWidget);
 
       await app.tap(find.byTooltip('Back to Library'));
       expect(find.text('Library'), findsOneWidget);
 
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       await app.tap(find.text('Start Reading'));
       expect(find.text('c0w0'), findsOneWidget);
       await app.tap(find.byTooltip('Next chapter'));
       await app.tap(find.byTooltip('Back'));
 
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       expect(find.text('Start Reading'), findsNothing);
       expect(find.text('c1w0'), findsOneWidget);
     });
@@ -221,7 +221,7 @@ void main() {
       await app.addBook();
       app.storage.files.clear();
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       await expectError(app, 'The file of this book is missing.');
     });
 
@@ -230,7 +230,7 @@ void main() {
       final id = await app.addBook();
       await app.launch();
       await app.run(() => app.db.deleteBook(id));
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       await expectError(app, 'not in the library');
     });
 
@@ -238,7 +238,7 @@ void main() {
       final app = TestApp(tester);
       await app.addBook(epub: Uint8List(8));
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
       await expectError(app, 'could not be read');
     });
   });
@@ -252,12 +252,13 @@ void main() {
     app.storage.delays['Slow Book.epub'] = arrival.future;
     await app.launch();
 
+    await app.showBook('Slow Book');
     await tester.tap(find.text('Slow Book'));
     await app.pumpUntil(
       () => find.byType(CircularProgressIndicator).evaluate().isNotEmpty,
     );
     await app.systemBack();
-    await app.tap(find.text('Quick Book'));
+    await app.openBook('Quick Book');
     expect(app.reader.databaseBookId, id);
 
     arrival.complete();
@@ -277,7 +278,7 @@ void main() {
       ),
     );
     await app.launch();
-    await app.tap(find.text('Numbered Book'));
+    await app.openBook('Numbered Book');
     await app.tap(find.byTooltip('Next chapter'));
     for (final control in ['Play', 'Next sentence', 'Previous sentence']) {
       await app.tap(find.byTooltip(control));
@@ -294,7 +295,7 @@ void main() {
     await app.run(() => app.db.saveSettings({'fontSize': '48.0'}));
     await app.addBook(epub: buildEpub(chapters: {'A': '<p>$word</p>'}));
     await app.launch();
-    await app.tap(find.text('Numbered Book'));
+    await app.openBook('Numbered Book');
 
     final rect = tester.getRect(find.text(word));
     final screen = tester.getRect(find.byType(Scaffold));
@@ -308,7 +309,7 @@ void main() {
         epub: buildEpub(language: language, chapters: {'A': '<p>$text</p>'}),
       );
       await app.launch();
-      await app.tap(find.text('Numbered Book'));
+      await app.openBook('Numbered Book');
     }
 
     testWidgets('Chinese is shown word by word', (tester) async {

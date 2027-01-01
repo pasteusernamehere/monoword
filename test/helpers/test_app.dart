@@ -154,11 +154,23 @@ class TestApp {
         return id;
       });
 
+  /// Scrolls the library to a book. A small screen shows one at a time.
+  Future<void> showBook(String title) async {
+    await tester.scrollUntilVisible(find.text(title), 200);
+    await settle();
+  }
+
+  /// Opens a book from the library.
+  Future<void> openBook(String title) async {
+    await showBook(title);
+    await tap(find.text(title));
+  }
+
   /// Launches the app and opens a new book at the given position.
   Future<int> openReader({int chapter = 1, int word = 0}) async {
     final id = await addBook(chapter: chapter, word: word);
     await launch();
-    await tap(find.text('Numbered Book'));
+    await openBook('Numbered Book');
     return id;
   }
 
