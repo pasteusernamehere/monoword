@@ -6,6 +6,11 @@ testing on Google Play. Nothing reaches the public until you publish it.
 
 The first time, do the [one-time setup](#set-up-once).
 
+In Claude Code, `/release-android 1.1.0` goes through these steps with you. It
+asks before anything is pushed or published, and leaves the phone and the Play
+Console to you. The skill is in `.claude/skills/release-android`; change it
+together with this document.
+
 ## Each release
 
 1. **Prepare.** On an up-to-date `main`, with the changes listed under
@@ -74,6 +79,9 @@ GitHub can no longer update it.
    ```
 
    On macOS, use `base64 -i ~/upload-keystore.jks`.
+
+   If `android/key.properties` [is filled in](#without-github-actions),
+   `python3 tool/release.py set-secrets` stores all four from it instead.
 3. Make a trial run on `main`. It tests, builds and signs, but publishes nothing:
 
    ```bash

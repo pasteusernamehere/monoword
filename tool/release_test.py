@@ -102,6 +102,47 @@ class SigningTest(unittest.TestCase):
               self.assertRaisesRegex(release.ReleaseError, 'KEYSTORE_BASE64')):
             release.write_key('unused.jks')
 
+    def test_reads_back_the_key_properties_it_writes(self):
+        values = ('/a b/c.jks', r' pa\ss=#:!', 'upload', 'ö word ')
+        text = release.key_properties(*values)
+        self.assertEqual(
+            tuple(release.read_key_properties('# Comment\n\n' + text).values()),
+            values)
+
+    def test_names_the_missing_key_properties(self):
+        with self.assertRaisesRegex(release.ReleaseError, 'keyAlias, keyPassword'):
+            release.read_key_properties('storeFile=a\nstorePassword=b\nkeyAlias=\n')
+
+    def test_refuses_an_escape_it_would_read_differently_than_java(self):
+        with self.assertRaisesRegex(release.ReleaseError, 'storePassword') as caught:
+            release.read_key_properties('storePassword=hunter\\u0032\n')
+        self.assertNotIn('hunter', str(caught.exception))
+
+    def test_sends_the_key_to_github_without_showing_it(self):
+        with tempfile.TemporaryDirectory() as folder:
+            store = Path(folder, 'upload.jks')
+            store.write_bytes(b'key')
+            properties = Path(folder, 'key.properties')
+            properties.write_text(
+                release.key_properties(str(store), 'pass1', 'upload', 'pass2'))
+            with (mock.patch.object(release, 'KEY_PROPERTIES', properties),
+                  mock.patch.object(release.subprocess, 'run') as run,
+                  mock.patch('builtins.print') as printed):
+                run.return_value.returncode = 0
+                release.set_secrets()
+
+        sent = {call.args[0][3]: call.kwargs['input'] for call in run.mock_calls
+                if call.args}
+        self.assertEqual(sent, {
+            'ANDROID_KEYSTORE_BASE64': base64.b64encode(b'key'),
+            'ANDROID_STORE_PASSWORD': b'pass1',
+            'ANDROID_KEY_ALIAS': b'upload',
+            'ANDROID_KEY_PASSWORD': b'pass2',
+        })
+        commands = str([call.args for call in run.mock_calls])
+        for password in ('pass1', 'pass2'):
+            self.assertNotIn(password, commands + str(printed.mock_calls))
+
     def test_refuses_the_debug_certificate(self):
         with self.assertRaisesRegex(release.ReleaseError, 'debug key'):
             release.check_certificate('a.apk', 'CN=Android Debug, O=Android, C=US')
