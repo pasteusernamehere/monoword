@@ -7,6 +7,8 @@ extension ImportErrorText on ImportError {
         FileUnreadable() => l10n.importErrorFileUnreadable,
         InvalidBook() => l10n.importErrorInvalidBook,
         BookNotSaved() => l10n.importErrorNotSaved,
+        AlreadyInLibrary(:final title) =>
+          l10n.importErrorDuplicate(l10n.bookTitle(title)),
         SharedFileNotEpub() => l10n.shareErrorNotEpub,
         MultipleFilesShared(:final count) =>
           l10n.shareErrorMultipleFiles(count),

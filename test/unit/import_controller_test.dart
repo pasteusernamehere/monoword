@@ -113,6 +113,58 @@ void main() {
     expect(book.coverImageBytes, [1, 2, 3]);
   });
 
+  group('the same file', () {
+    final bytes = buildEpub(title: 'Emma', chapters: {'One': '<p>word</p>'});
+
+    Future<ImportResult> import(Uint8List bytes, String filename) =>
+        controller().importBookFromBytes(bytes: bytes, filename: filename);
+
+    test('is refused, whatever its name', () async {
+      expect((await import(bytes, 'a.epub')).isSuccess, isTrue);
+      for (final name in ['a.epub', 'b.epub']) {
+        final result = await import(bytes, name);
+        expect(result.isSuccess, isFalse);
+        expect(
+          result.error,
+          isA<AlreadyInLibrary>().having((e) => e.title, 'title', 'Emma'),
+        );
+      }
+      expect(await db.getAllBooks(), hasLength(1));
+      expect(storage.files.keys, ['a.epub']);
+    });
+
+    test('is added once when imported twice at the same time', () async {
+      final results = await Future.wait([
+        import(bytes, 'a.epub'),
+        import(bytes, 'b.epub'),
+      ]);
+      expect(results.where((result) => result.isSuccess), hasLength(1));
+      expect(
+        results.singleWhere((result) => !result.isSuccess).error,
+        isA<AlreadyInLibrary>(),
+      );
+      final book = (await db.getAllBooks()).single;
+      expect(storage.files.keys, [book.storageKey]);
+    });
+
+    test('can be imported again after the book was removed', () async {
+      await import(bytes, 'a.epub');
+      await db.deleteBook((await db.getAllBooks()).single.id);
+      expect((await import(bytes, 'a.epub')).isSuccess, isTrue);
+    });
+  });
+
+  test('another file with the same title is imported', () async {
+    for (final text in ['first edition', 'second edition']) {
+      final result = await controller().importBookFromBytes(
+        bytes: buildEpub(title: 'Emma', chapters: {'One': '<p>$text</p>'}),
+        filename: '$text.epub',
+      );
+      expect(result.isSuccess, isTrue);
+    }
+    expect(await db.getAllBooks(), hasLength(2));
+  });
+
   test('reports full storage', () async {
     storage = FullStorage();
     final result = await controller(parser: CoverParser()).importBookFromBytes(

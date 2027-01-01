@@ -111,6 +111,12 @@ abstract class AppLocalizations {
   /// **'Cancel'**
   String get cancel;
 
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
   /// No description provided for @backToLibrary.
   ///
   /// In en, this message translates to:
@@ -242,6 +248,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Import failed. The book could not be saved. Check that your device has free space.'**
   String get importErrorNotSaved;
+
+  /// No description provided for @importErrorDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{title}\" is already in your library.'**
+  String importErrorDuplicate(String title);
 
   /// No description provided for @shareErrorNotEpub.
   ///

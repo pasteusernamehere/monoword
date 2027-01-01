@@ -89,6 +89,24 @@ void main() {
     await app.settle();
   });
 
+  testWidgets('importing the same file again says that it is there',
+      (tester) async {
+    final app = TestApp(tester);
+    app.picker.file =
+        PickedFile(name: 'numbered.epub', bytes: TestApp.numberedBook);
+    await app.launch();
+    await app.tap(find.text('Import Book'));
+
+    await tester.tap(find.text('Import Book'));
+    await app.pumpUntil(() => find.byType(SnackBar).evaluate().isNotEmpty);
+    expect(
+      find.text('"Numbered Book" is already in your library.'),
+      findsOneWidget,
+    );
+    expect(find.byType(Card), findsOneWidget);
+    await app.settle();
+  });
+
   testWidgets('progress appears after reading and matches the position',
       (tester) async {
     final app = TestApp(tester);

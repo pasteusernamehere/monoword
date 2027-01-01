@@ -18,6 +18,14 @@ final class BookNotSaved extends ImportError {
   const BookNotSaved();
 }
 
+/// The same file has been imported before.
+final class AlreadyInLibrary extends ImportError {
+  const AlreadyInLibrary(this.title);
+
+  /// Empty if the book does not name one.
+  final String title;
+}
+
 /// Something other than an EPUB was shared.
 final class SharedFileNotEpub extends ImportError {
   const SharedFileNotEpub();

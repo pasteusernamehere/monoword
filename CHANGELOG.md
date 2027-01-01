@@ -10,6 +10,7 @@ versions follow [Semantic Versioning](https://semver.org/).
 - The app is available in French, German and Spanish as well as English. It
   follows the language of the device, or the one chosen for it in the settings of
   Android 13 and later or iOS.
+- A file that is already in the library is not imported again.
 
 ### Changed
 

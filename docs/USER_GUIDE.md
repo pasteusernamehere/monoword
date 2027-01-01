@@ -7,7 +7,8 @@
   asked before the book is added.
 
 MonoWord keeps its own copy, so you can delete or move the original. Books with
-copy protection (DRM) cannot be opened.
+copy protection (DRM) cannot be opened. A file that is already in your library is
+not added again, even under another name.
 
 To remove a book, hold your finger on it and choose **Remove from Library**. This
 also deletes its bookmarks and your position.
