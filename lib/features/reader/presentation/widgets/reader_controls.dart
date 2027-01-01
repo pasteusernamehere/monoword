@@ -94,8 +94,6 @@ class _TopBar extends StatelessWidget {
 class _PlaybackButtons extends StatelessWidget {
   const _PlaybackButtons({required this.state, required this.controller});
 
-  static const _wordsPerSkip = 3;
-
   final EpubReaderState state;
   final EpubReaderController controller;
 
@@ -113,8 +111,8 @@ class _PlaybackButtons extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.fast_rewind),
-            onPressed: () => controller.rewindWords(_wordsPerSkip),
-            tooltip: context.l10n.backWords(_wordsPerSkip),
+            onPressed: controller.previousSentence,
+            tooltip: context.l10n.previousSentence,
             iconSize: 32,
           ),
           FloatingActionButton(
@@ -124,8 +122,8 @@ class _PlaybackButtons extends StatelessWidget {
           ),
           IconButton(
             icon: const Icon(Icons.fast_forward),
-            onPressed: () => controller.forwardWords(_wordsPerSkip),
-            tooltip: context.l10n.forwardWords(_wordsPerSkip),
+            onPressed: controller.nextSentence,
+            tooltip: context.l10n.nextSentence,
             iconSize: 32,
           ),
           IconButton(

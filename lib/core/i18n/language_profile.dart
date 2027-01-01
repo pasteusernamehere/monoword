@@ -32,6 +32,7 @@ class LanguageProfile {
     this.hasSpaces = true,
     this.direction = TextDirection.ltr,
     this.punctuation = _common,
+    this.abbreviations = const {},
   });
 
   /// BCP-47 language tag, such as "en".
@@ -44,6 +45,32 @@ class LanguageProfile {
   final TextDirection direction;
 
   final Map<String, Punctuation> punctuation;
+
+  /// Abbreviations that hardly ever end a sentence, such as the titles before
+  /// a name. In lower case, without the full stop.
+  final Set<String> abbreviations;
+
+  static final _lowerCaseStart = RegExp(r'^[^\p{L}\p{N}]*\p{Ll}', unicode: true);
+  static final _leadingMarks = RegExp(r'^[^\p{L}\p{N}]+', unicode: true);
+
+  /// "J." or "J.R.R.", but not the English word "I".
+  static final _initials = RegExp(r'^(?!I\.$)(\p{Lu}\.)+$', unicode: true);
+
+  /// Whether a sentence ends between [word] and [next].
+  ///
+  /// This is a guess where a full stop has two meanings: "the U.S. Then" looks
+  /// just like "J.R. Smith", and is taken for a name.
+  bool endsSentence(String word, String next) {
+    if (!(pauseAfter(word)?.endsSentence ?? false)) return false;
+    // "Stop!" he cried.
+    if (_lowerCaseStart.hasMatch(next)) return false;
+
+    final bare = word.replaceFirst(_leadingMarks, '');
+    if (!bare.endsWith('.')) return true;
+    return !_initials.hasMatch(bare) &&
+        !abbreviations
+            .contains(bare.substring(0, bare.length - 1).toLowerCase());
+  }
 
   /// The punctuation that decides how long to rest after [word].
   ///
@@ -65,9 +92,28 @@ class LanguageProfile {
     return result;
   }
 
-  static const english = LanguageProfile(locale: 'en');
-  static const italian = LanguageProfile(locale: 'it');
-  static const portuguese = LanguageProfile(locale: 'pt');
+  static const english = LanguageProfile(
+    locale: 'en',
+    abbreviations: {
+      'mr', 'mrs', 'ms', 'messrs', 'dr', 'prof', 'rev', 'fr', 'st', 'mt',
+      'capt', 'col', 'gen', 'lt', 'sgt', 'maj', 'cmdr', 'gov', 'sen', 'rep',
+      'hon',
+    },
+  );
+
+  static const italian = LanguageProfile(
+    locale: 'it',
+    abbreviations: {
+      'sig', 'sigg', 'dott', 'prof', 'avv', 'ing', 'on',
+    },
+  );
+
+  static const portuguese = LanguageProfile(
+    locale: 'pt',
+    abbreviations: {
+      'sr', 'sra', 'srta', 'dr', 'dra', 'prof', 'profa', 'sto', 'sta',
+    },
+  );
 
   static const french = LanguageProfile(
     locale: 'fr',
@@ -75,6 +121,9 @@ class LanguageProfile {
       ..._common,
       '«': Punctuation.opening,
       '»': Punctuation.closing,
+    },
+    abbreviations: {
+      'mm', 'mme', 'mlle', 'mgr', 'dr', 'pr', 'st', 'ste',
     },
   );
 
@@ -86,6 +135,9 @@ class LanguageProfile {
       '¡': Punctuation.opening,
       '«': Punctuation.opening,
       '»': Punctuation.closing,
+    },
+    abbreviations: {
+      'sr', 'sra', 'srta', 'dr', 'dra', 'dña', 'prof', 'sto', 'sta', 'gral',
     },
   );
 
@@ -101,6 +153,9 @@ class LanguageProfile {
       '’': Punctuation.closing,
       '»': Punctuation.opening,
       '«': Punctuation.closing,
+    },
+    abbreviations: {
+      'hr', 'fr', 'frl', 'dr', 'prof', 'st', 'nr', 'z', 'bzw', 'ca', 'vgl',
     },
   );
 

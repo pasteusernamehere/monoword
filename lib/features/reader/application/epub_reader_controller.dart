@@ -289,17 +289,25 @@ class EpubReaderController extends Notifier<EpubReaderState> {
     await _saveProgress();
   }
 
-  /// Rewind by N words (for rewind button).
-  Future<void> rewindWords(int count) => _seekBy(-count);
+  /// Goes to the start of the current sentence, or from there to the start of
+  /// the one before.
+  Future<void> previousSentence() async {
+    var index = state.currentWordIndex - 1;
+    while (index > 0 && !state.tokenizedWords[index].isSentenceStart) {
+      index--;
+    }
+    await seekToWord(index);
+  }
 
-  /// Forward by N words (for fast forward button).
-  Future<void> forwardWords(int count) => _seekBy(count);
-
-  Future<void> _seekBy(int offset) async {
+  /// Goes to the start of the next sentence, or to the last word if this is the
+  /// last sentence of the chapter.
+  Future<void> nextSentence() async {
     final lastIndex = state.tokenizedWords.length - 1;
-    // Image-only chapters have no words to seek through.
-    if (lastIndex < 0) return;
-    await seekToWord((state.currentWordIndex + offset).clamp(0, lastIndex));
+    var index = state.currentWordIndex + 1;
+    while (index < lastIndex && !state.tokenizedWords[index].isSentenceStart) {
+      index++;
+    }
+    await seekToWord(index);
   }
 
   /// Go to the next chapter, if there is one.

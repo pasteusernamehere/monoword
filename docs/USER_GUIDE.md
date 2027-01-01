@@ -18,8 +18,8 @@ also deletes its bookmarks and your position.
 Tap a book. A book with a cover starts there; tap **Start Reading**.
 
 - **Play** starts, and a tap anywhere on the screen pauses.
-- The buttons beside Play move back or forward by three words; the outer ones
-  change the chapter.
+- The buttons beside Play move by sentence: back to the start of this one, then to
+  the one before, or forward to the next. The outer ones change the chapter.
 - The gear opens the settings, where you choose the speed: 100 to 1000 words per
   minute. 300 is a good start. If you lose the thread, slow down. Your book stays
   open.

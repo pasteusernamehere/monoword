@@ -20,12 +20,14 @@ abstract final class WordTokenizer {
     final words = <TokenizedWord>[];
     for (final paragraph in text.split(_paragraphBreak)) {
       final isFirstParagraph = words.isEmpty;
-      for (final (i, word) in _attach(paragraph, language).indexed) {
+      final texts = _attach(paragraph, language);
+      for (final (i, word) in texts.indexed) {
         words.add(
           TokenizedWord(
             word,
             pause: language.pauseAfter(word),
             isParagraphStart: i == 0 && !isFirstParagraph,
+            isSentenceStart: i == 0 || language.endsSentence(texts[i - 1], word),
           ),
         );
       }
