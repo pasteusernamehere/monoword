@@ -5,6 +5,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2027-01-01
+
 ### Added
 
 - The app is available in French, German and Spanish as well as English. It
@@ -69,5 +71,6 @@ earlier development builds.
 - Reading statistics.
 - Test books and test screens that shipped with the app.
 
-[Unreleased]: https://github.com/pasteusernamehere/monoword/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/pasteusernamehere/monoword/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/pasteusernamehere/monoword/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/pasteusernamehere/monoword/releases/tag/v1.0.0
