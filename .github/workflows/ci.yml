@@ -27,3 +27,4 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - run: flutter analyze
       - run: flutter test --timeout 60s
+      - run: python3 -m unittest discover tool -p '*_test.py'
