@@ -168,21 +168,43 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tableOfContents => 'Table of Contents';
 
   @override
-  String chapterProgress(double progress) {
-    final intl.NumberFormat progressNumberFormat =
-        intl.NumberFormat.percentPattern(localeName);
-    final String progressString = progressNumberFormat.format(progress);
+  String get chapterLabel => 'Chapter';
 
-    return 'Chapter: $progressString';
+  @override
+  String get bookLabel => 'Book';
+
+  @override
+  String contentsPosition(int position, int count) {
+    return '$position of $count in the contents';
   }
 
   @override
-  String bookProgress(double progress) {
-    final intl.NumberFormat progressNumberFormat =
-        intl.NumberFormat.percentPattern(localeName);
-    final String progressString = progressNumberFormat.format(progress);
+  String chapterMinutesLeft(int minutes) {
+    String _temp0 = intl.Intl.pluralLogic(
+      minutes,
+      locale: localeName,
+      other: 'About $minutes minutes left in this chapter',
+      one: 'About $minutes minute left in this chapter',
+    );
+    return '$_temp0';
+  }
 
-    return 'Book: $progressString';
+  @override
+  String get chapterLastMinute => 'Less than a minute left in this chapter';
+
+  @override
+  String get chapterFinished => 'Chapter finished';
+
+  @override
+  String get chapterEmpty => 'This chapter has no text';
+
+  @override
+  String percentValue(double value) {
+    final intl.NumberFormat valueNumberFormat =
+        intl.NumberFormat.percentPattern(localeName);
+    final String valueString = valueNumberFormat.format(value);
+
+    return '$valueString';
   }
 
   @override

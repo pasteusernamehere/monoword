@@ -14,6 +14,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- While paused, the reader shows the progress in the chapter and the book in large
+  figures with bars, and the time left in the chapter. It uses the whole space
+  above the playback buttons, which are now at the bottom of the screen.
 - Dates, times, decimals and percentages are written as is usual in the user's
   language and country. American dates have the month first.
 - Messages about failed imports and unreadable books say what to do instead of

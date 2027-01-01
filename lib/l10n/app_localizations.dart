@@ -339,17 +339,53 @@ abstract class AppLocalizations {
   /// **'Table of Contents'**
   String get tableOfContents;
 
-  /// How much of the chapter has been read.
+  /// Beside the percentage of the chapter that has been read.
   ///
   /// In en, this message translates to:
-  /// **'Chapter: {progress}'**
-  String chapterProgress(double progress);
+  /// **'Chapter'**
+  String get chapterLabel;
 
-  /// How much of the book has been read.
+  /// Beside the percentage of the book that has been read.
   ///
   /// In en, this message translates to:
-  /// **'Book: {progress}'**
-  String bookProgress(double progress);
+  /// **'Book'**
+  String get bookLabel;
+
+  /// Which entry of the table of contents is open. Entries can be parts or covers, so their numbers differ from those in chapter titles.
+  ///
+  /// In en, this message translates to:
+  /// **'{position} of {count} in the contents'**
+  String contentsPosition(int position, int count);
+
+  /// No description provided for @chapterMinutesLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{minutes, plural, one{About {minutes} minute left in this chapter} other{About {minutes} minutes left in this chapter}}'**
+  String chapterMinutesLeft(int minutes);
+
+  /// No description provided for @chapterLastMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'Less than a minute left in this chapter'**
+  String get chapterLastMinute;
+
+  /// No description provided for @chapterFinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Chapter finished'**
+  String get chapterFinished;
+
+  /// No description provided for @chapterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'This chapter has no text'**
+  String get chapterEmpty;
+
+  /// No description provided for @percentValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}'**
+  String percentValue(double value);
 
   /// No description provided for @addBookmark.
   ///

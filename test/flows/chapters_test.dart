@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monoword/features/reader/application/epub_reader_controller.dart';
+import 'package:monoword/features/reader/presentation/widgets/reading_status.dart';
+import 'package:monoword/features/settings/application/settings_controller.dart';
 
 import '../helpers/epub_builder.dart';
 import '../helpers/test_app.dart';
@@ -47,11 +50,98 @@ void main() {
     expect(enabled(tester, 'Next chapter'), isFalse);
   });
 
-  testWidgets('the indicator shows real progress', (tester) async {
-    final app = TestApp(tester);
-    await app.openReader(chapter: 5);
-    expect(find.text('Chapter: 0%'), findsOneWidget);
-    expect(find.text('Book: 50%'), findsOneWidget);
+  group('the status while paused', () {
+    List<double?> bars(WidgetTester tester) => [
+          for (final bar in tester.widgetList<LinearProgressIndicator>(
+            find.byType(LinearProgressIndicator),
+          ))
+            bar.value,
+        ];
+
+    testWidgets('shows the place in the chapter and the book', (tester) async {
+      final app = TestApp(tester);
+      // Word 13 of 39 in the sixth of ten chapters.
+      await app.openReader(chapter: 5, word: 13);
+      expect(find.text('Chapter 6'), findsOneWidget);
+      expect(find.text('6 of 10 in the contents'), findsOneWidget);
+      expect(find.text('33%'), findsOneWidget);
+      expect(find.text('53%'), findsOneWidget);
+      expect(bars(tester), [closeTo(1 / 3, 0.001), closeTo(0.5333, 0.001)]);
+
+      await app.tap(find.byTooltip('Next chapter'));
+      expect(find.text('7 of 10 in the contents'), findsOneWidget);
+      expect(bars(tester), [0, closeTo(0.6, 0.001)]);
+    });
+
+    testWidgets('fills the space above the playback buttons', (tester) async {
+      final app = TestApp(tester);
+      await app.openReader();
+      final status = tester.getRect(find.byType(ReadingStatus));
+      final screen = tester.getRect(find.byType(Scaffold));
+      expect(
+        status.top,
+        closeTo(tester.getRect(find.byTooltip('Back')).bottom, 24),
+      );
+      expect(
+        status.bottom,
+        closeTo(tester.getRect(find.byTooltip('Play')).top, 24),
+      );
+      expect(status.width, greaterThan(screen.width * 0.9));
+    });
+
+    testWidgets('fits a phone on its side without scrolling', (tester) async {
+      final app = TestApp(tester);
+      if (app.isDevice) return; // The size of a device is fixed.
+      // A Pixel 10 Pro, with its status and navigation bars.
+      tester.view.physicalSize = const Size(952, 426) * 2.625;
+      tester.view.padding = const FakeViewPadding(top: 52 * 2.625, bottom: 24 * 2.625);
+      await app.openReader(chapter: 5, word: 13);
+
+      final status = tester.getRect(find.byType(ReadingStatus));
+      for (final finder in [
+        find.byType(LinearProgressIndicator).first,
+        find.byType(LinearProgressIndicator).last,
+        find.textContaining('left in this chapter'),
+      ]) {
+        expect(tester.getRect(finder).bottom, lessThan(status.bottom));
+      }
+    });
+
+    testWidgets('estimates the time left from the speed', (tester) async {
+      final app = TestApp(tester);
+      await app.addBook(
+        epub: buildEpub(chapters: {'One': '<p>${'cat ' * 600}</p>'}),
+      );
+      await app.launch();
+      await app.tap(find.text('Numbered Book'));
+      // 600 short words at 300 words per minute.
+      expect(
+        find.text('About 2 minutes left in this chapter'),
+        findsOneWidget,
+      );
+
+      await app.run(
+        () => app.container
+            .read(settingsControllerProvider.notifier)
+            .update(app.settings.copyWith(defaultWpm: 100)),
+      );
+      await app.settle();
+      expect(
+        find.text('About 6 minutes left in this chapter'),
+        findsOneWidget,
+      );
+
+      await app.run(
+        () => app.container
+            .read(epubReaderControllerProvider.notifier)
+            .seekToWord(590),
+      );
+      await app.settle();
+      expect(
+        find.text('Less than a minute left in this chapter'),
+        findsOneWidget,
+      );
+    });
   });
 
   testWidgets('the table of contents jumps to a chapter', (tester) async {
@@ -74,7 +164,7 @@ void main() {
     expect(find.text('c3w0'), findsOneWidget);
   });
 
-  testWidgets('the indicator opens the contents; cancel keeps the place',
+  testWidgets('the status opens the contents; cancel keeps the place',
       (tester) async {
     final app = TestApp(tester);
     await app.openReader(chapter: 1, word: 4);

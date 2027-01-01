@@ -58,15 +58,23 @@
   "@forwardWords": {"placeholders": {"count": {"type": "int"}}},
   "play": "Play",
   "tableOfContents": "Table of Contents",
-  "chapterProgress": "Chapter: {progress}",
-  "@chapterProgress": {
-    "description": "How much of the chapter has been read.",
-    "placeholders": {"progress": {"type": "double", "format": "percentPattern"}}
+  "chapterLabel": "Chapter",
+  "@chapterLabel": {"description": "Beside the percentage of the chapter that has been read."},
+  "bookLabel": "Book",
+  "@bookLabel": {"description": "Beside the percentage of the book that has been read."},
+  "contentsPosition": "{position} of {count} in the contents",
+  "@contentsPosition": {
+    "description": "Which entry of the table of contents is open. Entries can be parts or covers, so their numbers differ from those in chapter titles.",
+    "placeholders": {"position": {"type": "int"}, "count": {"type": "int"}}
   },
-  "bookProgress": "Book: {progress}",
-  "@bookProgress": {
-    "description": "How much of the book has been read.",
-    "placeholders": {"progress": {"type": "double", "format": "percentPattern"}}
+  "chapterMinutesLeft": "{minutes, plural, one{About {minutes} minute left in this chapter} other{About {minutes} minutes left in this chapter}}",
+  "@chapterMinutesLeft": {"placeholders": {"minutes": {"type": "int"}}},
+  "chapterLastMinute": "Less than a minute left in this chapter",
+  "chapterFinished": "Chapter finished",
+  "chapterEmpty": "This chapter has no text",
+  "percentValue": "{value}",
+  "@percentValue": {
+    "placeholders": {"value": {"type": "double", "format": "percentPattern"}}
   },
 
   "addBookmark": "Add Bookmark",

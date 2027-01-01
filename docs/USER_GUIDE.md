@@ -23,7 +23,9 @@ Tap a book. A book with a cover starts there; tap **Start Reading**.
 - The gear opens the settings, where you choose the speed: 100 to 1000 words per
   minute. 300 is a good start. If you lose the thread, slow down. Your book stays
   open.
-- Tap the chapter name or the list button to see all chapters.
+- While paused, the screen shows how much of the chapter and of the book you have
+  read, and about how long the rest of the chapter takes at your speed. Tap there
+  or on the list button to see all chapters.
 
 MonoWord remembers where you stopped. Long words, numbers and the ends of
 sentences stay a little longer.

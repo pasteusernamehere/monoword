@@ -43,15 +43,22 @@ class TimingEngine {
     onWord(index);
   }
 
-  /// How long [word] stays on screen.
-  ///
-  /// The rest after punctuation is added to the time for reading the word, not
-  /// multiplied with it: a long word needs no longer rest than a short one.
-  Duration durationOf(TokenizedWord word) {
-    final base = Duration.microsecondsPerMinute / wpm;
-    final rest = pauses.multiplierFor(word) - 1;
-    return Duration(
-      microseconds: (base * (wordComplexity(word.text) + rest)).round(),
-    );
-  }
+  Duration durationOf(TokenizedWord word) =>
+      wordDuration(word, wpm: wpm, pauses: pauses);
+}
+
+/// How long [word] stays on screen at a speed of [wpm] words per minute.
+///
+/// The rest after punctuation is added to the time for reading the word, not
+/// multiplied with it: a long word needs no longer rest than a short one.
+Duration wordDuration(
+  TokenizedWord word, {
+  required int wpm,
+  required PauseConfig pauses,
+}) {
+  final base = Duration.microsecondsPerMinute / wpm;
+  final rest = pauses.multiplierFor(word) - 1;
+  return Duration(
+    microseconds: (base * (wordComplexity(word.text) + rest)).round(),
+  );
 }

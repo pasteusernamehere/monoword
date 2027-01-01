@@ -76,7 +76,7 @@ void main() {
       await app.settle();
 
       expect(app.position, (2, TestApp.wordsPerChapter - 1));
-      expect(find.text('Chapter: 100%'), findsOneWidget);
+      expect(find.text('Chapter finished'), findsOneWidget);
       expect(find.byTooltip('Play'), findsOneWidget);
       expect(app.wakelock.isOn, isFalse);
       final saved = await app.run(() => app.db.getProgress(id));
@@ -267,6 +267,7 @@ void main() {
       await app.tap(find.byTooltip(control));
     }
     expect(app.reader.isReading, isFalse);
+    expect(find.text('This chapter has no text'), findsOneWidget);
     await app.tap(find.byTooltip('Next chapter'));
     expect(find.text('word'), findsOneWidget);
   });
@@ -302,6 +303,17 @@ void main() {
       await play(app, tester);
       await app.pumpUntil(() => !app.reader.isReading);
       await app.settle();
+    });
+
+    testWidgets('the progress bars of an Arabic book fill from the right',
+        (tester) async {
+      final app = TestApp(tester);
+      await openBook(app, 'مرحبا بالعالم', 'ar');
+      final bars = find.byType(LinearProgressIndicator);
+      expect(bars, findsNWidgets(2));
+      for (final bar in bars.evaluate()) {
+        expect(Directionality.of(bar), TextDirection.rtl);
+      }
     });
 
     testWidgets('Arabic words run right to left', (tester) async {
