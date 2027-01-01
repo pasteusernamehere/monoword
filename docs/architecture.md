@@ -111,7 +111,8 @@ The EPUB files are in `epubs`, next to the database.
 - **The cover is a chapter.** It is shown as a picture and skipped when moving
   between chapters.
 - **Every chapter counts the same** in the progress of a book. Real lengths would
-  mean reading the whole book first.
+  mean reading the whole book first. For the same reason the time left is shown
+  for the chapter only.
 - **No fixed reading point (ORP).** Words are centred. An earlier version
   highlighted a letter, which was removed.
 - **ICU data comes with the native library.** Smaller data files were bundled

@@ -7,7 +7,7 @@ import '../../../../core/storage/database.dart' show Bookmark;
 import '../../../../l10n/l10n.dart';
 import '../../../bookmarks/application/bookmark_controller.dart';
 import '../../application/epub_reader_controller.dart';
-import 'chapter_indicator.dart';
+import 'reading_status.dart';
 import 'table_of_contents_dialog.dart';
 
 /// Everything around the word, shown while the book is paused.
@@ -26,20 +26,17 @@ class ReaderControls extends ConsumerWidget {
           children: [
             _TopBar(title: context.l10n.bookTitle(state.book?.title)),
             Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  child: Column(
-                    children: [
-                      ChapterIndicator(
-                        state: state,
-                        onTap: () => _openContents(context, ref),
-                      ),
-                      const SizedBox(height: 24),
-                      _PlaybackButtons(state: state, controller: controller),
-                    ],
-                  ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: ReadingStatus(
+                  state: state,
+                  onTap: () => _openContents(context, ref),
                 ),
               ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              child: _PlaybackButtons(state: state, controller: controller),
             ),
             const Divider(height: 1),
             _BottomBar(onOpenContents: () => _openContents(context, ref)),

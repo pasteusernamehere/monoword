@@ -10,8 +10,9 @@ void main() {
   testWidgets('the app speaks the language of the device', (tester) async {
     final app = TestApp(tester, locale: const Locale('fr', 'CA'));
     await app.openReader(chapter: 5);
-    // French puts special spaces before the signs.
-    expect(find.textContaining(RegExp(r'^Livre\s:\s50\s%$')), findsOneWidget);
+    expect(find.text('Livre'), findsOneWidget);
+    // French puts a special space before the sign.
+    expect(find.textContaining(RegExp(r'^50\s%$')), findsOneWidget);
     expect(find.byTooltip('Avancer de 3 mots'), findsOneWidget);
 
     await app.tap(find.byTooltip('Paramètres'));
