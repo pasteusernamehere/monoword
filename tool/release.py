@@ -3,6 +3,7 @@
 
     tool/release.py prepare 1.1.0   raise the version on a new branch
     tool/release.py build           test, build, sign and check
+    tool/release.py set-secrets     copy the signing key to GitHub
 
 GitHub Actions also uses `check-tag`, `notes` and `write-key`.
 Needs Python 3.10, Flutter and the Android SDK, but no packages.
@@ -25,6 +26,8 @@ OUTPUT = ROOT / 'build/release'
 KEY_PROPERTIES = ROOT / 'android/key.properties'
 REPOSITORY = 'https://github.com/pasteusernamehere/monoword'
 DEBUG_CERTIFICATE = 'Android Debug'
+SECRETS = ('ANDROID_KEYSTORE_BASE64', 'ANDROID_STORE_PASSWORD',
+           'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD')
 
 VERSION = re.compile(r'(\d+)\.(\d+)\.(\d+)')
 PUBSPEC_VERSION = re.compile(r'^version: (\d+\.\d+\.\d+)\+(\d+)$', re.M)
@@ -111,6 +114,28 @@ def key_properties(store_file, store_password, alias, key_password):
         ('keyAlias', alias),
         ('keyPassword', key_password),
     ))
+
+
+def read_key_properties(text):
+    """The values in android/key.properties, in the order of its template."""
+    found = {}
+    for line in text.splitlines():
+        name, separator, value = line.partition('=')
+        name = name.strip()
+        if not separator or name.startswith(('#', '!')):
+            continue
+        # Java gives these escapes, and a backslash at the end, a meaning.
+        if re.search(r'(?<!\\)(\\\\)*\\([utnrf]|$)', value):
+            raise ReleaseError(
+                f'{name} in key.properties has an escape that this script does '
+                'not read. Write a backslash as two.')
+        found[name] = re.sub(r'\\(.)', r'\1', value.lstrip())
+
+    names = ('storeFile', 'storePassword', 'keyAlias', 'keyPassword')
+    missing = [name for name in names if not found.get(name)]
+    if missing:
+        raise ReleaseError(f'key.properties has no {", ".join(missing)}.')
+    return {name: found[name] for name in names}
 
 
 def write_private(path, data):
@@ -300,16 +325,38 @@ def check_tag(tag):
 
 def write_key(store_file):
     """Writes the signing key from the secrets of GitHub Actions."""
-    names = ('ANDROID_KEYSTORE_BASE64', 'ANDROID_STORE_PASSWORD',
-             'ANDROID_KEY_ALIAS', 'ANDROID_KEY_PASSWORD')
-    missing = [name for name in names if not os.environ.get(name)]
+    missing = [name for name in SECRETS if not os.environ.get(name)]
     if missing:
         raise ReleaseError(f'These secrets are not set: {", ".join(missing)}')
-    keystore, *values = (os.environ[name] for name in names)
+    keystore, *values = (os.environ[name] for name in SECRETS)
     store_file = Path(store_file).resolve()
     write_private(store_file, base64.b64decode(keystore))
     write_private(
         KEY_PROPERTIES, key_properties(str(store_file), *values).encode())
+
+
+def set_secrets():
+    """Copies the signing key to the secrets that `write-key` reads."""
+    if not KEY_PROPERTIES.exists():
+        raise ReleaseError(
+            'android/key.properties is missing. See docs/RELEASING.md.')
+    store_file, *values = read_key_properties(
+        KEY_PROPERTIES.read_text(encoding='utf-8')).values()
+    # Gradle looks for a relative path in the folder of the app module.
+    store_file = ROOT / 'android/app' / store_file
+    if not store_file.exists():
+        raise ReleaseError(f'The keystore {store_file} does not exist.')
+
+    secrets = [base64.b64encode(store_file.read_bytes()),
+               *(value.encode() for value in values)]
+    for name, secret in zip(SECRETS, secrets):
+        # Through standard input, since other users can see the arguments.
+        result = subprocess.run(
+            ['gh', 'secret', 'set', name, '--env', 'release'],
+            cwd=ROOT, input=secret)
+        if result.returncode != 0:
+            raise ReleaseError(f'GitHub did not accept {name}.')
+        print(f'Stored {name}.')
 
 
 def main():
@@ -320,6 +367,7 @@ def main():
     commands.add_parser('build').add_argument(
         '--skip-tests', action='store_true',
         help='only if they have just passed for this commit')
+    commands.add_parser('set-secrets')
     commands.add_parser('check-tag').add_argument('tag')
     commands.add_parser('notes').add_argument('version')
     commands.add_parser('write-key').add_argument('store_file')
@@ -331,6 +379,8 @@ def main():
                 prepare(args.version)
             case 'build':
                 build(args.skip_tests)
+            case 'set-secrets':
+                set_secrets()
             case 'check-tag':
                 check_tag(args.tag)
             case 'notes':
