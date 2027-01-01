@@ -25,7 +25,8 @@ class Books extends Table {
 /// ReadingProgress table: Tracks position in each book
 class ReadingProgress extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get bookId => integer().references(Books, #id)();
+  IntColumn get bookId =>
+      integer().unique().references(Books, #id, onDelete: KeyAction.cascade)();
   IntColumn get chapterIndex => integer().withDefault(Constant(0))();
   IntColumn get wordIndex => integer().withDefault(Constant(0))();
   DateTimeColumn get updatedAt => dateTime().withDefault(currentDate)();
@@ -37,7 +38,8 @@ class ReadingProgress extends Table {
 /// Bookmarks table: Stores saved positions
 class Bookmarks extends Table {
   IntColumn get id => integer().autoIncrement()();
-  IntColumn get bookId => integer().references(Books, #id)();
+  IntColumn get bookId =>
+      integer().references(Books, #id, onDelete: KeyAction.cascade)();
   IntColumn get chapterIndex => integer()();
   IntColumn get wordIndex => integer()();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDate)();
@@ -90,36 +92,32 @@ class AppDatabase extends _$AppDatabase {
           .getSingleOrNull();
   Future<int> insertBook(BooksCompanion book) => into(books).insert(book);
   
-  Future<void> deleteBook(int id) async {
-    await transaction(() async {
-      // Delete related progress and bookmarks first (foreign key constraints)
-      await (delete(readingProgress)..where((t) => t.bookId.equals(id))).go();
-      await (delete(bookmarks)..where((t) => t.bookId.equals(id))).go();
-      
-      // Delete the book
-      await (delete(books)..where((t) => t.id.equals(id))).go();
-    });
-  }
+  /// Deletes a book, and with it its progress and bookmarks.
+  Future<void> deleteBook(int id) =>
+      (delete(books)..where((t) => t.id.equals(id))).go();
 
   // Progress
-  Future<ReadingProgressData?> getProgress(int bookId) async {
-    final result = await (select(readingProgress)
-          ..where((t) => t.bookId.equals(bookId))
-          ..orderBy([(t) => OrderingTerm.desc(t.updatedAt)])
-          ..limit(1))
-        .getSingleOrNull();
-    return result;
-  }
-  
-  Future<int> saveProgress(ReadingProgressCompanion progress) async {
-    return await transaction(() async {
-      // Delete any existing progress for this book to ensure only one entry per book
-      await (delete(readingProgress)..where((t) => t.bookId.equals(progress.bookId.value))).go();
-      
-      // Insert the new progress
-      return into(readingProgress).insert(progress);
-    });
-  }
+  Future<ReadingProgressData?> getProgress(int bookId) =>
+      (select(readingProgress)..where((t) => t.bookId.equals(bookId)))
+          .getSingleOrNull();
+
+  /// Saves the position in a book in place of the last one. Does nothing if the
+  /// book is gone, since the reader may save just after it was deleted.
+  Future<void> saveProgress(ReadingProgressCompanion progress) =>
+      transaction(() async {
+        final book = selectOnly(books)
+          ..addColumns([books.id])
+          ..where(books.id.equals(progress.bookId.value));
+        if (await book.getSingleOrNull() == null) return;
+
+        await into(readingProgress).insert(
+          progress,
+          onConflict: DoUpdate(
+            (_) => progress,
+            target: [readingProgress.bookId],
+          ),
+        );
+      });
 
   // Bookmarks
   Future<List<Bookmark>> getBookmarks(int bookId) =>
@@ -147,6 +145,12 @@ class AppDatabase extends _$AppDatabase {
           for (final MapEntry(:key, :value) in values.entries)
             SettingsCompanion.insert(key: key, value: value),
         ]),
+      );
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        // SQLite ignores foreign keys unless each connection asks for them.
+        beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
       );
 
   @override

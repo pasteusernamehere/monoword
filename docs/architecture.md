@@ -70,7 +70,7 @@ erDiagram
     }
     reading_progress {
         INTEGER id PK
-        INTEGER book_id FK
+        INTEGER book_id FK, UK
         INTEGER chapter_index "from 0"
         INTEGER word_index "from 0, within the chapter"
         INTEGER updated_at "Unix seconds"
@@ -90,13 +90,12 @@ erDiagram
 ```
 
 `test/unit/database_diagram_test.dart` fails if the diagram and the schema
-differ. Two rules are kept by the code in `AppDatabase`, not by SQLite:
+differ. SQLite keeps these rules itself:
 
-- **Foreign keys are declared but not enforced**, since the app does not turn on
-  `PRAGMA foreign_keys`. `deleteBook` removes the progress and bookmarks of a
-  book; deleting the row in another way would leave them behind.
-- **A book has at most one row of progress** because `saveProgress` replaces the
-  old one. No constraint prevents a second.
+- **Progress and bookmarks belong to a book** and are deleted with it. SQLite
+  ignores foreign keys by default, so `AppDatabase` turns them on each time it
+  opens the database.
+- **A book has at most one row of progress**, which `saveProgress` replaces.
 
 The EPUB files are in `epubs`, next to the database.
 

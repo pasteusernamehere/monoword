@@ -507,7 +507,7 @@ class $ReadingProgressTable extends ReadingProgress
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES books (id)',
+      'UNIQUE REFERENCES books (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _chapterIndexMeta = const VerificationMeta(
@@ -908,7 +908,7 @@ class $BookmarksTable extends Bookmarks
     type: DriftSqlType.int,
     requiredDuringInsert: true,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES books (id)',
+      'REFERENCES books (id) ON DELETE CASCADE',
     ),
   );
   static const VerificationMeta _chapterIndexMeta = const VerificationMeta(
@@ -1461,6 +1461,23 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     bookmarks,
     settings,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'books',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('reading_progress', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'books',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('bookmarks', kind: UpdateKind.delete)],
+    ),
+  ]);
 }
 
 typedef $$BooksTableCreateCompanionBuilder = BooksCompanion Function({
