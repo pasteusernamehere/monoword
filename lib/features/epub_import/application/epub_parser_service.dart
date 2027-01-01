@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:epub_pro/epub_pro.dart' as epub;
 
 import '../../../core/models/epub_book.dart' as models;
+import '../../../core/services/html_to_text.dart';
 
 /// Parses EPUB files into metadata, chapter references and chapter content.
 class EpubParserService {
@@ -21,14 +22,13 @@ class EpubParserService {
         author: _orNull(book.author),
         language: languages.firstOrNull,
         coverImageBytes: await _readCover(book),
-        chapters: _flatten(book.getChapters())
-            .map(
-              (chapter) => models.EpubChapter(
-                title: _orNull(chapter.title),
-                contentFileName: chapter.contentFileName ?? '',
-              ),
-            )
-            .toList(),
+        chapters: [
+          for (final chapter in await _withoutCover(book))
+            models.EpubChapter(
+              title: _title(chapter),
+              contentFileName: chapter.contentFileName ?? '',
+            ),
+        ],
       );
     } catch (e) {
       throw FormatException('Failed to parse EPUB file: $e');
@@ -49,6 +49,40 @@ class EpubParserService {
       }
     }
     return null;
+  }
+
+  /// The chapters from the first one with text on.
+  ///
+  /// The pages before it hold only the cover or other pictures. Many books do
+  /// not list them in their contents, but the package adds every page. Pictures
+  /// further on stay: finding them would mean reading the whole book.
+  Future<List<epub.EpubChapterRef>> _withoutCover(epub.EpubBookRef book) async {
+    final chapters = _flatten(book.getChapters()).toList();
+    for (final (index, chapter) in chapters.indexed) {
+      if (await _mayHaveText(chapter)) return chapters.sublist(index);
+    }
+    return chapters;
+  }
+
+  /// A page that cannot be read counts as text, so that it is not hidden.
+  Future<bool> _mayHaveText(epub.EpubChapterRef chapter) async {
+    try {
+      return htmlToText(await chapter.readHtmlContent()).trim().isNotEmpty;
+    } catch (e) {
+      developer.log(
+        'Could not read ${chapter.contentFileName}',
+        name: 'EpubParserService',
+        error: e,
+      );
+      return true;
+    }
+  }
+
+  /// The title of a chapter, or null if the package made it from the file name.
+  String? _title(epub.EpubChapterRef chapter) {
+    final fileName = chapter.contentFileName ?? '';
+    final withoutExtension = fileName.replaceAll(RegExp(r'\.[^.]+$'), '');
+    return chapter.title == withoutExtension ? null : _orNull(chapter.title);
   }
 
   /// Chapters and their sub-chapters in reading order.

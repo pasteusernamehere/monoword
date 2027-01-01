@@ -258,11 +258,16 @@ void main() {
     final app = TestApp(tester);
     await app.addBook(
       epub: buildEpub(
-        chapters: {'Plate': '<img src="a.png"/>', 'Text': '<p>word</p>'},
+        chapters: {
+          'Intro': '<p>intro</p>',
+          'Plate': '<img src="a.png"/>',
+          'Text': '<p>word</p>',
+        },
       ),
     );
     await app.launch();
     await app.tap(find.text('Numbered Book'));
+    await app.tap(find.byTooltip('Next chapter'));
     for (final control in ['Play', 'Forward 3 words', 'Back 3 words']) {
       await app.tap(find.byTooltip(control));
     }

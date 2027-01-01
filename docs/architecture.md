@@ -108,8 +108,9 @@ The EPUB files are in `epubs`, next to the database.
   when the app goes to the background.
 - **Duplicates are found by content.** Only an identical file is refused. Titles
   are no guide: two editions or volumes can share one.
-- **The cover is a chapter.** It is shown as a picture and skipped when moving
-  between chapters.
+- **Pages without text at the start are not chapters.** They hold the cover, which
+  the app shows by itself when a book is first opened. A cover page with text
+  stays in the contents and is skipped when moving between chapters.
 - **Every chapter counts the same** in the progress of a book. Real lengths would
   mean reading the whole book first. For the same reason the time left is shown
   for the chapter only.
