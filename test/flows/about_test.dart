@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:monoword/app/version.dart';
 
 import '../helpers/test_app.dart';
 
@@ -38,7 +39,7 @@ void main() {
   testWidgets('shows the version and licence', (tester) async {
     final app = await open(tester);
     expect(find.text('MonoWord'), findsOneWidget);
-    expect(find.text('Version 1.0.0'), findsOneWidget);
+    expect(find.text('Version $appVersion'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.textContaining('Permission is hereby granted'),
       200,
