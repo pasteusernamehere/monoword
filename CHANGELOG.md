@@ -19,6 +19,7 @@ versions follow [Semantic Versioning](https://semver.org/).
   above the playback buttons, which are now at the bottom of the screen.
 - The buttons beside Play move by sentence instead of by three words: back to the
   start of the sentence, then to the one before, or forward to the next.
+- The contents open at the current chapter instead of at the top.
 - A cover picture is no longer listed in the contents or counted as a chapter, and
   file names are no longer shown as chapter titles.
 - Dates, times, decimals and percentages are written as is usual in the user's

@@ -164,6 +164,45 @@ void main() {
     expect(find.text('c3w0'), findsOneWidget);
   });
 
+  testWidgets('the contents open at the current chapter', (tester) async {
+    // Long titles take several lines, so the rows differ in height.
+    String title(int index) =>
+        'Part ${index + 1}${index.isEven ? ' of a very long story' * 4 : ''}';
+    final epub = buildEpub(
+      chapters: {for (var i = 0; i < 60; i++) title(i): '<p>word</p>'},
+    );
+
+    final app = TestApp(tester);
+    for (final index in [0, 40, 59]) {
+      await app.addBook(title: 'Book $index', epub: epub, chapter: index);
+    }
+    await app.launch();
+
+    for (final index in [0, 40, 59]) {
+      await app.tap(find.text('Book $index'));
+      await app.tap(find.byTooltip('Table of Contents'));
+
+      final row = find.widgetWithText(ListTile, title(index));
+      expect(row.hitTestable(), findsOneWidget, reason: title(index));
+      final list = tester.getRect(
+        find.ancestor(of: row, matching: find.byType(Scrollable)).first,
+      );
+      final place = tester.getRect(row);
+      // In the middle, or as close to it as the ends of the list allow.
+      switch (index) {
+        case 0:
+          expect(place.top, closeTo(list.top, 1));
+        case 59:
+          expect(place.bottom, closeTo(list.bottom, 1));
+        default:
+          expect(place.center.dy, closeTo(list.center.dy, 1));
+      }
+
+      await app.tap(find.text('Cancel'));
+      await app.tap(find.byTooltip('Back'));
+    }
+  });
+
   testWidgets('the status opens the contents; cancel keeps the place',
       (tester) async {
     final app = TestApp(tester);
