@@ -34,6 +34,7 @@ flutter test integration_test/app_test.dart -d emulator-5554
 flutter test integration_test/device_test.dart -d emulator-5554
 
 flutter build apk --release
+python3 -m unittest discover tool -p '*_test.py'   # after changing tool/release.py
 python3 tool/generate_icons.py     # after changing assets/branding/*.svg
 ```
 
@@ -175,11 +176,5 @@ why, and how it was tested, with screenshots for visible changes. CI must pass.
 
 ## Releases
 
-1. Raise `version` in `pubspec.yaml`, with a build number that Google Play has
-   not seen, and `appVersion` in `lib/app/version.dart`.
-2. Move the entries under "Unreleased" in `CHANGELOG.md` to the new version.
-3. Run every check above, including both device suites.
-4. Run `flutter build appbundle --release` for Google Play or `flutter build apk
-   --release --split-per-abi` for direct downloads, and try the APK on a device:
-   the release build removes unused code, which the tests do not see.
-5. Tag the commit `v<version>`.
+Follow [docs/RELEASING.md](docs/RELEASING.md). Push a tag or upload to Google Play
+only when the owner asks for it.

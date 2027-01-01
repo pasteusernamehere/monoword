@@ -62,7 +62,7 @@ flutter build apk --release
 
 A release is signed with the key named in `android/key.properties`. Without that
 file the debug key is used, which is fine for your own device but not for
-publishing.
+publishing. [Releasing for Android](docs/RELEASING.md) has the steps.
 
 ## Test
 
@@ -83,6 +83,7 @@ The same user flows run as quick widget tests and on a device.
 - [User guide](docs/USER_GUIDE.md)
 - [Privacy policy](docs/PRIVACY_POLICY.md)
 - [Architecture](docs/architecture.md)
+- [Releasing for Android](docs/RELEASING.md)
 - [Changelog](CHANGELOG.md)
 - [Brand artwork](assets/branding/README.md)
 - [Google Play listing](store/google-play/listing.md)
