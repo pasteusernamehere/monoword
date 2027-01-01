@@ -54,14 +54,51 @@ flowchart LR
 
 A SQLite database, `db.sqlite`, in the app's documents folder:
 
-| Table | Contents |
-|---|---|
-| `books` | title, author, cover, key and SHA-256 of the stored file |
-| `reading_progress` | chapter, word and percentage for each book |
-| `bookmarks` | chapter and word |
-| `settings` | one row per setting |
+```mermaid
+erDiagram
+    books ||--o| reading_progress : "position"
+    books ||--o{ bookmarks : "saved places"
 
-The EPUB files are next to it.
+    books {
+        INTEGER id PK
+        TEXT title "empty if the book has none"
+        TEXT author "nullable"
+        TEXT storage_key "file name in epubs/"
+        TEXT content_hash UK "SHA-256 of the file"
+        BLOB cover_image_bytes "nullable"
+        INTEGER imported_at "Unix seconds"
+    }
+    reading_progress {
+        INTEGER id PK
+        INTEGER book_id FK
+        INTEGER chapter_index "from 0"
+        INTEGER word_index "from 0, within the chapter"
+        INTEGER updated_at "Unix seconds"
+        REAL percent "0 to 100, of the book"
+    }
+    bookmarks {
+        INTEGER id PK
+        INTEGER book_id FK
+        INTEGER chapter_index "from 0"
+        INTEGER word_index "from 0, within the chapter"
+        INTEGER created_at "Unix seconds"
+    }
+    settings {
+        TEXT key PK
+        TEXT value
+    }
+```
+
+`test/unit/database_diagram_test.dart` fails if the diagram and the schema
+differ. Two rules are kept by the code in `AppDatabase`, not by SQLite:
+
+- **Foreign keys are declared but not enforced**, since the app does not turn on
+  `PRAGMA foreign_keys`. `deleteBook` removes the progress and bookmarks of a
+  book; deleting the row in another way would leave them behind.
+- **A book has at most one row of progress** because `saveProgress` replaces the
+  old one. No constraint prevents a second.
+
+The EPUB files are in `epubs`, next to the database.
 
 ## Decisions
 
