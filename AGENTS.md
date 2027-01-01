@@ -63,7 +63,8 @@ If Android resource linking fails after files under `res/` were removed, run
 ### Database
 
 `lib/core/storage/database.dart` is the Drift schema; `database.g.dart` is
-generated and committed. Run `build_runner` after changing the schema.
+generated and committed. Run `build_runner` after changing the schema, and update
+the diagram in `docs/architecture.md`; a test compares the two.
 
 The app has not been released, so there is nothing to upgrade: change the tables,
 leave `schemaVersion` at 1, and clear the app's data on your test devices. From
