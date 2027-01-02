@@ -177,6 +177,4 @@ The owner promotes the release in the Play Console, and updates the listing from
 `store/google-play` if a screen changed. After the first publication there,
 offer to delete `PLAY_RELEASE_STATUS`.
 
-Finish with the link, what was published where, and what is left to do. After the
-first public release, point out that AGENTS.md still says the app is unreleased:
-from then on every change to the database needs a migration.
+Finish with the link, what was published where, and what is left to do.
