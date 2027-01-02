@@ -67,10 +67,10 @@ If Android resource linking fails after files under `res/` were removed, run
 generated and committed. Run `build_runner` after changing the schema, and update
 the diagram in `docs/architecture.md`; a test compares the two.
 
-The app has not been released, so there is nothing to upgrade: change the tables,
-leave `schemaVersion` at 1, and clear the app's data on your test devices. From
-the first release on, every schema change raises `schemaVersion` and needs a
-migration, with a test that upgrades a database with data in it.
+The app is released, and people keep their libraries when they update. Every
+schema change raises `schemaVersion` and needs a migration, with a test that
+upgrades a database with data in it. Version 1 is the schema of 1.1.0, the first
+public release; the tables of 1.0.0 differ, but it was never published.
 
 ### Text and languages
 
