@@ -174,6 +174,21 @@ every commit. Never commit keys, `android/key.properties` or keystores.
 The title uses the format of a commit summary. The description says what changed,
 why, and how it was tested, with screenshots for visible changes. CI must pass.
 
+## Dependencies
+
+Dependabot proposes updates every week; `.github/dependabot.yml` configures it.
+Its branch names and commit bodies are exempt from the rules above.
+
+- Do not adopt a version within 3 days of its release. This also holds for
+  security fixes, for updates made by hand, and for the indirect packages that
+  change in `pubspec.lock`. Check the release dates before merging.
+- After an update of Drift, run `build_runner` and commit `database.g.dart` if it
+  changed.
+- An update of a plugin needs the tests on an emulator, like any other change to
+  a plugin.
+- Dependabot does not update Flutter. Change `FLUTTER_VERSION` by hand, in both
+  workflows.
+
 ## Releases
 
 Follow [docs/RELEASING.md](docs/RELEASING.md). Push a tag or upload to Google Play
